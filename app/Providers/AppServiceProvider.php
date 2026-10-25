@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Country;
 use App\Models\EventCategory;
 use App\Services\CountryContext;
 use Illuminate\Support\Facades\View;
@@ -30,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with([
                 'ctxCountry' => $country,
+                'ctxCountries' => Country::where('is_active', true)->orderBy('sort_order')->get(),
+                'ctxCityId' => $context->cityId(),
                 'ctxCurrency' => $context->currencyCode(),
                 'ctxCities' => $country
                     ? $country->cities()->where('is_active', true)->orderBy('sort_order')->get()

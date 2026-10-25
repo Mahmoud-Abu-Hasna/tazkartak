@@ -6,15 +6,33 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\Category;
 use App\Livewire\Dashboard\Index as Dashboard;
+use App\Livewire\Home;
+use App\Livewire\Search;
+use App\Services\CountryContext;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+// ── Browsing ─────────────────────────────────────────────────────────────────
+Route::get('/', Home::class)->name('home');
+Route::get('/category/{slug}', Category::class)->name('category');
+Route::get('/search', Search::class)->name('search');
+
+// Country / city switch — drives CountryContext (currency, VAT, payments, visible events).
+Route::get('/country/{code}', function (string $code, CountryContext $context) {
+    $context->setCountry($code);
+
+    return back();
+})->name('country.switch');
+
+Route::get('/city/{city?}', function (?string $city, CountryContext $context) {
+    $context->setCity($city);
+
+    return back();
+})->name('city.switch');
 
 // Switch the UI language (ar/en). Persists to session and, if logged in, the user profile.
 Route::get('/locale/{locale}', function (string $locale, Request $request) {

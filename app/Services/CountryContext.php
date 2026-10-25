@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Country;
+use App\Models\Event;
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 
@@ -18,6 +20,8 @@ class CountryContext
     protected ?Country $country = null;
 
     protected const SESSION_KEY = 'country_id';
+
+    protected const CITY_KEY = 'city_id';
 
     /** The active country (session selection → first active → null). Cached per request. */
     public function current(): ?Country
@@ -47,7 +51,56 @@ class CountryContext
         if ($model) {
             $this->country = $model;
             Session::put(self::SESSION_KEY, $model->id);
+            // A city selection never carries across countries.
+            Session::forget(self::CITY_KEY);
         }
+    }
+
+    /** The selected city id, but only while it belongs to the active country. */
+    public function cityId(): ?int
+    {
+        $id = Session::get(self::CITY_KEY);
+
+        if (! $id || ! $this->current()) {
+            return null;
+        }
+
+        return $this->current()->cities()->whereKey($id)->exists() ? (int) $id : null;
+    }
+
+    /** Select a city within the active country (ignored if it is not in it). */
+    public function setCity(int|string|null $cityId): void
+    {
+        if (! $cityId) {
+            Session::forget(self::CITY_KEY);
+
+            return;
+        }
+
+        if ($this->current()?->cities()->whereKey($cityId)->exists()) {
+            Session::put(self::CITY_KEY, (int) $cityId);
+        }
+    }
+
+    /**
+     * Published events visible in the active country (and selected city, if any),
+     * most relevant first. Everything browsing shows flows through here.
+     *
+     * @return Builder<Event>
+     */
+    public function visibleEvents(): Builder
+    {
+        $query = Event::query()
+            ->where('status', 'published')
+            ->where('country_id', $this->current()?->id)
+            ->orderByDesc('is_featured')
+            ->orderBy('starts_at');
+
+        if ($cityId = $this->cityId()) {
+            $query->whereHas('venue', fn (Builder $v) => $v->where('city_id', $cityId));
+        }
+
+        return $query;
     }
 
     public function currencyCode(): string

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\Localizable;
+use App\Support\Money;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -75,5 +77,44 @@ class Event extends Model
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 'published');
+    }
+
+    public function scopeUpcoming(Builder $query): Builder
+    {
+        return $query->where('starts_at', '>=', now());
+    }
+
+    public function scopePast(Builder $query): Builder
+    {
+        return $query->where('starts_at', '<', now());
+    }
+
+    public function isPast(): bool
+    {
+        return $this->starts_at !== null && $this->starts_at->isPast();
+    }
+
+    /**
+     * Cheapest entry price for the event: the lowest accepted resale listing,
+     * falling back to the lowest sector base price. Null when nothing is priced.
+     */
+    public function priceFrom(): ?Money
+    {
+        $minor = $this->listings()
+            ->where('status', Listing::STATUS_ACCEPTED)
+            ->min('price_minor');
+
+        $minor ??= $this->sectors()->min('base_price_minor');
+
+        if ($minor === null) {
+            return null;
+        }
+
+        return Money::of((int) $minor, $this->country?->currency_code ?? config('app.default_currency', 'SAR'));
     }
 }

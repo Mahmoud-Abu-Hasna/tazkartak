@@ -22,17 +22,45 @@
             </span>
 
             @if ($ctxCountry)
-                <button type="button" class="hidden items-center gap-1 rounded-lg px-2 py-1 text-body-md text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface lg:flex"
-                        title="{{ __('layout.header.country_city') }}">
-                    <span class="text-[16px]">{{ $ctxCountry->flag }}</span>
-                    <span class="font-medium">{{ $ctxCities->first()?->name ?? $ctxCountry->name }}</span>
-                    <span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
-                </button>
+                @php($currentCity = $ctxCityId ? $ctxCities->firstWhere('id', $ctxCityId) : null)
+                <div x-data="{ open: false }" class="relative hidden lg:block">
+                    <button type="button" @click="open = !open" @click.outside="open = false"
+                            class="flex items-center gap-1 rounded-lg px-2 py-1 text-body-md text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface"
+                            :aria-expanded="open" title="{{ __('layout.header.country_city') }}">
+                        <span class="text-[16px]">{{ $ctxCountry->flag }}</span>
+                        <span class="font-medium">{{ $currentCity?->name ?? $ctxCountry->name }}</span>
+                        <span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+                    </button>
+                    <div x-show="open" x-cloak x-transition
+                         class="absolute {{ $locale === 'ar' ? 'start-0' : 'end-0' }} z-50 mt-2 max-h-96 w-64 overflow-y-auto rounded-xl bg-surface-container-lowest p-2 shadow-ambient-lg ring-1 ring-surface-variant/60">
+                        <p class="px-3 pb-1 pt-2 text-label-sm font-label-sm font-bold text-outline">{{ __('auth.fields.country') }}</p>
+                        @foreach ($ctxCountries as $c)
+                            <a href="{{ route('country.switch', $c->code) }}"
+                               class="flex items-center justify-between rounded-lg px-3 py-2 text-body-md font-body-md hover:bg-surface-container-low {{ $c->id === $ctxCountry->id ? 'font-bold text-primary-container' : 'text-on-surface' }}">
+                                <span>{{ $c->flag }} {{ $c->name }}</span>
+                                @if ($c->id === $ctxCountry->id)<span class="material-symbols-outlined text-[18px] text-on-tertiary-container">check</span>@endif
+                            </a>
+                        @endforeach
+                        @if ($ctxCities->isNotEmpty())
+                            <p class="px-3 pb-1 pt-3 text-label-sm font-label-sm font-bold text-outline">{{ __('auth.fields.city') }}</p>
+                            <a href="{{ route('city.switch') }}" class="flex items-center justify-between rounded-lg px-3 py-2 text-body-md font-body-md hover:bg-surface-container-low {{ ! $ctxCityId ? 'font-bold text-primary-container' : 'text-on-surface' }}">
+                                <span>{{ __('layout.header.all_events') }}</span>
+                                @unless ($ctxCityId)<span class="material-symbols-outlined text-[18px] text-on-tertiary-container">check</span>@endunless
+                            </a>
+                            @foreach ($ctxCities as $city)
+                                <a href="{{ route('city.switch', $city->id) }}" class="flex items-center justify-between rounded-lg px-3 py-2 text-body-md font-body-md hover:bg-surface-container-low {{ $city->id === $ctxCityId ? 'font-bold text-primary-container' : 'text-on-surface' }}">
+                                    <span>{{ $city->name }}</span>
+                                    @if ($city->id === $ctxCityId)<span class="material-symbols-outlined text-[18px] text-on-tertiary-container">check</span>@endif
+                                </a>
+                            @endforeach
+                        @endif
+                    </div>
+                </div>
             @endif
         </div>
 
         {{-- Centered search --}}
-        <form action="{{ route('home') }}" method="GET" class="relative mx-space-sm hidden max-w-xl flex-1 items-center md:flex">
+        <form action="{{ route('search') }}" method="GET" class="relative mx-space-sm hidden max-w-xl flex-1 items-center md:flex">
             <span class="material-symbols-outlined pointer-events-none absolute {{ $locale === 'ar' ? 'right-3.5' : 'left-3.5' }} text-[20px] text-outline">search</span>
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('layout.header.search_placeholder') }}"
                    class="h-11 w-full rounded-xl bg-surface-container-low {{ $locale === 'ar' ? 'pr-11 pl-4' : 'pl-11 pr-4' }} text-body-md font-body-md text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
@@ -111,7 +139,7 @@
     {{-- Mobile panel --}}
     <div x-show="mobile" x-cloak x-transition class="border-t border-surface-variant/40 bg-surface-container-lowest md:hidden">
         <div class="flex flex-col gap-space-sm px-margin-mobile py-space-md">
-            <form action="{{ route('home') }}" method="GET" class="relative flex items-center">
+            <form action="{{ route('search') }}" method="GET" class="relative flex items-center">
                 <span class="material-symbols-outlined pointer-events-none absolute {{ $locale === 'ar' ? 'right-3.5' : 'left-3.5' }} text-[20px] text-outline">search</span>
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('layout.header.search_placeholder') }}"
                        class="h-11 w-full rounded-xl bg-surface-container-low {{ $locale === 'ar' ? 'pr-11 pl-4' : 'pl-11 pr-4' }} text-body-md font-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
