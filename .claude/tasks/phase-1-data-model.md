@@ -7,20 +7,27 @@
 - Money is **integer minor units + currency code**, always via a `Money` value object.
 - Bilingual: translatable user-facing fields resolve in both `ar` and `en`.
 
+Launch countries (user-selected): **Saudi Arabia (SAR), UAE (AED), Kuwait (KWD)**.
+
 ## Tasks
-- [ ] Migrations/models: `countries` (code, name, currency, default_locale, vat_rate, active flags),
-      `cities` (belongs to country), `venues` (belongs to city).
-- [ ] `users`: role flags `is_buyer`/`is_seller` (both allowed) + **admin/staff** flag;
-      `country_id`/`city_id`, phone, status.
-- [ ] `events`, `event_sectors` (sector code + label + price band — the **single source** of sector
-      codes), `listings` (event, sector, qty, adjacent flag, price minor-units, status, PDF path),
-      `orders`, `payments`, and a ledger/`transactions` table for escrow holds + seller payouts.
-- [ ] `CountryContext` service (`app/Services/CountryContext.php`) — resolves active country from
-      header selector → session; exposes currency, formatting, active payment methods, VAT, visible
-      cities/venues/events.
-- [ ] `Money` value object (`app/Support/Money.php`) — minor units + currency, locale-aware format.
-- [ ] Seeders: **all launch Gulf countries** with currency/VAT/payment-method config, sample cities,
-      venues, events, sectors for local dev.
+- [x] Migrations/models: `countries`, `cities`, `venues` (+ `payment_methods` and the
+      `country_payment_method` pivot).
+- [x] `users`: `is_buyer`/`is_seller` + `is_admin`, `country_id`/`city_id`, `phone`, `locale`,
+      `status` (added via `...100006_add_profile_fields_to_users_table`).
+- [x] `event_categories`, `events`, `event_sectors` (single source of seat codes), `listings`,
+      `orders`, `order_items`, `payments`, `transactions` (escrow ledger).
+- [x] `CountryContext` service (currency/VAT/payment-methods driven by the `countries` row),
+      registered as a singleton in `AppServiceProvider`.
+- [x] `Money` value object (integer minor units, locale-aware `format()`, VAT via basis points).
+- [x] Seeders: KSA/UAE/Kuwait with per-country currency/VAT/payment methods, cities, venues,
+      events, sectors, demo users (admin/seller/buyer) and demo listings.
+- [x] **Validated on throwaway SQLite** (`migrate:fresh --seed` + data/accessor checks).
+- [ ] **Run `migrate:fresh --seed` on MySQL.** <!-- stopped here: BLOCKED on MySQL 8.4 auth. Run as root: ALTER USER 'tazkartak'@'localhost' IDENTIFIED WITH caching_sha2_password BY ''; FLUSH PRIVILEGES; then `php artisan migrate:fresh --seed`. -->
+
+## Localizable fields
+Bilingual columns use `{base}_ar` / `{base}_en`; models expose a virtual accessor (e.g. `name`,
+`title`) via `app/Models/Concerns/Localizable.php`. Money fields are `*_minor` integers + a
+`currency` char(3). VAT stored as integer basis points (`vat_bps`, e.g. 1500 = 15%).
 
 ## Key files
 `database/migrations/*`, `app/Models/*`, `app/Services/CountryContext.php`, `app/Support/Money.php`,
