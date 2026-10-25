@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\EventCategory;
 use App\Services\CountryContext;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +23,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Feed the unified header/footer their country-driven, bilingual data.
+        View::composer(['components.header', 'components.footer'], function ($view) {
+            $context = app(CountryContext::class);
+            $country = $context->current();
+
+            $view->with([
+                'ctxCountry' => $country,
+                'ctxCurrency' => $context->currencyCode(),
+                'ctxCities' => $country
+                    ? $country->cities()->where('is_active', true)->orderBy('sort_order')->get()
+                    : collect(),
+                'ctxCategories' => EventCategory::where('is_active', true)->orderBy('sort_order')->get(),
+                'ctxPaymentMethods' => $context->paymentMethods(),
+            ]);
+        });
     }
 }

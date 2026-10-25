@@ -1,86 +1,136 @@
 @php($locale = app()->getLocale())
-{{-- Unified header — present on every screen (handoff-brief.md rule). --}}
-<header class="sticky top-0 z-40 border-b border-indigo-brand-100 bg-indigo-brand text-white shadow-ambient">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3">
-
-        {{-- Logo (leading side) --}}
-        <a href="{{ route('home') }}" class="flex items-center gap-2 text-xl font-bold">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-element bg-orange-brand text-sm font-bold">ت</span>
-            <span>{{ __('layout.brand') }}</span>
-        </a>
-
-        {{-- Centered search --}}
-        <div class="order-last w-full flex-1 md:order-none md:w-auto">
-            <label class="relative block">
-                <span class="sr-only">{{ __('layout.header.search_placeholder') }}</span>
-                <input
-                    type="search"
-                    placeholder="{{ __('layout.header.search_placeholder') }}"
-                    class="w-full rounded-element border-0 bg-white/95 px-4 py-2.5 text-sm text-indigo-brand-900 placeholder:text-indigo-brand-700/60 focus:ring-2 focus:ring-orange-brand focus:outline-none"
-                >
-            </label>
-        </div>
-
-        {{-- Trailing controls --}}
-        <div class="flex items-center gap-3 text-sm">
-            <a href="#"
-               class="hidden rounded-element bg-orange-brand px-4 py-2 font-semibold text-white transition hover:brightness-110 sm:inline-block">
-                {{ __('layout.header.sell_ticket') }}
+{{-- Unified header — present on every screen (handoff-brief rule), adapted from the Stitch design. --}}
+<header x-data="{ mobile: false }" class="sticky top-0 z-50 border-b border-surface-variant/50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(36,20,66,0.04)]">
+    <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-space-md px-margin-mobile md:px-margin">
+        {{-- Logo + trust + location --}}
+        <div class="flex shrink-0 items-center gap-space-md">
+            <a href="{{ route('home') }}" wire:navigate class="group flex items-center gap-space-sm">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-container shadow-sm transition-transform group-hover:scale-105">
+                    <span class="material-symbols-outlined text-[24px] text-secondary-container">confirmation_number</span>
+                </div>
+                <div class="flex flex-col {{ $locale === 'ar' ? 'text-right' : 'text-left' }}">
+                    <span class="text-title-md font-title-md font-bold leading-none text-primary-container">{{ __('layout.brand') }}</span>
+                    <span class="mt-1 text-label-sm font-label-sm font-medium text-on-surface-variant">{{ __('layout.header.brand_tagline') }}</span>
+                </div>
             </a>
 
-            {{-- Country / city selector --}}
-            <button type="button"
-                    class="hidden items-center gap-1 rounded-element bg-white/10 px-3 py-2 lg:inline-flex">
-                🇸🇦 <span>{{ __('layout.header.country_city') }}</span> <span aria-hidden="true">⌄</span>
-            </button>
+            <span class="hidden h-6 w-px bg-surface-variant md:block"></span>
 
-            {{-- Trust badge --}}
-            <span class="hidden items-center gap-1 rounded-element bg-emerald-brand px-3 py-2 font-semibold lg:inline-flex">
-                ✓ {{ __('layout.header.verified') }}
+            <span class="hidden items-center gap-1.5 rounded-full bg-surface-container-low px-2.5 py-1 text-label-sm font-label-sm font-semibold text-on-tertiary-fixed-variant md:inline-flex">
+                <span class="material-symbols-outlined text-[16px]">verified</span>
+                <span>{{ __('layout.header.verified') }}</span>
             </span>
 
-            {{-- Currency switcher (placeholder — wired in Phase 3 via CountryContext) --}}
-            <button type="button" class="hidden rounded-element bg-white/10 px-3 py-2 md:inline-block">
-                SAR
-            </button>
+            @if ($ctxCountry)
+                <button type="button" class="hidden items-center gap-1 rounded-lg px-2 py-1 text-body-md text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface lg:flex"
+                        title="{{ __('layout.header.country_city') }}">
+                    <span class="text-[16px]">{{ $ctxCountry->flag }}</span>
+                    <span class="font-medium">{{ $ctxCities->first()?->name ?? $ctxCountry->name }}</span>
+                    <span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+                </button>
+            @endif
+        </div>
 
-            {{-- Language switcher (AR/EN) --}}
-            <a href="{{ route('locale.switch', $locale === 'ar' ? 'en' : 'ar') }}"
-               class="rounded-element bg-white/10 px-3 py-2 font-semibold">
-                {{ $locale === 'ar' ? __('layout.lang_en') : __('layout.lang_ar') }}
+        {{-- Centered search --}}
+        <form action="{{ route('home') }}" method="GET" class="relative mx-space-sm hidden max-w-xl flex-1 items-center md:flex">
+            <span class="material-symbols-outlined pointer-events-none absolute {{ $locale === 'ar' ? 'right-3.5' : 'left-3.5' }} text-[20px] text-outline">search</span>
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('layout.header.search_placeholder') }}"
+                   class="h-11 w-full rounded-xl bg-surface-container-low {{ $locale === 'ar' ? 'pr-11 pl-4' : 'pl-11 pr-4' }} text-body-md font-body-md text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+        </form>
+
+        {{-- Actions --}}
+        <div class="flex shrink-0 items-center gap-space-sm">
+            <a href="{{ auth()->check() ? '#' : route('login') }}" @guest wire:navigate @endguest
+               class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-md text-title-md font-title-md font-bold text-on-secondary shadow-sm transition-all hover:bg-secondary active:scale-95 sm:px-space-lg">
+                <span class="material-symbols-outlined text-[20px]">add</span>
+                <span class="hidden sm:inline">{{ __('layout.header.sell_ticket') }}</span>
             </a>
+
+            <span class="hidden rounded-lg px-2 py-1.5 text-label-md font-label-md font-semibold text-on-surface-variant lg:inline-block">{{ $ctxCurrency }}</span>
+
+            <a href="{{ route('locale.switch', $locale === 'ar' ? 'en' : 'ar') }}"
+               class="hidden rounded-lg px-2 py-1.5 text-label-md font-label-md font-bold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface sm:inline-block">
+                {{ $locale === 'ar' ? 'EN' : 'ع' }}
+            </a>
+
+            <span class="hidden h-6 w-px bg-surface-variant sm:block"></span>
 
             {{-- Account --}}
             @auth
                 <div x-data="{ open: false }" class="relative">
                     <button type="button" @click="open = !open" @click.outside="open = false"
-                            class="inline-flex items-center gap-2 rounded-element bg-white/10 px-3 py-2"
+                            class="flex items-center gap-space-xs rounded-xl p-1 transition-colors hover:bg-surface-container-low sm:px-2.5 sm:py-1.5"
                             aria-haspopup="true" :aria-expanded="open">
-                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs">
-                            {{ mb_substr(auth()->user()->name, 0, 1) }}
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary">
+                            <span class="material-symbols-outlined text-[18px]">person</span>
                         </span>
-                        <span class="hidden sm:inline">{{ __('layout.header.greeting', ['name' => auth()->user()->name]) }}</span>
-                        <span aria-hidden="true" class="text-xs">⌄</span>
+                        <span class="hidden text-label-md font-label-md font-semibold text-on-surface md:inline">{{ auth()->user()->name }}</span>
                     </button>
                     <div x-show="open" x-cloak x-transition
-                         class="absolute z-50 mt-2 w-48 overflow-hidden rounded-card bg-white text-indigo-brand-900 shadow-ambient-lg"
-                         :class="'{{ $locale === 'ar' ? 'start-0' : 'end-0' }}'">
-                        <a href="{{ route('dashboard') }}" wire:navigate
-                           class="block px-4 py-3 text-sm hover:bg-indigo-brand-50">{{ __('layout.header.dashboard') }}</a>
+                         class="absolute {{ $locale === 'ar' ? 'start-0' : 'end-0' }} z-50 mt-2 w-48 overflow-hidden rounded-xl bg-surface-container-lowest shadow-ambient-lg ring-1 ring-surface-variant/60">
+                        <a href="{{ route('dashboard') }}" wire:navigate class="block px-4 py-3 text-body-md font-body-md text-on-surface hover:bg-surface-container-low">{{ __('layout.header.dashboard') }}</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="block w-full px-4 py-3 text-start text-sm text-red-600 hover:bg-red-50">
-                                {{ __('layout.header.logout') }}
-                            </button>
+                            <button type="submit" class="block w-full px-4 py-3 text-start text-body-md font-body-md text-error hover:bg-error-container/40">{{ __('layout.header.logout') }}</button>
                         </form>
                     </div>
                 </div>
             @else
-                <a href="{{ route('login') }}" wire:navigate
-                   class="rounded-element bg-white/10 px-3 py-2 font-semibold">{{ __('layout.header.login') }}</a>
-                <a href="{{ route('register') }}" wire:navigate
-                   class="hidden rounded-element bg-white px-3 py-2 font-semibold text-indigo-brand sm:inline-block">{{ __('layout.header.register') }}</a>
+                <a href="{{ route('login') }}" wire:navigate class="flex h-9 items-center gap-1 rounded-lg px-3 text-label-md font-label-md font-semibold text-on-surface transition-colors hover:bg-surface-container-low">
+                    <span class="material-symbols-outlined text-[18px]">person</span>
+                    <span class="hidden sm:inline">{{ __('layout.header.login') }}</span>
+                </a>
+                <a href="{{ route('register') }}" wire:navigate class="hidden h-9 items-center rounded-lg bg-surface-container-high px-3 text-label-md font-label-md font-bold text-primary-container transition-colors hover:bg-surface-container-highest lg:flex">{{ __('layout.header.register') }}</a>
             @endauth
+
+            {{-- Mobile menu toggle --}}
+            <button type="button" @click="mobile = !mobile" class="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low md:hidden" :aria-expanded="mobile" aria-label="{{ __('layout.header.menu') }}">
+                <span class="material-symbols-outlined text-[24px]" x-text="mobile ? 'close' : 'menu'">menu</span>
+            </button>
+        </div>
+    </div>
+
+    {{-- Category sub-nav (desktop) --}}
+    @if ($ctxCategories->isNotEmpty())
+        <nav class="hidden border-t border-surface-variant/40 bg-surface-container-lowest lg:block">
+            <div class="mx-auto flex max-w-7xl items-center justify-between gap-space-md overflow-x-auto px-margin py-2">
+                <div class="flex items-center gap-space-md whitespace-nowrap">
+                    <a href="{{ route('home') }}" wire:navigate class="py-1 text-body-md font-medium text-on-surface transition-colors hover:text-secondary-container">{{ __('layout.header.all_events') }}</a>
+                    @foreach ($ctxCategories as $category)
+                        <a href="{{ route('home') }}" wire:navigate class="py-1 text-body-md font-medium text-on-surface-variant transition-colors hover:text-secondary-container">{{ $category->name }}</a>
+                    @endforeach
+                </div>
+                <a href="{{ route('home') }}" wire:navigate class="flex shrink-0 items-center gap-1 whitespace-nowrap py-1 text-body-md font-bold text-secondary-container transition-colors hover:text-secondary">
+                    <span class="material-symbols-outlined text-[18px]">local_fire_department</span>
+                    <span>{{ __('layout.header.exclusive_deals') }}</span>
+                </a>
+            </div>
+        </nav>
+    @endif
+
+    {{-- Mobile panel --}}
+    <div x-show="mobile" x-cloak x-transition class="border-t border-surface-variant/40 bg-surface-container-lowest md:hidden">
+        <div class="flex flex-col gap-space-sm px-margin-mobile py-space-md">
+            <form action="{{ route('home') }}" method="GET" class="relative flex items-center">
+                <span class="material-symbols-outlined pointer-events-none absolute {{ $locale === 'ar' ? 'right-3.5' : 'left-3.5' }} text-[20px] text-outline">search</span>
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('layout.header.search_placeholder') }}"
+                       class="h-11 w-full rounded-xl bg-surface-container-low {{ $locale === 'ar' ? 'pr-11 pl-4' : 'pl-11 pr-4' }} text-body-md font-body-md text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+            </form>
+            @if ($ctxCategories->isNotEmpty())
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($ctxCategories as $category)
+                        <a href="{{ route('home') }}" wire:navigate class="rounded-full bg-surface-container px-3 py-1 text-label-md font-label-md text-on-surface-variant">{{ $category->name }}</a>
+                    @endforeach
+                </div>
+            @endif
+            <div class="flex items-center justify-between pt-space-xs text-label-md font-label-md">
+                <a href="{{ route('locale.switch', $locale === 'ar' ? 'en' : 'ar') }}" class="flex items-center gap-1 rounded-lg bg-surface-container px-3 py-2 font-bold text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]">language</span>{{ $locale === 'ar' ? 'English' : 'العربية' }}
+                </a>
+                @if ($ctxCountry)
+                    <span class="flex items-center gap-1 text-on-surface-variant">{{ $ctxCountry->flag }} {{ $ctxCountry->name }} · {{ $ctxCurrency }}</span>
+                @endif
+            </div>
         </div>
     </div>
 </header>

@@ -16,10 +16,10 @@
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-indigo-brand-50 font-sans text-indigo-brand-900 antialiased">
+<body class="min-h-screen bg-surface font-sans text-on-surface antialiased">
     <x-header />
 
-    <main class="mx-auto w-full max-w-7xl px-4 py-8">
+    <main class="mx-auto w-full max-w-7xl px-margin-mobile py-space-lg md:px-margin">
         {{ $slot }}
     </main>
 

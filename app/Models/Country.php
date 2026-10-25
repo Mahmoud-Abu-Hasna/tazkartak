@@ -29,6 +29,22 @@ class Country extends Model
         return Attribute::get(fn () => $this->localized('name'));
     }
 
+    /** Emoji flag derived from the ISO country code (e.g. "SA" → 🇸🇦). */
+    protected function flag(): Attribute
+    {
+        return Attribute::get(function () {
+            $code = strtoupper((string) $this->code);
+
+            if (! preg_match('/^[A-Z]{2}$/', $code)) {
+                return '';
+            }
+
+            return collect(str_split($code))
+                ->map(fn ($letter) => mb_chr(127397 + ord($letter)))
+                ->implode('');
+        });
+    }
+
     public function cities(): HasMany
     {
         return $this->hasMany(City::class);
