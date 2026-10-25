@@ -22,7 +22,10 @@ Launch countries (user-selected): **Saudi Arabia (SAR), UAE (AED), Kuwait (KWD)*
 - [x] Seeders: KSA/UAE/Kuwait with per-country currency/VAT/payment methods, cities, venues,
       events, sectors, demo users (admin/seller/buyer) and demo listings.
 - [x] **Validated on throwaway SQLite** (`migrate:fresh --seed` + data/accessor checks).
-- [ ] **Run `migrate:fresh --seed` on MySQL.** <!-- stopped here: BLOCKED on MySQL 8.4 auth. Run as root: ALTER USER 'tazkartak'@'localhost' IDENTIFIED WITH caching_sha2_password BY ''; FLUSH PRIVILEGES; then `php artisan migrate:fresh --seed`. -->
+- [x] **Ran `migrate:fresh --seed` on MySQL 8.4.3** — verified 3 countries / 8 cities / 4 venues /
+      6 payment methods / 4 events / 24 sectors / 8 listings / 3 users; app serves HTTP 200 over
+      MySQL sessions. (DB auth: account `tazkartak`@`%`, `caching_sha2_password`, password
+      `tazkartak` in `.env`.)
 
 ## Localizable fields
 Bilingual columns use `{base}_ar` / `{base}_en`; models expose a virtual accessor (e.g. `name`,
