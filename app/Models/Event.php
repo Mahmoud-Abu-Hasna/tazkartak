@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Localizable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Event extends Model
+{
+    use Localizable;
+
+    protected $fillable = [
+        'event_category_id', 'venue_id', 'country_id', 'slug',
+        'title_ar', 'title_en', 'description_ar', 'description_en',
+        'team_a_ar', 'team_a_en', 'team_b_ar', 'team_b_en',
+        'poster_path', 'starts_at', 'doors_open_at', 'status', 'is_featured',
+    ];
+
+    protected $casts = [
+        'starts_at' => 'datetime',
+        'doors_open_at' => 'datetime',
+        'is_featured' => 'boolean',
+    ];
+
+    protected function title(): Attribute
+    {
+        return Attribute::get(fn () => $this->localized('title'));
+    }
+
+    protected function description(): Attribute
+    {
+        return Attribute::get(fn () => $this->localized('description'));
+    }
+
+    /** Match display: "Team A ضد Team B" (never an × symbol). */
+    protected function matchTitle(): Attribute
+    {
+        return Attribute::get(function () {
+            $a = $this->localized('team_a');
+            $b = $this->localized('team_b');
+
+            if (! $a || ! $b) {
+                return $this->title;
+            }
+
+            $vs = app()->getLocale() === 'ar' ? 'ضد' : 'vs';
+
+            return "{$a} {$vs} {$b}";
+        });
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(EventCategory::class, 'event_category_id');
+    }
+
+    public function venue(): BelongsTo
+    {
+        return $this->belongsTo(Venue::class);
+    }
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function sectors(): HasMany
+    {
+        return $this->hasMany(EventSector::class)->orderBy('sort_order');
+    }
+
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
+    }
+}
