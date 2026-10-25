@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../../app/Livewire';
+
+/* ── Majestic Pulse design tokens ─────────────────────────────────────────── */
+@theme {
+    /* Fonts: Arabic-first, Latin for en */
+    --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-arabic: 'IBM Plex Sans Arabic', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Brand palette */
+    --color-indigo-brand: #241442; /* primary — deep indigo/navy */
+    --color-orange-brand: #ff6b00; /* secondary — conversion/offers */
+    --color-emerald-brand: #00875a; /* tertiary — trust/verification */
+
+    /* Tints/shades for surfaces built from the primary */
+    --color-indigo-brand-50: #f4f2f8;
+    --color-indigo-brand-100: #e5e0ef;
+    --color-indigo-brand-700: #2f1a57;
+    --color-indigo-brand-900: #1a0e30;
+
+    /* Soft rounded corners */
+    --radius-element: 0.75rem; /* buttons, inputs, chips */
+    --radius-card: 1rem; /* cards, panels */
+
+    /* Ambient indigo-tinted shadows (no harsh drop shadows) */
+    --shadow-ambient: 0 10px 30px -12px rgb(36 20 66 / 0.25);
+    --shadow-ambient-lg: 0 20px 50px -16px rgb(36 20 66 / 0.30);
+}
+
+/* Latin UI uses IBM Plex Sans; Arabic UI (dir=rtl) prefers IBM Plex Sans Arabic */
+html[dir='rtl'] body {
+    font-family: var(--font-arabic);
+}
