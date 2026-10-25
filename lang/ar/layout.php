@@ -12,6 +12,11 @@ return [
         'country_city' => 'الدولة والمدينة',
         'currency' => 'العملة',
         'language' => 'اللغة',
+        'login' => 'تسجيل الدخول',
+        'register' => 'إنشاء حساب',
+        'dashboard' => 'لوحة حسابي',
+        'logout' => 'تسجيل الخروج',
+        'greeting' => 'مرحباً، :name',
     ],
 
     'footer' => [

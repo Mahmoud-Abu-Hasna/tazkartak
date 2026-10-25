@@ -51,10 +51,36 @@
             </a>
 
             {{-- Account --}}
-            <a href="#" class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
-               aria-label="{{ __('layout.header.account') }}">
-                <span aria-hidden="true">👤</span>
-            </a>
+            @auth
+                <div x-data="{ open: false }" class="relative">
+                    <button type="button" @click="open = !open" @click.outside="open = false"
+                            class="inline-flex items-center gap-2 rounded-element bg-white/10 px-3 py-2"
+                            aria-haspopup="true" :aria-expanded="open">
+                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs">
+                            {{ mb_substr(auth()->user()->name, 0, 1) }}
+                        </span>
+                        <span class="hidden sm:inline">{{ __('layout.header.greeting', ['name' => auth()->user()->name]) }}</span>
+                        <span aria-hidden="true" class="text-xs">⌄</span>
+                    </button>
+                    <div x-show="open" x-cloak x-transition
+                         class="absolute z-50 mt-2 w-48 overflow-hidden rounded-card bg-white text-indigo-brand-900 shadow-ambient-lg"
+                         :class="'{{ $locale === 'ar' ? 'start-0' : 'end-0' }}'">
+                        <a href="{{ route('dashboard') }}" wire:navigate
+                           class="block px-4 py-3 text-sm hover:bg-indigo-brand-50">{{ __('layout.header.dashboard') }}</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full px-4 py-3 text-start text-sm text-red-600 hover:bg-red-50">
+                                {{ __('layout.header.logout') }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @else
+                <a href="{{ route('login') }}" wire:navigate
+                   class="rounded-element bg-white/10 px-3 py-2 font-semibold">{{ __('layout.header.login') }}</a>
+                <a href="{{ route('register') }}" wire:navigate
+                   class="hidden rounded-element bg-white px-3 py-2 font-semibold text-indigo-brand sm:inline-block">{{ __('layout.header.register') }}</a>
+            @endauth
         </div>
     </div>
 </header>

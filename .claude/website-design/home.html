@@ -1,0 +1,863 @@
+﻿<!DOCTYPE html>
+
+<html dir="rtl" lang="ar"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;font-family:'IBM Plex Sans Arabic',sans-serif;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "secondary-container": "#fe6b00", "on-primary-fixed-variant": "#4e3e6e", "surface": "#fdf7ff", "surface-bright": "#fdf7ff", "tertiary": "#000502", "on-surface-variant": "#49454e", "surface-container-low": "#f8f1ff", "inverse-on-surface": "#f6eeff", "tertiary-container": "#002314", "on-tertiary-fixed-variant": "#005235", "on-surface": "#1d1928", "on-secondary-fixed": "#351000", "surface-container": "#f3eaff", "primary": "#06001a", "primary-fixed": "#ebddff", "on-tertiary": "#ffffff", "secondary-fixed": "#ffdbcc", "tertiary-fixed": "#8df7c1", "error-container": "#ffdad6", "on-secondary-container": "#572000", "on-secondary": "#ffffff", "tertiary-fixed-dim": "#71dba6", "outline-variant": "#cbc4cf", "on-primary-fixed": "#221240", "primary-fixed-dim": "#d1bdf6", "error": "#ba1a1a", "surface-variant": "#e8dff4", "on-error": "#ffffff", "on-secondary-fixed-variant": "#7a3000", "inverse-primary": "#d1bdf6", "on-background": "#1d1928", "surface-container-lowest": "#ffffff", "surface-tint": "#675687", "secondary": "#a04100", "outline": "#7a757f", "on-primary-container": "#8f7db1", "on-tertiary-fixed": "#002113", "surface-container-highest": "#e8dff4", "on-primary": "#ffffff", "on-error-container": "#93000a", "on-tertiary-container": "#249768", "surface-dim": "dfd6eb", "surface-container-high": "#ede5fa", "secondary-fixed-dim": "#ffb693", "inverse-surface": "#332e3e", "background": "#fdf7ff", "primary-container": "#241442" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "margin": "2rem", "space-md": "1rem", "gutter": "1.25rem", "space-xl": "2.25rem", "space-sm": "0.5rem", "margin-mobile": "1rem", "gutter-mobile": "0.875rem", "space-lg": "1.5rem" }, "fontFamily": { "headline-lg": ["IBM Plex Sans Arabic"], "headline-md": ["IBM Plex Sans Arabic"], "display-hero-mobile": ["IBM Plex Sans Arabic"], "label-sm": ["IBM Plex Sans Arabic"], "headline-sm": ["IBM Plex Sans Arabic"], "label-md": ["IBM Plex Sans Arabic"], "body-md": ["IBM Plex Sans Arabic"], "title-md": ["IBM Plex Sans Arabic"], "headline-lg-mobile": ["IBM Plex Sans Arabic"], "body-lg": ["IBM Plex Sans Arabic"], "display-hero": ["IBM Plex Sans Arabic"] }, "fontSize": { "headline-lg": ["36px", { "lineHeight": "44px", "fontWeight": "700" }], "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }], "display-hero-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }], "title-md": ["18px", { "lineHeight": "26px", "fontWeight": "600" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }], "display-hero": ["48px", { "lineHeight": "58px", "letterSpacing": "-0.02em", "fontWeight": "700" }] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased selection:bg-secondary selection:text-on-secondary"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)]"><div class="h-28 max-w-7xl mx-auto px-margin flex flex-col justify-between pt-3 pb-2"><div class="flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-md"><a class="flex items-center gap-space-sm group" data-path="home" href="#"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm group-hover:scale-105 transition-transform"><span class="material-symbols-outlined text-[24px]">confirmation_number</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm tracking-tight text-primary leading-none">تذكرتك</span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium mt-0.5">منصة إعادة البيع المعتمدة</span></div></a><div class="hidden xl:flex items-center gap-1 bg-surface-container-low px-2.5 py-1 rounded-full"><span class="material-symbols-outlined text-[16px] text-on-tertiary-container">verified</span><span class="font-label-md text-label-md text-on-tertiary-container font-semibold">موثق 100%</span></div></div><div class="flex-1 max-w-2xl px-space-md hidden md:block"><div class="relative flex items-center w-full"><span class="material-symbols-outlined absolute right-4 text-on-surface-variant text-[20px] pointer-events-none">search</span><input class="w-full h-11 pr-11 pl-28 bg-surface-container-low rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all" placeholder="ابحث بالاسم، الفعالية، الفنان، الملعب أو النادي..." type="text"/><div class="absolute left-2 flex items-center"><button class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface hover:bg-surface-container-high transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">location_on</span><span>الرياض</span><span class="material-symbols-outlined text-[14px]">expand_more</span></button></div></div></div><div class="flex items-center gap-space-md"><a class="hidden lg:flex items-center gap-2 h-10 px-4 bg-secondary-container text-on-secondary rounded-xl font-title-md text-body-md hover:bg-secondary transition-all shadow-sm hover:scale-[1.02] active:scale-[0.98]" data-path="sell-tickets" href="#"><span class="material-symbols-outlined text-[18px]">sell</span><span>بيع تذكرتك</span></a><div class="hidden xl:flex items-center gap-1 text-on-surface-variant"><button class="px-2 py-1 rounded-lg hover:bg-surface-container font-label-md text-label-md font-medium text-on-surface transition-colors" type="button">ر.س</button><span class="text-outline-variant font-label-md">|</span><button class="px-2 py-1 rounded-lg hover:bg-surface-container font-label-md text-label-md font-medium text-on-surface transition-colors" type="button">EN</button></div><a class="hidden sm:flex items-center gap-1 text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors" data-path="help-center" href="#"><span class="material-symbols-outlined text-[18px]">support_agent</span><span>مساعدة</span></a><a class="flex items-center gap-2 pr-1 pl-2.5 py-1 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors" data-path="my-account" href="#"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="font-label-md text-label-md text-on-surface font-semibold hidden sm:inline">حسابي</span></a></div></div><nav class="flex items-center gap-1 overflow-x-auto py-1 scrollbar-none" data-active-classes="bg-primary-container text-on-primary font-bold rounded-lg"><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface whitespace-nowrap transition-colors" data-path="all-events" href="#">كل الفعاليات</a><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface whitespace-nowrap transition-colors" data-path="roshn-league" href="#">دوري روشن السعودي</a><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface whitespace-nowrap transition-colors" data-path="concerts" href="#">حفلات موسيقية</a><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface whitespace-nowrap transition-colors" data-path="riyadh-season" href="#">موسم الرياض</a><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface whitespace-nowrap transition-colors" data-path="theater-comedy" href="#">مسرح وكوميديا</a><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface whitespace-nowrap transition-colors" data-path="combat-sports" href="#">رياضات قتالية ومصارعة</a><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface whitespace-nowrap transition-colors" data-path="family-experiences" href="#">تجارب وعروض عائلية</a><a class="px-3 py-1 rounded-lg font-label-md text-label-md text-secondary-container hover:bg-secondary-fixed hover:text-on-secondary-fixed whitespace-nowrap transition-colors font-semibold" data-path="exclusive-deals" href="#">عروض حصرية</a></nav></div></header><main class="w-full pt-28 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Hero & Live Discovery Layer -->
+<section class="relative w-full max-w-7xl mx-auto px-margin pt-space-md pb-space-lg">
+<!-- Ambient Glow Drops -->
+<div class="absolute top-0 right-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-20 left-10 w-80 h-80 bg-secondary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<!-- Dual Hero Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-stretch">
+<!-- Main Masterpiece Showcase (8 cols) -->
+<div class="lg:col-span-8 relative rounded-3xl overflow-hidden bg-primary shadow-xl min-h-[460px] flex flex-col justify-between p-space-xl">
+<div class="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-40 scale-105 transition-transform duration-700 hover:scale-100" data-alt="Grand panoramic stage of Mohammed Abdo Arena during Riyadh Season concert, majestic purple and golden laser lighting, royal symphonic orchestra in high resolution, cinematic wide angle, pristine luxury aesthetics" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCnlT6XGkOoTFFXLa1ocIafCtHbwHoq6ZJLLWIUcjIcDlAH9RbYOqAbP7OLNwAElg0O-eKTJbchP6IXaFL6l6stD8KAkEiiie1wfT-oLbQujatqlZRzrHhuGVWfUFVi4CraR0SqaPMkfNBqDAy7xPzk-6IsKBCsneCX-UAgztftDv-bskiVRV7an51n4yOs_mGQgzHdu-NIcWqS0O5fpDHDu_uhQJxbR9WR2bJuInrXa9PnwJV68xWZ')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/80 to-transparent"></div>
+<!-- Hero Header Meta Badges -->
+<div class="relative z-10 flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-2 bg-surface-container-lowest/15 backdrop-blur-md px-3.5 py-1.5 rounded-full">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container animate-ping"></span>
+<span class="font-label-md text-label-md text-on-primary font-bold">موسم الرياض 2025 • الفعالية الكبرى</span>
+</div>
+<div class="flex items-center gap-1.5 bg-surface-container-lowest/20 backdrop-blur-md px-3 py-1 rounded-full text-on-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px] text-tertiary-fixed">verified</span>
+<span>تذاكر أصلية مضمونة 100%</span>
+</div>
+</div>
+<!-- Hero Text & CTA -->
+<div class="relative z-10 mt-auto pt-space-xl max-w-2xl">
+<div class="flex items-center gap-2 mb-2 text-secondary-fixed">
+<span class="material-symbols-outlined text-[20px]">theater_comedy</span>
+<span class="font-title-md text-title-md font-semibold">مسرح محمد عبده أرينا • بوليفارد سيتي</span>
+</div>
+<h2 class="font-display-hero text-display-hero text-on-primary leading-tight font-bold mb-space-sm tracking-tight">
+            أوركسترا روائع الشرق <span class="text-secondary-container">وفنان العرب</span>
+</h2>
+<p class="font-body-lg text-body-lg text-primary-fixed leading-relaxed mb-space-lg line-clamp-2">
+            ليلة أسطورية تعانق أصالة النغم الشرقي بمشاركة كبار عازفي الأوركسترا الملكية في حفل استثنائي مكتمل الأركان وبمقاعد حصرية.
+          </p>
+<div class="flex flex-wrap items-center gap-space-md">
+<a class="flex items-center gap-2.5 h-12 px-7 bg-secondary-container text-on-secondary rounded-xl font-title-md text-body-lg font-bold shadow-lg hover:bg-secondary transition-all hover:scale-[1.02] active:scale-[0.98]" data-path="orchestra-booking" href="#">
+<span class="material-symbols-outlined text-[22px]">confirmation_number</span>
+<span>احجز مقعدك الذهبي</span>
+</a>
+<div class="flex items-center gap-3 bg-primary-container/70 backdrop-blur-md px-4 py-2.5 rounded-xl text-on-primary">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">calendar_month</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-primary-container">موعد العرض</span>
+<span class="font-label-md text-label-md font-bold">28 فبراير - 01 مارس</span>
+</div>
+</div>
+<div class="flex items-center gap-2 text-on-primary-fixed font-label-md text-label-md mr-auto bg-surface-container-lowest/10 px-3 py-2 rounded-lg">
+<span class="material-symbols-outlined text-tertiary-fixed text-[18px]">local_fire_department</span>
+<span>متبقي 42 مقعداً معتمداً</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Match & Spotlight Card (4 cols) -->
+<div class="lg:col-span-4 flex flex-col justify-between rounded-3xl bg-surface-container-lowest p-space-lg shadow-md relative overflow-hidden">
+<!-- Card Top Scrim Decoration -->
+<div class="flex items-center justify-between pb-space-sm">
+<span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">sports_soccer</span>
+<span>كلاسيكو العاصمة</span>
+</span>
+<span class="text-outline text-label-md font-label-md">دوري روشن السعودي</span>
+</div>
+<!-- Match Thumbnail Visual -->
+<div class="relative h-44 rounded-2xl overflow-hidden my-space-xs shadow-inner bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="Al-Awwal Park Stadium football field illuminated at night with electric atmosphere, glowing emerald grass, packed stadium stands with yellow and white team banners, dynamic 4k angle" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDQiO04d5XkM8oj2TyWDMkbVbvYCZIDWkx-aicAWZN-VQqIKEP6xIqeKEPHU9SQYD131EhVCumiLaIzaVnwpucy9VBZp8lO0XXqRER4T_DvXShPoZvEz1i_mywdcHn8982YmfcGRelynKQYdTFHGLpBD_dqhKXSaGD7zFxbX_f5T0tIaCGKxiQZT-PD00SvXFSnd8lX1X-HgiDV3Q-wNg_Ppz8oooBf_OjAUhzQYVG7-bMd8dEAPdPd')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent"></div>
+<div class="absolute bottom-3 right-3 left-3 flex items-center justify-between text-on-primary">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md font-bold">النصر</span>
+<span class="text-secondary-fixed font-label-md text-label-md">VS</span>
+<span class="font-title-md text-title-md font-bold">الشباب</span>
+</div>
+<span class="bg-secondary-container px-2 py-0.5 rounded text-on-secondary font-label-sm text-label-sm font-bold">السبت القادم</span>
+</div>
+</div>
+<!-- Stadium & Price Meta -->
+<div class="flex flex-col gap-space-xs mt-2">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">stadium</span>
+<span>استاد الأول بارك • الرياض</span>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">الأسعار تبدأ من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">95 ر.س</span>
+</div>
+<span class="text-on-tertiary-container bg-surface-container-low px-2.5 py-1 rounded-lg font-label-md text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>تحويل تذاكر فوري</span>
+</span>
+</div>
+</div>
+<!-- Action Button -->
+<a class="w-full mt-3 flex items-center justify-center gap-2 h-11 bg-primary text-on-primary rounded-xl font-label-md text-body-md font-bold hover:bg-primary-container transition-all" data-path="match-nassr-shabab" href="#">
+<span>شراء التذاكر المتاحة</span>
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+</a>
+</div>
+</div>
+<!-- Integrated Discovery & Filter Dock (Desktop Responsive) -->
+<div class="mt-space-lg w-full bg-surface-container-lowest rounded-2xl p-space-md shadow-md">
+<form class="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-10 gap-space-sm items-center">
+<!-- City Selector -->
+<div class="lg:col-span-3 flex items-center gap-2 bg-surface-container-low px-3.5 py-2 rounded-xl">
+<span class="material-symbols-outlined text-primary text-[22px]">location_on</span>
+<div class="flex flex-col flex-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">المدينة أو المنطقة</label>
+<select class="bg-transparent font-title-md text-body-md text-on-surface font-semibold focus:outline-none cursor-pointer">
+<option value="all">كافة مناطق المملكة</option>
+<option selected="" value="riyadh">الرياض وموسم الرياض</option>
+<option value="jeddah">جدة وعروس البحر</option>
+<option value="eastern">المنطقة الشرقية والخبر</option>
+<option value="alula">العلا ومسرح مرايا</option>
+</select>
+</div>
+</div>
+<!-- Category Selector -->
+<div class="lg:col-span-3 flex items-center gap-2 bg-surface-container-low px-3.5 py-2 rounded-xl">
+<span class="material-symbols-outlined text-primary text-[22px]">category</span>
+<div class="flex flex-col flex-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">نوع الفعالية</label>
+<select class="bg-transparent font-title-md text-body-md text-on-surface font-semibold focus:outline-none cursor-pointer">
+<option value="all">جميع الفئات والتصنيفات</option>
+<option value="football">مباريات دوري روشن السعودي</option>
+<option value="music">حفلات غنائية وموسيقية</option>
+<option value="theater">مسرحيات وعروض كوميدية</option>
+<option value="boxing">نزالات ملاكمة وفنون قتالية</option>
+</select>
+</div>
+</div>
+<!-- Date Selector -->
+<div class="lg:col-span-2 flex items-center gap-2 bg-surface-container-low px-3.5 py-2 rounded-xl">
+<span class="material-symbols-outlined text-primary text-[22px]">calendar_today</span>
+<div class="flex flex-col flex-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant">الفترة الزمنية</label>
+<select class="bg-transparent font-title-md text-body-md text-on-surface font-semibold focus:outline-none cursor-pointer">
+<option value="any">أي وقت</option>
+<option selected="" value="weekend">عطلة نهاية الأسبوع</option>
+<option value="today">فعاليات الليلة</option>
+<option value="month">خلال هذا الشهر</option>
+</select>
+</div>
+</div>
+<!-- Search CTA -->
+<div class="lg:col-span-2">
+<button class="w-full h-12 bg-primary text-on-primary hover:bg-secondary-container transition-all duration-300 rounded-xl font-title-md text-body-md font-bold flex items-center justify-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[20px]">search</span>
+<span>ابحث عن تذاكر</span>
+</button>
+</div>
+</form>
+</div>
+</section>
+<!-- Visual Category Quick Bar (6 Broad Categories) -->
+<section class="w-full max-w-7xl mx-auto px-margin py-space-md">
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-space-md">
+<!-- 1. Football -->
+<a class="group flex flex-col items-center text-center p-space-md bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1" data-path="roshn-league" href="#">
+<div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors mb-2">
+<span class="material-symbols-outlined text-[28px]">sports_soccer</span>
+</div>
+<span class="font-title-md text-title-md font-bold text-on-surface">كرة القدم</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">142 مباراة متاحة</span>
+</a>
+<!-- 2. Music & Concerts -->
+<a class="group flex flex-col items-center text-center p-space-md bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1" data-path="concerts" href="#">
+<div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors mb-2">
+<span class="material-symbols-outlined text-[28px]">music_note</span>
+</div>
+<span class="font-title-md text-title-md font-bold text-on-surface">حفلات وموسيقى</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">86 حفلة غنائية</span>
+</a>
+<!-- 3. Entertainment Experiences -->
+<a class="group flex flex-col items-center text-center p-space-md bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1" data-path="riyadh-season" href="#">
+<div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors mb-2">
+<span class="material-symbols-outlined text-[28px]">attractions</span>
+</div>
+<span class="font-title-md text-title-md font-bold text-on-surface">مواسم وتجارب</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">54 منطقة ترفيهية</span>
+</a>
+<!-- 4. Theater & Comedy -->
+<a class="group flex flex-col items-center text-center p-space-md bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1" data-path="theater-comedy" href="#">
+<div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors mb-2">
+<span class="material-symbols-outlined text-[28px]">theater_comedy</span>
+</div>
+<span class="font-title-md text-title-md font-bold text-on-surface">مسرح وكوميديا</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">29 عرضاً حياً</span>
+</a>
+<!-- 5. Combat Sports -->
+<a class="group flex flex-col items-center text-center p-space-md bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1" data-path="combat-sports" href="#">
+<div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors mb-2">
+<span class="material-symbols-outlined text-[28px]">sports_mma</span>
+</div>
+<span class="font-title-md text-title-md font-bold text-on-surface">رياضات قتالية</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">11 نزال عالمي</span>
+</a>
+<!-- 6. Family Festivals -->
+<a class="group flex flex-col items-center text-center p-space-md bg-surface-container-lowest rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1" data-path="family-experiences" href="#">
+<div class="w-14 h-14 rounded-2xl bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors mb-2">
+<span class="material-symbols-outlined text-[28px]">family_restroom</span>
+</div>
+<span class="font-title-md text-title-md font-bold text-on-surface">عروض عائلية</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">63 فعالية للجميع</span>
+</a>
+</div>
+</section>
+<!-- Top Selling Events This Week (4-Column Bento Matrix) -->
+<section class="w-full max-w-7xl mx-auto px-margin py-space-xl">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+<span class="font-label-md text-label-md font-bold text-secondary-container">الأعلى طلباً والأنشط حجزاً</span>
+</div>
+<h3 class="font-headline-lg text-headline-lg font-bold text-primary">الأكثر مبيعاً هذا الأسبوع</h3>
+</div>
+<!-- Quick Segment Control & Link -->
+<div class="flex items-center gap-space-md">
+<div class="flex items-center bg-surface-container p-1 rounded-xl">
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-container-lowest font-label-md text-label-md font-bold text-primary shadow-sm" type="button">الكل</button>
+<button class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" type="button">عطلة الأسبوع</button>
+<button class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" type="button">موسم الرياض</button>
+</div>
+<a class="flex items-center gap-1 font-title-md text-body-md font-bold text-primary hover:text-secondary-container transition-colors" data-path="all-events" href="#">
+<span>عرض كافة الفعاليات (480+)</span>
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+</a>
+</div>
+</div>
+<!-- 4 Cards Desktop Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Card 1: Al-Nassr vs Al-Shabab -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5">
+<div class="relative h-48 overflow-hidden bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Al-Awwal park stadium vibrant football match night crowd in Riyadh Saudi Arabia with lights and flares, professional sports photography" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDM17hZph1lEQrh5J-CqAdycJS4RoownVGx6hBt02Fe8HuZIemMz_Xr64-tr516OhtJuf8TLSA-nSy2erVMPb71gydXheYkyIIX2FDUSqTpiCv2jL44LZ_Khr_pRj7imW_b2bpTwYIgPa-OaVNcBdCOjElLLN04mfkdf5PKSp703MjgS2K1eTwvseMt6PjAhfc1xCZK_85J10SwnmcTzrHg0xQa__KEIsCQbUkzNcqGPMO5vJLRBjC-')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent"></div>
+<span class="absolute top-3 right-3 bg-error text-on-error font-label-sm text-label-sm px-2.5 py-1 rounded-md font-bold shadow-sm">
+            مقاعد محدودة جداً
+          </span>
+<span class="absolute top-3 left-3 bg-surface-container-lowest/80 backdrop-blur-md text-primary font-label-md text-label-md px-2 py-0.5 rounded-md font-semibold">
+            دوري روشن
+          </span>
+<div class="absolute bottom-2.5 right-3 left-3 flex items-center justify-between text-on-primary">
+<span class="font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>السبت 1 مارس • 08:30 م</span>
+</span>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between">
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface line-clamp-1 mb-1 group-hover:text-primary transition-colors">
+              مباراة النصر ضد الشباب
+            </h4>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md mb-3">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="truncate">استاد الأول بارك • الرياض</span>
+</div>
+</div>
+<div class="pt-2 border-t-0 bg-surface-container-low p-2.5 rounded-xl flex items-center justify-between mt-auto">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">يبدأ السعر من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">95 <span class="text-label-md font-normal">ر.س</span></span>
+</div>
+<a class="h-9 px-3.5 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-lg font-label-md text-label-md font-bold flex items-center justify-center" data-path="ticket-details-1" href="#">
+              حجز التذكرة
+            </a>
+</div>
+</div>
+</div>
+<!-- Card 2: Talal Maddah Tribute -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5">
+<div class="relative h-48 overflow-hidden bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Classic Arabic acoustic concert stage with antique Oud instrument spotlight in warm amber and gold tones in Jeddah arena, luxurious atmosphere" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDU68Cj8VL05dnM93P54a2FMVrE1ZwykGoWCOaxWDva_VoJB1di3R-cXXMnPQmpiOl0m5T_aXNXFO8SqNTX14Ig3wF4S1CABWLSGOqJ5blBI7wbOX3TccE8tqaRMfjhzA567yEqbrxVyK0CZKxwqLQ7UfT4sD0oh-xRaGmiM6y5QLN0lXbPwHC4eGQHkboPSPjN74456nEoPS7jJOiK01aVQJdZ-elf6-5UH0a_YUXMrTCMaDgXfYUP')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent"></div>
+<span class="absolute top-3 right-3 bg-secondary-container text-on-secondary font-label-sm text-label-sm px-2.5 py-1 rounded-md font-bold shadow-sm">
+            طرب أصيل
+          </span>
+<span class="absolute top-3 left-3 bg-surface-container-lowest/80 backdrop-blur-md text-primary font-label-md text-label-md px-2 py-0.5 rounded-md font-semibold">
+            موسم جدة
+          </span>
+<div class="absolute bottom-2.5 right-3 left-3 flex items-center justify-between text-on-primary">
+<span class="font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>الخميس 6 مارس • 09:00 م</span>
+</span>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between">
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface line-clamp-1 mb-1 group-hover:text-primary transition-colors">
+              ليلة صوت الأرض • طلال مداح
+            </h4>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md mb-3">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="truncate">مسرح عبادي الجوهر أرينا • جدة</span>
+</div>
+</div>
+<div class="pt-2 border-t-0 bg-surface-container-low p-2.5 rounded-xl flex items-center justify-between mt-auto">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">يبدأ السعر من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">180 <span class="text-label-md font-normal">ر.س</span></span>
+</div>
+<a class="h-9 px-3.5 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-lg font-label-md text-label-md font-bold flex items-center justify-center" data-path="ticket-details-2" href="#">
+              حجز التذكرة
+            </a>
+</div>
+</div>
+</div>
+<!-- Card 3: Boulevard City World Experiences -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5">
+<div class="relative h-48 overflow-hidden bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Vibrant night cityscape of Boulevard Riyadh City with neon billboards, water fountains, and international pavilions under starry Saudi sky" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBLLaTzdcF-X2SA71SDNTh84uGgxfeHSlo04noYIirUhr7RqOxu9ejynEySBc7Cgrv7urGwCsiP45dmRnGXHFSW2no6hZFjsVzDJhmEP8obVb8JLkZO-G69UUtWE6fO8qgYko4FOUM_cWR1I1vIRRZmnmASqd8_bCvB9ooL0ifQ6USdr8rqNTjdolrydL9mLGqtV07wEZQfOsQYnEZEGPA1E0ZYSLIBXUmnT_iUKQKqz0owED8k6d5-')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent"></div>
+<span class="absolute top-3 right-3 bg-tertiary-container text-tertiary-fixed font-label-sm text-label-sm px-2.5 py-1 rounded-md font-bold shadow-sm">
+            دخول فوري
+          </span>
+<span class="absolute top-3 left-3 bg-surface-container-lowest/80 backdrop-blur-md text-primary font-label-md text-label-md px-2 py-0.5 rounded-md font-semibold">
+            عائلات وتجارب
+          </span>
+<div class="absolute bottom-2.5 right-3 left-3 flex items-center justify-between text-on-primary">
+<span class="font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>متاح طوال الأسبوع</span>
+</span>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between">
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface line-clamp-1 mb-1 group-hover:text-primary transition-colors">
+              تجارب بوليفارد وورلد والبوليفارد سيتي
+            </h4>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md mb-3">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="truncate">حي حطين • الرياض</span>
+</div>
+</div>
+<div class="pt-2 border-t-0 bg-surface-container-low p-2.5 rounded-xl flex items-center justify-between mt-auto">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">يبدأ السعر من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">75 <span class="text-label-md font-normal">ر.س</span></span>
+</div>
+<a class="h-9 px-3.5 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-lg font-label-md text-label-md font-bold flex items-center justify-center" data-path="ticket-details-3" href="#">
+              حجز التذكرة
+            </a>
+</div>
+</div>
+</div>
+<!-- Card 4: Al-Hilal vs Al-Ahli Classico -->
+<div class="group flex flex-col bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5">
+<div class="relative h-48 overflow-hidden bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Kingdom Arena stadium in Riyadh modern indoor pitch with glowing blue lighting for major football match, stadium architecture excellence" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAduZNkFoCVb4xK9X2RN6DJ6wVzHl_aDnlObEz-3fEF9glsp3YmqZIur76unRaErFPUGMV43j7eS36RA1hrIdc7-hOluxgPkJzi7JzWrQAkOH4Y4MJwDRX1FTaMLvdEhNhzM4ARsB8_Ysb9Hjk62MklUSE7a88Pze_Q_UpElBa1cC4bJmiAsu17sy2tqf-2gk2bPv30ENc3fiqcK6bXeNDUMQZ6Qu_03eV8U68w0KtLI5zV4uOCCMNC')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-transparent"></div>
+<span class="absolute top-3 right-3 bg-secondary-container text-on-secondary font-label-sm text-label-sm px-2.5 py-1 rounded-md font-bold shadow-sm">
+            كلاسيكو المملكة
+          </span>
+<span class="absolute top-3 left-3 bg-surface-container-lowest/80 backdrop-blur-md text-primary font-label-md text-label-md px-2 py-0.5 rounded-md font-semibold">
+            الجولة 18
+          </span>
+<div class="absolute bottom-2.5 right-3 left-3 flex items-center justify-between text-on-primary">
+<span class="font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>الجمعة 14 مارس • 10:00 م</span>
+</span>
+</div>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between">
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface line-clamp-1 mb-1 group-hover:text-primary transition-colors">
+              قمة الهلال ضد الأهلي السعودي
+            </h4>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md mb-3">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+<span class="truncate">استاد المملكة أرينا • الرياض</span>
+</div>
+</div>
+<div class="pt-2 border-t-0 bg-surface-container-low p-2.5 rounded-xl flex items-center justify-between mt-auto">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">يبدأ السعر من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">175 <span class="text-label-md font-normal">ر.س</span></span>
+</div>
+<a class="h-9 px-3.5 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-lg font-label-md text-label-md font-bold flex items-center justify-center" data-path="ticket-details-4" href="#">
+              حجز التذكرة
+            </a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Roshn Saudi League & Sports Central (Versus Style Desktop Table) -->
+<section class="w-full bg-surface-container-low py-space-xl">
+<div class="max-w-7xl mx-auto px-margin">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-2xl bg-primary text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[28px]">sports_soccer</span>
+</div>
+<div>
+<h3 class="font-headline-lg text-headline-lg font-bold text-primary">مواجهات دوري روشن والبطولات الكبرى</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">جميع التذاكر موثقة بنظام الهوية الرقمية ومربوطة بحساب المشجع</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="flex items-center gap-1 text-on-tertiary-container bg-surface-container-lowest px-3 py-1.5 rounded-lg font-label-md text-label-md font-bold shadow-sm">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>ضمان استرجاع 100% للتذاكر</span>
+</span>
+<a class="text-primary font-label-md text-label-md font-bold hover:underline" data-path="roshn-league" href="#">جدول المباريات الكامل</a>
+</div>
+</div>
+<!-- Match Cards Row Layout -->
+<div class="space-y-space-md">
+<!-- Match 1: Al-Hilal vs Al-Ahli -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm hover:shadow-md transition-shadow flex flex-col lg:flex-row items-center justify-between gap-space-md">
+<!-- Club Versus Block -->
+<div class="flex items-center gap-6 w-full lg:w-5/12">
+<div class="flex items-center gap-3 flex-1 justify-end">
+<span class="font-title-md text-title-md font-bold text-on-surface">الهلال</span>
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary text-title-md shadow-inner">
+                HIL
+              </div>
+</div>
+<div class="flex flex-col items-center px-3 py-1 bg-surface-container-low rounded-xl">
+<span class="font-headline-sm text-headline-sm font-bold text-secondary-container">VS</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">مباراة الجولة</span>
+</div>
+<div class="flex items-center gap-3 flex-1 justify-start">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary text-title-md shadow-inner">
+                AHL
+              </div>
+<span class="font-title-md text-title-md font-bold text-on-surface">الأهلي</span>
+</div>
+</div>
+<!-- Stadium & Timing Info -->
+<div class="flex flex-col md:flex-row items-center gap-4 text-center lg:text-right">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary text-[20px]">stadium</span>
+<span>المملكة أرينا • الرياض</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary text-[20px]">schedule</span>
+<span>الجمعة، 14 مارس • 10:00 مساءً</span>
+</div>
+</div>
+<!-- Inventory & CTA -->
+<div class="flex items-center gap-space-md w-full lg:w-auto justify-between lg:justify-end">
+<div class="text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">الأسعار تبدأ من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">175 ر.س</span>
+</div>
+<a class="h-11 px-6 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-xl font-label-md text-body-md font-bold flex items-center gap-1.5 shadow-sm" data-path="book-hilal-ahli" href="#">
+<span>اختر المقاعد</span>
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</a>
+</div>
+</div>
+<!-- Match 2: Al-Ittihad vs Al-Taawoun -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm hover:shadow-md transition-shadow flex flex-col lg:flex-row items-center justify-between gap-space-md">
+<!-- Club Versus Block -->
+<div class="flex items-center gap-6 w-full lg:w-5/12">
+<div class="flex items-center gap-3 flex-1 justify-end">
+<span class="font-title-md text-title-md font-bold text-on-surface">الاتحاد</span>
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary text-title-md shadow-inner">
+                ITT
+              </div>
+</div>
+<div class="flex flex-col items-center px-3 py-1 bg-surface-container-low rounded-xl">
+<span class="font-headline-sm text-headline-sm font-bold text-secondary-container">VS</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">دوري روشن</span>
+</div>
+<div class="flex items-center gap-3 flex-1 justify-start">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary text-title-md shadow-inner">
+                TAA
+              </div>
+<span class="font-title-md text-title-md font-bold text-on-surface">التعاون</span>
+</div>
+</div>
+<!-- Stadium & Timing Info -->
+<div class="flex flex-col md:flex-row items-center gap-4 text-center lg:text-right">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary text-[20px]">stadium</span>
+<span>مدينة الملك عبد الله الرياضية (الجوهرة) • جدة</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary text-[20px]">schedule</span>
+<span>السبت، 15 مارس • 09:30 مساءً</span>
+</div>
+</div>
+<!-- Inventory & CTA -->
+<div class="flex items-center gap-space-md w-full lg:w-auto justify-between lg:justify-end">
+<div class="text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">الأسعار تبدأ من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">60 ر.س</span>
+</div>
+<a class="h-11 px-6 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-xl font-label-md text-body-md font-bold flex items-center gap-1.5 shadow-sm" data-path="book-ittihad-taawoun" href="#">
+<span>اختر المقاعد</span>
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</a>
+</div>
+</div>
+<!-- Match 3: Al-Nassr vs Al-Ettifaq -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm hover:shadow-md transition-shadow flex flex-col lg:flex-row items-center justify-between gap-space-md">
+<!-- Club Versus Block -->
+<div class="flex items-center gap-6 w-full lg:w-5/12">
+<div class="flex items-center gap-3 flex-1 justify-end">
+<span class="font-title-md text-title-md font-bold text-on-surface">النصر</span>
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary text-title-md shadow-inner">
+                NAS
+              </div>
+</div>
+<div class="flex flex-col items-center px-3 py-1 bg-surface-container-low rounded-xl">
+<span class="font-headline-sm text-headline-sm font-bold text-secondary-container">VS</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">دوري روشن</span>
+</div>
+<div class="flex items-center gap-3 flex-1 justify-start">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary text-title-md shadow-inner">
+                ETT
+              </div>
+<span class="font-title-md text-title-md font-bold text-on-surface">الاتفاق</span>
+</div>
+</div>
+<!-- Stadium & Timing Info -->
+<div class="flex flex-col md:flex-row items-center gap-4 text-center lg:text-right">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary text-[20px]">stadium</span>
+<span>استاد الأول بارك • الرياض</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-primary text-[20px]">schedule</span>
+<span>الخميس، 20 مارس • 09:00 مساءً</span>
+</div>
+</div>
+<!-- Inventory & CTA -->
+<div class="flex items-center gap-space-md w-full lg:w-auto justify-between lg:justify-end">
+<div class="text-left">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">الأسعار تبدأ من</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">85 ر.س</span>
+</div>
+<a class="h-11 px-6 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-xl font-label-md text-body-md font-bold flex items-center gap-1.5 shadow-sm" data-path="book-nassr-ettifaq" href="#">
+<span>اختر المقاعد</span>
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Local Events in Your City (3 Columns Bento) -->
+<section class="w-full max-w-7xl mx-auto px-margin py-space-xl">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+<div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md mb-1">
+<span class="material-symbols-outlined text-[18px] text-secondary-container">near_me</span>
+<span>بناءً على موقعك الحالي: الرياض</span>
+</div>
+<h3 class="font-headline-lg text-headline-lg font-bold text-primary">فعاليات قريبة منك هذا المساء</h3>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface font-semibold hover:bg-surface-container-high transition-colors" type="button">
+          تغيير المدينة
+        </button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+<!-- Local Card 1: Comedy Show -->
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+<div class="relative h-52 bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="Intimate comedy club standup show stage with bright vintage microphone and energetic Saudi audience applauding, warm stage lighting" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCa39ZuH37RHDIrwDuSoeJJTrZzi9iNM0-9IpsFgTZzXXfBMqaMgW8uul91tIFrWwrNOm8BgVL4T-qmYUfFQOEDUn-JSTtmfNz6iMMcg5pjQH15WM6KvZK65iYk3XOPfuCx3gorDup21Xae4oLgt_mEObJhySrt7Ld_p8M9LXYYU61MVmticDlUNTSPBeyeVf_qJDiEzqg2BjxM1LGduB_1mhIIXVHCeosUDFp4Rf1yMxbEG059BVlo')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+<div class="absolute top-3 right-3 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-primary font-label-md text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary-container">star</span>
+<span>4.9 (310 تقييم)</span>
+</div>
+<span class="absolute bottom-3 right-3 text-on-primary font-label-md text-label-md bg-primary-container/80 px-2 py-0.5 rounded">
+            يبعد 4.2 كم عنك
+          </span>
+</div>
+<div class="p-space-md flex flex-col flex-1">
+<span class="font-label-sm text-label-sm text-secondary-container font-bold uppercase mb-1">ستاند أب كوميدي</span>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-2">ليلة الكوميديا الارتجالية بالرياض</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-4">
+            نخبة من ألمع نجوم الكوميديا السعودية والخليجية في ساعتين متواصلتين من الضحك والترفيه الحي.
+          </p>
+<div class="mt-auto pt-3 flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">سعر التذكرة</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary block">120 ر.س</span>
+</div>
+<a class="h-10 px-4 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-xl font-label-md text-label-md font-bold flex items-center" data-path="event-comedy-night" href="#">
+              حجز مقعد
+            </a>
+</div>
+</div>
+</div>
+<!-- Local Card 2: Saudi Theater Production -->
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+<div class="relative h-52 bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="Grand classic theater stage with red velvet curtains and Saudi actors in traditional costume dramatic lighting in Riyadh theater hall" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCnSv5kgrdaQlbCevpGwVUzHleMsuD6DSYcaf-k9QmnD7E4XnS1Df4BWDvssEdd21y3sV2sxFcyDEkFfnXH5fGnf6LVYpb2SyANpAcVUvWRf5MornoAE4Hpubj2NOjB_jfFN2cXCcWjV9HApFdyOofEbuZiAUR4rTK-u2mcnhTLkREVDyEGoIkM2iAwX0kU2rur7pMKatZt0R0PG-lyKJnwbMAlQXADceTSfRAnMfklXBI--VDpWa3K')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+<div class="absolute top-3 right-3 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-primary font-label-md text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary-container">star</span>
+<span>4.8 (185 تقييم)</span>
+</div>
+<span class="absolute bottom-3 right-3 text-on-primary font-label-md text-label-md bg-primary-container/80 px-2 py-0.5 rounded">
+            مسرح بكر الشدي • بوليفارد
+          </span>
+</div>
+<div class="p-space-md flex flex-col flex-1">
+<span class="font-label-sm text-label-sm text-secondary-container font-bold uppercase mb-1">مسرحية عائلية</span>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-2">مسرحية "تطبق الشروط والأحكام"</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-4">
+            عرض مسرحي غنائي كوميدي يناسب كافة أفراد الأسرة بمشاركة كوكبة من نجوم المسرح العربي.
+          </p>
+<div class="mt-auto pt-3 flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">سعر التذكرة</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary block">150 ر.س</span>
+</div>
+<a class="h-10 px-4 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-xl font-label-md text-label-md font-bold flex items-center" data-path="event-theater-terms" href="#">
+              حجز مقعد
+            </a>
+</div>
+</div>
+</div>
+<!-- Local Card 3: International Food & Culinary Festival -->
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+<div class="relative h-52 bg-primary-container">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="Outdoor evening culinary festival with open flames gourmet dishes food stalls and festoon fairy lights in Diriyah historic precinct" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBtNKgYGWRseiMFJ5OyPLVs6mYPnOF-RUC3unLUD2iiue24gJ9LopiNIMShg9THKnN0KkRnHFUo_kUsS56LEHsfNlkespb5WBhvd9wizFw4-vRy8ExT-Fu6fDenPM252Y6S50_F1WW-0_ikAWlUyFrdQO_GA0RldjEYprxtqHFxznYnbAZmKeFyI5e255UT6qxhTnYdhZRTliS4-An9dv_nliiOS69sldpxU5kIv-8jwO0Fqle5v_gT')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
+<div class="absolute top-3 right-3 bg-surface-container-lowest/90 backdrop-blur-md px-2.5 py-1 rounded-lg text-primary font-label-md text-label-md font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary-container">star</span>
+<span>4.9 (640 تقييم)</span>
+</div>
+<span class="absolute bottom-3 right-3 text-on-primary font-label-md text-label-md bg-primary-container/80 px-2 py-0.5 rounded">
+            مطل البجيري • الدرعية
+          </span>
+</div>
+<div class="p-space-md flex flex-col flex-1">
+<span class="font-label-sm text-label-sm text-secondary-container font-bold uppercase mb-1">مهرجان طهي وثقافة</span>
+<h4 class="font-title-md text-title-md font-bold text-on-surface mb-2">مهرجان النكهات العالمية بالدرعية</h4>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-4">
+            تذوق أطباق الطهاة العالميين الحاصلين على نجوم ميشلان مع جلسات تراثية وإطلالات ساحرة على وادي حنيفة.
+          </p>
+<div class="mt-auto pt-3 flex items-center justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">سعر الدخول</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary block">65 ر.س</span>
+</div>
+<a class="h-10 px-4 bg-primary text-on-primary hover:bg-secondary-container transition-colors rounded-xl font-label-md text-label-md font-bold flex items-center" data-path="event-diriyah-culinary" href="#">
+              حجز مقعد
+            </a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Trust Architecture & How It Works (4 Steps Horizontal Desktop Grid) -->
+<section class="w-full bg-surface-container-low py-space-xl">
+<div class="max-w-7xl mx-auto px-margin">
+<!-- Title Block -->
+<div class="text-center max-w-2xl mx-auto mb-space-xl">
+<span class="font-label-md text-label-md font-bold text-secondary-container bg-secondary-fixed px-3 py-1 rounded-full">المنصة الآمنة والمصرحة</span>
+<h3 class="font-headline-lg text-headline-lg font-bold text-primary mt-2">كيف تعمل منصة تذكرتك بكل سهولة وأمان؟</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-1">تجربة حجز سلسة تضمن حقوق المشتري والبائع من لحظة التصفح حتى الدخول للبوابة</p>
+</div>
+<!-- 4 Columns Process -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg relative">
+<!-- Step 1 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold text-headline-sm mb-4">
+              1
+            </div>
+<h4 class="font-title-md text-title-md font-bold text-primary mb-2">اختر فعاليتك المفضلة</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              تصفح آلاف الفعاليات المعتمدة لمباريات الدوري والمواسم الترفيهية مع توفر حقيقي ومحدث لحظياً للمقاعد.
+            </p>
+</div>
+<div class="mt-4 pt-3 flex items-center gap-1.5 text-on-tertiary-container font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>فعاليات مرخصة رسمياً</span>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-secondary-container text-on-secondary flex items-center justify-center font-bold text-headline-sm mb-4">
+              2
+            </div>
+<h4 class="font-title-md text-title-md font-bold text-primary mb-2">حدد مقعدك الدقيق</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              استكشف خريطة الملعب التفاعلية واطلع على زوايا الرؤية ثلاثية الأبعاد (3D) لتختار الموقع والمنطقة الملائمة.
+            </p>
+</div>
+<div class="mt-4 pt-3 flex items-center gap-1.5 text-secondary-container font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px]">3d_rotation</span>
+<span>معاينة الرؤية الافتراضية</span>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold text-headline-sm mb-4">
+              3
+            </div>
+<h4 class="font-title-md text-title-md font-bold text-primary mb-2">دفع آمن ومشفر 100%</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              سدد بأمان فائق عبر مدى، Apple Pay، أو قسط فاتورتك على دفعات ميسرة عبر تابي وتمارا بدون رسوم خفية.
+            </p>
+</div>
+<div class="mt-4 pt-3 flex items-center gap-1.5 text-on-tertiary-container font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>تشفير مالي بنكي 256-bit</span>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm relative flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center font-bold text-headline-sm mb-4">
+              4
+            </div>
+<h4 class="font-title-md text-title-md font-bold text-primary mb-2">استلام فوري ومضمون</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              تصلك التذكرة المشفرة مباشرة إلى حسابك وبريدك مع إمكانية إضافتها فوراً لمحفظة الهاتف Apple Wallet.
+            </p>
+</div>
+<div class="mt-4 pt-3 flex items-center gap-1.5 text-on-tertiary-container font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+<span>تحويل فوري برمز QR</span>
+</div>
+</div>
+</div>
+<!-- Trust Guarantee Banner Full Bar -->
+<div class="mt-space-lg bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col lg:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-14 h-14 rounded-2xl bg-tertiary-container text-tertiary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[32px]">shield</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md font-bold text-on-surface">ضمان تذكرتك الكامل 100%</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              نضمن لك صحة التذكرة بنسبة 100% ودخول الفعالية بنجاح، أو استرداد كامل المبلغ بالإضافة إلى تعويض فوري.
+            </p>
+</div>
+</div>
+<a class="whitespace-nowrap px-6 py-2.5 bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md font-bold rounded-xl transition-colors" data-path="buyer-guarantee" href="#">
+          اقرأ وثيقة الضمان وحماية المشتري
+        </a>
+</div>
+</div>
+</section>
+<!-- Official Accreditation & Integrated Payment Gateways Bar -->
+<section class="w-full bg-surface-container-lowest py-space-lg">
+<div class="max-w-7xl mx-auto px-margin">
+<div class="flex flex-col lg:flex-row items-center justify-between gap-space-lg">
+<!-- Accreditations & Regulators -->
+<div class="flex flex-col sm:flex-row items-center gap-space-md text-center sm:text-right">
+<span class="font-label-md text-label-md font-bold text-on-surface-variant">مرخص ومعتمد من:</span>
+<div class="flex flex-wrap items-center justify-center gap-3">
+<span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-tertiary-container">verified</span>
+<span>المركز السعودي للأعمال</span>
+</span>
+<span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-tertiary-container">approval_delegation</span>
+<span>وزارة التجارة (معروف)</span>
+</span>
+<span class="px-3 py-1.5 rounded-lg bg-surface-container-low text-primary font-label-md text-label-md font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-tertiary-container">stadium</span>
+<span>وزارة الرياضة</span>
+</span>
+</div>
+</div>
+<!-- Payment Partners -->
+<div class="flex flex-col sm:flex-row items-center gap-space-md text-center sm:text-right">
+<span class="font-label-md text-label-md font-bold text-on-surface-variant">وسائل دفع معتمدة:</span>
+<div class="flex items-center flex-wrap gap-2">
+<span class="px-3 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">مدى mada</span>
+<span class="px-3 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">Apple Pay</span>
+<span class="px-3 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">Visa</span>
+<span class="px-3 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">Mastercard</span>
+<span class="px-3 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-tertiary-container">تابي Tabby</span>
+<span class="px-3 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-secondary-container">تمارا Tamara</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Mobile App Promotion Banner -->
+<section class="w-full max-w-7xl mx-auto px-margin py-space-xl">
+<div class="relative rounded-3xl bg-primary text-on-primary overflow-hidden p-space-xl shadow-xl flex flex-col lg:flex-row items-center justify-between gap-space-xl">
+<!-- Glow Decor -->
+<div class="absolute -right-20 -bottom-20 w-80 h-80 bg-secondary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+<!-- App Text Details -->
+<div class="max-w-xl z-10">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary font-label-md text-label-md font-bold mb-space-sm">
+<span class="material-symbols-outlined text-[16px]">notifications_active</span>
+<span>تنبيهات فورية لأسعار التذاكر</span>
+</span>
+<h3 class="font-headline-lg text-headline-lg font-bold text-on-primary mb-space-sm">
+          تطبيق "تذكرتك" في جيبك أينما ذهبت
+        </h3>
+<p class="font-body-lg text-body-lg text-primary-fixed leading-relaxed mb-space-lg">
+          احصل على إشعارات لحظية فور طرح تذاكر مباريات فريقك أو نفاد المقاعد، مع خيار الدخول السريع عبر مسح الباركود مباشرة دون الحاجة للطباعة.
+        </p>
+<!-- Download Buttons Desktop -->
+<div class="flex flex-wrap items-center gap-space-md">
+<a class="flex items-center gap-3 bg-surface-container-lowest text-primary hover:bg-secondary-fixed transition-colors px-5 py-3 rounded-2xl shadow-sm" href="#">
+<span class="material-symbols-outlined text-[30px]">phone_iphone</span>
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-none">تحميل من</span>
+<span class="font-title-md text-body-md font-bold text-primary mt-0.5">Apple App Store</span>
+</div>
+</a>
+<a class="flex items-center gap-3 bg-surface-container-lowest text-primary hover:bg-secondary-fixed transition-colors px-5 py-3 rounded-2xl shadow-sm" href="#">
+<span class="material-symbols-outlined text-[30px]">android</span>
+<div class="flex flex-col text-right">
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-none">متاح على</span>
+<span class="font-title-md text-body-md font-bold text-primary mt-0.5">Google Play Store</span>
+</div>
+</a>
+</div>
+</div>
+<!-- App Preview Graphic & QR Frame -->
+<div class="relative z-10 flex items-center gap-space-lg">
+<div class="hidden sm:flex flex-col items-center bg-surface-container-lowest/10 backdrop-blur-md p-space-md rounded-2xl border-0 text-center">
+<!-- Inline Minimal QR SVG -->
+<svg class="w-28 h-28 text-on-primary mb-2" fill="currentColor" viewbox="0 0 100 100">
+<path d="M10,10 h30 v30 h-30 z M15,15 v20 h20 v-20 z M22,22 h6 v6 h-6 z M60,10 h30 v30 h-30 z M65,15 v20 h20 v-20 z M72,22 h6 v6 h-6 z M10,60 h30 v30 h-30 z M15,65 v20 h20 v-20 z M22,72 h6 v6 h-6 z M50,15 h5 v10 h-5 z M50,35 h8 v8 h-8 z M65,55 h10 v5 h-10 z M80,60 h10 v10 h-10 z M60,75 h8 v15 h-8 z M75,80 h15 v10 h-15 z M50,60 h6 v25 h-6 z"></path>
+</svg>
+<span class="font-label-md text-label-md text-primary-fixed">امسح الكود بكاميرا هاتفك</span>
+</div>
+<div class="w-64 h-80 rounded-2xl bg-surface-container-lowest/15 backdrop-blur-xl p-3 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between pb-2">
+<span class="font-label-sm text-label-sm text-on-primary">تذكرتك الرقمية</span>
+<span class="material-symbols-outlined text-secondary-container text-[18px]">verified</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-3 text-primary">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">الفعالية</span>
+<span class="font-label-sm text-label-sm font-bold text-secondary-container">VIP ذهبي</span>
+</div>
+<span class="font-title-md text-body-md font-bold block mb-1">دوري روشن السعودي</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">المملكة أرينا • بوابة 4</span>
+<div class="mt-3 pt-2 bg-surface-container-low rounded-lg p-2 text-center">
+<span class="font-label-sm text-label-sm text-primary font-bold tracking-widest block">SA-8832-TKT</span>
+</div>
+</div>
+<div class="flex items-center justify-center gap-1 text-on-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">phone_android</span>
+<span>جاهزة في محفظة الجوال</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-4px_24px_rgba(36,20,66,0.03)] pt-space-xl pb-space-lg"><div class="max-w-7xl mx-auto px-margin"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg mb-space-xl"><div class="flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm mb-1"><div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[20px]">confirmation_number</span></div><span class="font-headline-sm text-headline-sm text-primary">تذكرتك</span></div><p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">المنصة الأولى المعتمدة في المملكة ودول الخليج لإعادة بيع وحجز تذاكر المباريات والفعاليات العالمية بضمان 100% وأمان فائق.</p><div class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant mt-2"><span>السجل التجاري: 1010894231</span><span>الرقم الضريبي: 30284719200003</span><span>ترخيص منصات إعادة البيع: SA-88329</span></div></div><div class="flex flex-col gap-space-xs"><span class="font-title-md text-title-md text-on-surface mb-2 font-bold">استكشف الفعاليات</span><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="roshn-league" href="#">مباريات دوري روشن</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="riyadh-season" href="#">فعاليات موسم الرياض</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="concerts" href="#">حفلات غنائية وموسيقية</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="theater-comedy" href="#">مسرحيات وكوميديا لايف</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="combat-sports" href="#">ليالي الملاكمة والمصارعة</a></div><div class="flex flex-col gap-space-xs"><span class="font-title-md text-title-md text-on-surface mb-2 font-bold">الدعم والمصداقية</span><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="how-it-works" href="#">كيف تعمل المنصة؟</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="buyer-guarantee" href="#">ضمان المشترين 100%</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="sell-tickets-guide" href="#">دليل البائع والتسعير العادل</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="terms-conditions" href="#">الشروط وسياسة الاسترجاع</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors py-1" data-path="privacy-policy" href="#">سياسة الخصوصية والأمان</a></div><div class="flex flex-col gap-space-xs"><span class="font-title-md text-title-md text-on-surface mb-2 font-bold">خدمة العملاء</span><p class="font-body-md text-body-md text-on-surface-variant">فريق الدعم الفني متواجد على مدار 24 ساعة للإجابة على استفساراتكم وضمان استلام التذاكر.</p><div class="flex items-center gap-2 mt-2"><span class="material-symbols-outlined text-primary text-[20px]">headset_mic</span><span class="font-label-md text-label-md font-bold text-on-surface">8001249922 (الرقم المجاني)</span></div><div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[20px]">mail</span><span class="font-label-md text-label-md font-medium text-on-surface">support@tathkaratak.sa</span></div></div><div class="flex flex-col gap-space-sm"><span class="font-title-md text-title-md text-on-surface font-bold">حمل التطبيق الآن</span><p class="font-label-md text-label-md text-on-surface-variant">تابع أسعار التذاكر الحية وتنبيهات اللحظة الأخيرة عبر الهاتف</p><div class="flex flex-col gap-2"><div class="flex items-center gap-3 bg-surface-container-low p-2.5 rounded-xl hover:bg-surface-container transition-colors cursor-pointer"><span class="material-symbols-outlined text-primary text-[26px]">phone_iphone</span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface-variant">متاح في متجر</span><span class="font-label-md text-label-md font-bold text-on-surface">Apple App Store</span></div></div><div class="flex items-center gap-3 bg-surface-container-low p-2.5 rounded-xl hover:bg-surface-container transition-colors cursor-pointer"><span class="material-symbols-outlined text-primary text-[26px]">android</span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface-variant">متوفر على متجر</span><span class="font-label-md text-label-md font-bold text-on-surface">Google Play Store</span></div></div></div></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex items-center flex-wrap gap-2 text-on-surface-variant"><span class="font-label-md text-label-md font-semibold text-on-surface ml-2">طرق الدفع الآمنة:</span><span class="px-2.5 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">مدى mada</span><span class="px-2.5 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">Apple Pay</span><span class="px-2.5 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">Visa</span><span class="px-2.5 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-surface">Mastercard</span><span class="px-2.5 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-on-tertiary-container">تابي Tabby</span><span class="px-2.5 py-1 bg-surface-container rounded-lg font-label-md text-label-md font-bold text-secondary-container">تمارا Tamara</span></div><div class="font-label-md text-label-md text-on-surface-variant text-center md:text-left"><span>جميع الحقوق محفوظة لمنصة تذكرتك © 2025</span></div></div></div></footer></body></html>

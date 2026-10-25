@@ -12,6 +12,11 @@ return [
         'country_city' => 'Country & City',
         'currency' => 'Currency',
         'language' => 'Language',
+        'login' => 'Log in',
+        'register' => 'Create account',
+        'dashboard' => 'My account',
+        'logout' => 'Log out',
+        'greeting' => 'Hi, :name',
     ],
 
     'footer' => [
