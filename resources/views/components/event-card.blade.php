@@ -59,6 +59,6 @@
                 <span class="text-body-md font-body-md font-semibold text-on-surface-variant">{{ __('browse.price_tba') }}</span>
             @endif
         </div>
-        <a href="#" class="rounded-lg bg-primary-container px-3.5 py-2 text-label-md font-label-md font-bold text-on-primary transition-colors hover:bg-primary">{{ __('browse.book') }}</a>
+        <a href="{{ route('events.show', $event->slug) }}" wire:navigate class="rounded-lg bg-primary-container px-3.5 py-2 text-label-md font-label-md font-bold text-on-primary transition-colors hover:bg-primary">{{ __('browse.book') }}</a>
     </div>
 </div>

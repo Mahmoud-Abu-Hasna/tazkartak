@@ -8,6 +8,7 @@ use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Category;
 use App\Livewire\Dashboard\Index as Dashboard;
+use App\Livewire\Event\Show as EventShow;
 use App\Livewire\Home;
 use App\Livewire\Search;
 use App\Services\CountryContext;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 // ── Browsing ─────────────────────────────────────────────────────────────────
 Route::get('/', Home::class)->name('home');
 Route::get('/category/{slug}', Category::class)->name('category');
+Route::get('/events/{slug}', EventShow::class)->name('events.show');
 Route::get('/search', Search::class)->name('search');
 
 // Country / city switch — drives CountryContext (currency, VAT, payments, visible events).

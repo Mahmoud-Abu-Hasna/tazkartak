@@ -38,6 +38,12 @@ class Listing extends Model
         return $this->status === self::STATUS_ACCEPTED;
     }
 
+    /** Localized free-text seat info (e.g. "Row 6, seats 14–15"). */
+    public function seatInfo(): ?string
+    {
+        return app()->getLocale() === 'ar' ? $this->seat_info_ar : $this->seat_info_en;
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);

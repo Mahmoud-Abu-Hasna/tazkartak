@@ -10,11 +10,28 @@
 - Guarantee badge renders the locked Arabic `ضمان تذكرتك الكامل 100%` (+ agreed English counterpart).
 
 ## Tasks
-- [ ] Event detail page layout (banner, date/venue info).
-- [ ] Venue map from `event_sectors` — interactive sector map (Alpine.js + SVG).
-- [ ] Filter panel (ticket count, sector, adjacent-only toggle, max price) wired to the listings list.
-- [ ] Verify sector codes match exactly across map / filter / listings, mobile + desktop.
-- [ ] Guarantee badge component placed on the detail page.
+- [x] Event detail page layout (banner with category/match-title/date/venue, breadcrumb).
+- [x] Venue map from `event_sectors` — interactive SVG sector map (two tiers around a pitch/stage);
+      sectors are clickable (`wire:click="selectSector"`) + a colour legend with per-sector counts.
+- [x] Filter panel (sector, ticket count, adjacent-only toggle, max price) wired live to the listings.
+- [x] Sector codes come from one `$sectors` collection (from `event_sectors`) consumed by the map,
+      the legend, the filter dropdown, and the listing chips — identical by construction, same markup
+      at every breakpoint. Covered by a test.
+- [x] `<x-guarantee-badge>` component (locked `ضمان تذكرتك الكامل 100%` / EN) placed on the banner.
+
+## Done this pass
+- `App\View\Components\GuaranteeBadge` (+ view) — single-source locked wording, `sm|md|lg`.
+- Livewire `Event\Show` (`/events/{slug}`, `events.show`): sector select syncs map ↔ dropdown,
+  listings filtered by sector/qty/adjacent/max-price; `Listing::seatInfo()` localized accessor.
+- `event.php` lang (ar+en) incl. `tickets_count` pluralization; event-card "View tickets" now links
+  to the detail page.
+- `tests/Feature/EventShowTest.php` (3): codes+badge render, selecting a sector filters listings,
+  adjacent-only narrows them. Fixed the scaffold `ExampleTest` to seed (home is now DB-backed). Suite 16 green.
+
+## Deferred / follow-ups
+- The map is a schematic (tiers around a pitch) driven by `event_sectors`, not per-venue geometry
+  (no seat-coordinate data in the schema) — faithful to codes/colours, enough to drive filtering.
+- "Buy now" points to login/`#` until **Phase 6 (checkout & escrow)** builds the order flow.
 
 ## Key files
 `app/Livewire/Event/Show.php`, `resources/views/livewire/event/*`,

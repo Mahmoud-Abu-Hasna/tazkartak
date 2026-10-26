@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Livewire\Event;
+
+use App\Models\Event;
+use App\Models\Listing;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+class Show extends Component
+{
+    public Event $event;
+
+    /** Selected sector code (shared source: event_sectors) or null for all. */
+    #[Url]
+    public ?string $sector = null;
+
+    /** Minimum number of adjacent tickets wanted. */
+    public int $minQty = 1;
+
+    public bool $adjacentOnly = false;
+
+    /** Max price per ticket in major units (user-facing); null = no cap. */
+    public ?int $maxPrice = null;
+
+    public function mount(string $slug): void
+    {
+        $this->event = Event::where('slug', $slug)
+            ->where('status', 'published')
+            ->with(['sectors', 'category', 'venue.city', 'country'])
+            ->firstOrFail();
+    }
+
+    /** Select a sector from the map or filter; toggling the same one clears it. */
+    public function selectSector(?string $code): void
+    {
+        $this->sector = ($code && $this->sector !== $code) ? $code : null;
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['sector', 'minQty', 'adjacentOnly', 'maxPrice']);
+        $this->minQty = 1;
+    }
+
+    public function render()
+    {
+        $sectors = $this->event->sectors; // single source of sector codes
+        $sectorByCode = $sectors->keyBy('code');
+
+        $query = $this->event->listings()
+            ->where('status', Listing::STATUS_ACCEPTED)
+            ->with('sector')
+            ->when($this->sector, fn ($q) => $q->whereHas('sector', fn ($s) => $s->where('code', $this->sector)))
+            ->when($this->minQty > 1, fn ($q) => $q->where('quantity', '>=', $this->minQty))
+            ->when($this->adjacentOnly, fn ($q) => $q->where('is_adjacent', true))
+            ->when($this->maxPrice, fn ($q) => $q->where('price_minor', '<=', $this->maxPrice * 100))
+            ->orderBy('price_minor');
+
+        return view('livewire.event.show', [
+            'sectors' => $sectors,
+            'sectorByCode' => $sectorByCode,
+            'listings' => $query->get(),
+            // availability counts per sector code — same codes everywhere
+            'countsByCode' => $this->event->listings()
+                ->where('status', Listing::STATUS_ACCEPTED)
+                ->with('sector')
+                ->get()
+                ->groupBy(fn ($l) => $l->sector?->code)
+                ->map->count(),
+        ])->title($this->event->matchTitle.' — '.__('layout.brand'));
+    }
+}
