@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Ticket PDFs — private, never served by a public URL; reads are ownership-gated.
+        'tickets' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/tickets'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

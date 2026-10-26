@@ -38,6 +38,57 @@ class Listing extends Model
         return $this->status === self::STATUS_ACCEPTED;
     }
 
+    /** Allowed listing-lifecycle transitions (guarded; see CLAUDE.md). */
+    protected const TRANSITIONS = [
+        self::STATUS_PENDING => [self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
+        self::STATUS_ACCEPTED => [self::STATUS_SOLD, self::STATUS_WITHDRAWN],
+        self::STATUS_REJECTED => [],
+        self::STATUS_SOLD => [],
+        self::STATUS_WITHDRAWN => [],
+    ];
+
+    public function canTransitionTo(string $status): bool
+    {
+        return in_array($status, self::TRANSITIONS[$this->status] ?? [], true);
+    }
+
+    protected function transitionTo(string $status, array $attributes = []): void
+    {
+        if (! $this->canTransitionTo($status)) {
+            throw new \DomainException("Illegal listing transition {$this->status} → {$status}.");
+        }
+
+        $this->forceFill($attributes + ['status' => $status])->save();
+    }
+
+    public function markAccepted(?int $reviewerId = null): void
+    {
+        $this->transitionTo(self::STATUS_ACCEPTED, [
+            'reviewed_by' => $reviewerId,
+            'reviewed_at' => now(),
+            'rejection_reason' => null,
+        ]);
+    }
+
+    public function markRejected(string $reason, ?int $reviewerId = null): void
+    {
+        $this->transitionTo(self::STATUS_REJECTED, [
+            'reviewed_by' => $reviewerId,
+            'reviewed_at' => now(),
+            'rejection_reason' => $reason,
+        ]);
+    }
+
+    public function markSold(): void
+    {
+        $this->transitionTo(self::STATUS_SOLD);
+    }
+
+    public function withdraw(): void
+    {
+        $this->transitionTo(self::STATUS_WITHDRAWN);
+    }
+
     /** Localized free-text seat info (e.g. "Row 6, seats 14–15"). */
     public function seatInfo(): ?string
     {

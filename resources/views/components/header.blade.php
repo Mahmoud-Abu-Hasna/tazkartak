@@ -68,7 +68,7 @@
 
         {{-- Actions --}}
         <div class="flex shrink-0 items-center gap-space-sm">
-            <a href="{{ auth()->check() ? '#' : route('login') }}" @guest wire:navigate @endguest
+            <a href="{{ route('sell') }}" wire:navigate
                class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-md text-title-md font-title-md font-bold text-on-secondary shadow-sm transition-all hover:bg-secondary active:scale-95 sm:px-space-lg">
                 <span class="material-symbols-outlined text-[20px]">add</span>
                 <span class="hidden sm:inline">{{ __('layout.header.sell_ticket') }}</span>

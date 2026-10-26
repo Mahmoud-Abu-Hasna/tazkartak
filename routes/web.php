@@ -11,6 +11,7 @@ use App\Livewire\Dashboard\Index as Dashboard;
 use App\Livewire\Event\Show as EventShow;
 use App\Livewire\Home;
 use App\Livewire\Search;
+use App\Livewire\Sell\Wizard as SellWizard;
 use App\Services\CountryContext;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
@@ -60,6 +61,7 @@ Route::middleware('guest')->group(function () {
 // ── Authenticated ────────────────────────────────────────────────────────────
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/sell', SellWizard::class)->name('sell');
 
     // Plain email verification (notice → signed link → verified).
     Route::get('/verify-email', VerifyEmail::class)->name('verification.notice');

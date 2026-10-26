@@ -19,5 +19,12 @@ return [
         'new_password' => 'new password',
         'country_id' => 'country',
         'city_id' => 'city',
+        'event_id' => 'event',
+        'event_sector_id' => 'sector',
+        'price' => 'price',
+        'quantity' => 'number of tickets',
+        'seat_info' => 'seat details',
+        'pdfs' => 'ticket files',
+        'pdfs.*' => 'ticket file',
     ],
 ];

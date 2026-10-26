@@ -10,10 +10,29 @@
 - Listing lifecycle: `pending review → accepted → sold`, or `rejected`.
 
 ## Tasks
-- [ ] 4-step Livewire wizard: event select → sector/price/quantity → **PDF upload** → review & confirm.
-- [ ] PDF-only upload validation (reject images); store on the private disk.
-- [ ] Adjacent-seats-in-one-listing vs separate-seats-per-listing logic.
-- [ ] Listing status lifecycle with guarded transitions.
+- [x] 4-step Livewire wizard (`/sell`, auth): event select → sector/price/quantity/adjacent →
+      **PDF upload** → review & confirm, with a stepper and a guarantee + 120%-penalty sidebar. No Nafath.
+- [x] PDF-only upload (`mimes:pdf` + `mimetypes:application/pdf`, max 15 MB); stored on the private
+      `tickets` disk (`storage/app/private/tickets`, `serve:false`) — never a public URL.
+- [x] Adjacent seats → one listing (`quantity = N`, `is_adjacent`); separate seats → one listing per
+      ticket (`quantity = 1`), each with its own PDF. Created atomically in a DB transaction.
+- [x] Guarded listing lifecycle on the model: `markAccepted/markRejected/markSold/withdraw` via a
+      `TRANSITIONS` map that throws `DomainException` on an illegal move. New listings = `pending_review`.
+
+## Done this pass
+- `config/filesystems.php`: private, non-served `tickets` disk.
+- `App\Livewire\Sell\Wizard` (+ view) with `WithFileUploads`; per-step validation; first listing flips
+  the user to `is_seller`. `sell.php` lang (ar+en) + validation attributes.
+- Sell CTAs (header, home hero, dashboard) now route to `/sell`.
+- `tests/Feature/SellFlowTest.php` (5): guest redirect, adjacent→1 listing (private PDF stored,
+  price minor, seller flag), separate→N listings, non-PDF rejected (no listing created), transition
+  guard. Full suite 21 green.
+
+## Deferred / follow-ups
+- Admin review that moves `pending_review → accepted/rejected` is **Phase A (admin panel)**; the
+  guarded transitions it will call already exist here.
+- Ownership-gated **download/serve** of the stored PDF comes with the order/escrow flow (Phase 6) and
+  the admin review (Phase A).
 
 ## Key files
 `app/Livewire/Sell/Wizard.php` (+ step components), `config/filesystems.php` (private disk),

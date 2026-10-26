@@ -72,7 +72,7 @@
             </div>
         </div>
         @if ($user->is_seller)
-            <a href="#" class="flex h-11 items-center gap-space-xs self-start rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary shadow-sm transition-transform hover:bg-secondary active:scale-95 lg:self-auto">
+            <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs self-start rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary shadow-sm transition-transform hover:bg-secondary active:scale-95 lg:self-auto">
                 <span class="material-symbols-outlined text-[20px]">add</span>
                 <span>{{ __('dashboard.listings.new') }}</span>
             </a>
@@ -177,7 +177,7 @@
                         <span class="material-symbols-outlined text-[32px]">sell</span>
                     </div>
                     <p class="max-w-md text-body-md font-body-md text-on-surface-variant">{{ __('dashboard.listings.empty') }}</p>
-                    <a href="#" class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary transition-colors hover:bg-secondary">
+                    <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary transition-colors hover:bg-secondary">
                         <span class="material-symbols-outlined text-[20px]">add_circle</span>{{ __('dashboard.listings.new') }}
                     </a>
                 </div>

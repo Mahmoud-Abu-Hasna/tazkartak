@@ -15,7 +15,7 @@
                 <a href="{{ route('search') }}" wire:navigate class="flex h-12 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md font-bold text-on-secondary shadow-md transition-all hover:bg-secondary active:scale-95">
                     <span class="material-symbols-outlined text-[20px]">explore</span>{{ __('browse.home.browse_cta') }}
                 </a>
-                <a href="{{ auth()->check() ? '#' : route('login') }}" @guest wire:navigate @endguest class="flex h-12 items-center gap-space-xs rounded-xl border border-surface-variant/30 bg-on-primary/10 px-space-lg text-title-md font-title-md font-bold text-on-primary transition-all hover:bg-on-primary/20 active:scale-95">
+                <a href="{{ route('sell') }}" wire:navigate class="flex h-12 items-center gap-space-xs rounded-xl border border-surface-variant/30 bg-on-primary/10 px-space-lg text-title-md font-title-md font-bold text-on-primary transition-all hover:bg-on-primary/20 active:scale-95">
                     <span class="material-symbols-outlined text-[20px]">sell</span>{{ __('layout.header.sell_ticket') }}
                 </a>
             </div>
