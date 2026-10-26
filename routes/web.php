@@ -32,6 +32,11 @@ Route::get('/category/{slug}', Category::class)->name('category');
 Route::get('/events/{slug}', EventShow::class)->name('events.show');
 Route::get('/search', Search::class)->name('search');
 
+// Trust & static pages.
+Route::get('/about', \App\Livewire\Pages\About::class)->name('about');
+Route::get('/faq', \App\Livewire\Pages\Faq::class)->name('faq');
+Route::get('/contact', \App\Livewire\Pages\Contact::class)->name('contact');
+
 // Country / city switch — drives CountryContext (currency, VAT, payments, visible events).
 Route::get('/country/{code}', function (string $code, CountryContext $context) {
     $context->setCountry($code);

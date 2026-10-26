@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Livewire\Pages;
+
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('components.layouts.app')]
+class Contact extends Component
+{
+    public string $name = '';
+    public string $email = '';
+    public string $phone = '';
+    public string $subject = '';
+    public string $message = '';
+
+    public ?string $reference = null;
+    public bool $highPriority = false;
+
+    public function submit()
+    {
+        $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'subject' => ['required', Rule::in(array_keys(__('pages.contact.subjects')))],
+            'message' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        // Priority routing: a live-gate problem jumps the queue.
+        $this->highPriority = $this->subject === 'gate';
+        $this->reference = 'TK-'.now()->format('ymd').'-'.Str::upper(Str::random(5));
+
+        session()->flash('contact_ref', $this->reference);
+        session()->flash('contact_priority', $this->highPriority ? __('pages.contact.priority_high') : __('pages.contact.priority_normal'));
+
+        $this->reset(['name', 'email', 'phone', 'subject', 'message']);
+    }
+
+    public function render()
+    {
+        return view('livewire.pages.contact', [
+            'subjects' => __('pages.contact.subjects'),
+        ])->title(__('pages.contact.title').' — '.__('layout.brand'));
+    }
+}

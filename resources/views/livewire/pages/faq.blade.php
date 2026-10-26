@@ -1,0 +1,79 @@
+@php($locale = app()->getLocale())
+<div class="flex w-full flex-col gap-space-lg py-space-md" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}"
+     x-data="{
+        q: '', cat: 'all', open: null,
+        items: @js(array_values($items)),
+        get filtered() {
+            return this.items.filter(i =>
+                (this.cat === 'all' || i.cat === this.cat) &&
+                (this.q === '' || (i.q + ' ' + i.a).toLowerCase().includes(this.q.toLowerCase()))
+            );
+        }
+     }">
+    {{-- Header + tabs --}}
+    <section class="flex flex-col gap-space-md">
+        <div class="flex flex-col gap-space-sm">
+            <h1 class="text-headline-lg font-headline-lg font-bold tracking-tight text-primary">{{ __('pages.faq.title') }}</h1>
+            <p class="max-w-2xl text-body-lg font-body-lg leading-relaxed text-on-surface-variant">{{ __('pages.faq.subtitle') }}</p>
+        </div>
+        <x-page-tabs current="faq" />
+    </section>
+
+    {{-- Search + filters --}}
+    <div class="rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-lg shadow-sm">
+        <div class="relative flex items-center">
+            <span class="material-symbols-outlined pointer-events-none absolute {{ $locale === 'ar' ? 'right-4' : 'left-4' }} text-[22px] text-on-surface-variant">search</span>
+            <input x-model="q" type="search" placeholder="{{ __('pages.faq.search_ph') }}"
+                   class="h-14 w-full rounded-xl bg-surface-container-low {{ $locale === 'ar' ? 'pr-12 pl-4' : 'pl-12 pr-4' }} text-body-lg font-body-lg text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+        </div>
+        <div class="mt-space-md flex flex-wrap items-center gap-space-xs">
+            <span class="text-label-md font-label-md text-outline">{{ __('pages.faq.filter_label') }}:</span>
+            @foreach ($cats as $key => $label)
+                <button type="button" @click="cat = '{{ $key }}'"
+                        :class="cat === '{{ $key }}' ? 'bg-primary text-on-primary shadow-sm' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface'"
+                        class="rounded-xl px-4 py-2 text-label-md font-label-md font-semibold transition-all">{{ $label }}</button>
+            @endforeach
+        </div>
+    </div>
+
+    {{-- Accordion --}}
+    <div class="flex flex-col gap-space-sm">
+        <template x-for="(item, idx) in filtered" :key="idx">
+            <div class="overflow-hidden rounded-2xl border border-surface-variant/40 bg-surface-container-lowest shadow-sm">
+                <button type="button" @click="open === idx ? open = null : open = idx"
+                        class="flex w-full items-center justify-between gap-space-md p-space-lg text-start transition-colors hover:bg-surface-container-low/40">
+                    <div class="flex min-w-0 items-center gap-space-md">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-container text-label-md font-bold text-primary-container" x-text="String(idx + 1).padStart(2, '0')"></span>
+                        <span class="text-title-md font-title-md font-bold leading-snug text-on-surface" x-text="item.q"></span>
+                    </div>
+                    <span class="material-symbols-outlined shrink-0 text-[24px] text-on-surface-variant transition-transform" :class="open === idx && 'rotate-180'">keyboard_arrow_down</span>
+                </button>
+                <div x-show="open === idx" x-transition.opacity x-cloak>
+                    <p class="px-space-lg pb-space-lg text-body-lg font-body-lg leading-relaxed text-on-surface-variant" x-text="item.a"></p>
+                </div>
+            </div>
+        </template>
+
+        <div x-show="filtered.length === 0" x-cloak class="flex flex-col items-center gap-space-sm rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-xl text-center">
+            <span class="material-symbols-outlined text-[36px] text-outline">manage_search</span>
+            <p class="text-body-md font-body-md text-on-surface-variant">{{ __('pages.faq.no_results') }}</p>
+        </div>
+    </div>
+
+    {{-- Help CTA --}}
+    <div class="relative overflow-hidden rounded-2xl bg-primary p-space-lg text-on-primary shadow-lg">
+        <div class="pointer-events-none absolute -bottom-12 {{ $locale === 'ar' ? '-right-12' : '-left-12' }} h-64 w-64 rounded-full bg-secondary-container/20 blur-2xl"></div>
+        <div class="relative z-10 flex flex-col items-center justify-between gap-space-md md:flex-row">
+            <div class="flex items-center gap-space-md">
+                <span class="material-symbols-outlined text-[36px] text-secondary-fixed">headset_mic</span>
+                <div>
+                    <h3 class="text-headline-sm font-headline-sm font-bold">{{ __('pages.faq.help_title') }}</h3>
+                    <p class="text-body-md font-body-md text-primary-fixed">{{ __('pages.faq.help_desc') }}</p>
+                </div>
+            </div>
+            <a href="{{ route('contact') }}" wire:navigate class="flex h-12 items-center gap-2 rounded-xl bg-secondary-container px-6 text-[15px] font-bold text-on-secondary transition-all hover:bg-secondary active:scale-95">
+                <span class="material-symbols-outlined text-[20px]">contact_support</span>{{ __('pages.faq.help_cta') }}
+            </a>
+        </div>
+    </div>
+</div>

@@ -72,8 +72,8 @@
             {{-- Trust & safety --}}
             <div class="flex flex-col gap-space-sm">
                 <h3 class="text-title-md font-title-md font-bold text-primary-container">{{ __('layout.footer.col_trust') }}</h3>
-                @foreach (['trust_how', 'trust_guarantee', 'trust_seller', 'trust_terms', 'trust_privacy'] as $key)
-                    <a href="#" class="text-body-md font-body-md text-on-surface-variant transition-colors hover:text-secondary-container">{{ __("layout.footer.$key") }}</a>
+                @foreach (['trust_how' => 'faq', 'trust_guarantee' => 'about', 'trust_seller' => 'about', 'trust_terms' => 'about', 'trust_privacy' => 'about'] as $key => $routeName)
+                    <a href="{{ route($routeName) }}" wire:navigate class="text-body-md font-body-md text-on-surface-variant transition-colors hover:text-secondary-container">{{ __("layout.footer.$key") }}</a>
                 @endforeach
             </div>
 
