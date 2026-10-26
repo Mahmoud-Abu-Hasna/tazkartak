@@ -12,6 +12,13 @@
       on every page; dates/numbers/currency format per locale.
 - [ ] Responsive check at 375px + desktop (seat map and checkout especially).
 - [ ] End-to-end test of the full **buy → sell → escrow → payout** flow in sandbox payment mode.
+- [ ] **Seat map — upgrade to Option B (per-venue SVG floorplan).** Phase 4 ships Option A
+      (`event_sectors.shape` polygons, generated stadium bowl). Option B: store a real floorplan per
+      **venue** — `venues.map_svg` (or a file on a disk) whose `<path data-sector="CODE">` areas
+      match the event's sector codes — render it inline and bind clicks by `data-sector`. Keep the
+      sector CODE sourced from `event_sectors` (legend/filter/listings unchanged); add a test/admin
+      check that every `data-sector` in the SVG exists in `event_sectors` so codes can't drift.
+      Needs real venue floorplans (or the Phase A admin to manage them).
 
 ## Verify
 Full buy/sell/escrow/payout E2E passes in sandbox; bilingual + responsive audits clean; no Nafath

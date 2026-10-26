@@ -105,10 +105,16 @@ class CatalogSeeder extends Seeder
             );
 
             [$r1, $g, $b, $a] = $data['prices'];
-            foreach ($sectorTemplate($r1, $g, $b, $a) as $i => $sector) {
+            $sectors = $sectorTemplate($r1, $g, $b, $a);
+            $sectorCount = count($sectors);
+            foreach ($sectors as $i => $sector) {
                 $created = EventSector::updateOrCreate(
                     ['event_id' => $event->id, 'code' => $sector['code']],
-                    $sector + ['capacity' => 500, 'sort_order' => $i],
+                    $sector + [
+                        'capacity' => 500,
+                        'sort_order' => $i,
+                        'shape' => EventSector::bowlShape($i, $sectorCount),
+                    ],
                 );
 
                 // A couple of demo accepted listings per sector's top tiers.

@@ -28,9 +28,14 @@
 - `tests/Feature/EventShowTest.php` (3): codes+badge render, selecting a sector filters listings,
   adjacent-only narrows them. Fixed the scaffold `ExampleTest` to seed (home is now DB-backed). Suite 16 green.
 
+## Map geometry (Option A — done)
+- Added `event_sectors.shape` (JSON) + `EventSector::bowlShape()` → real stadium-bowl geometry
+  (elliptical annular segments around a central pitch) in a 400×300 viewBox. Seeder + a backfill
+  populate it; the map renders `<polygon>`s from `shape`, falling back to the schematic tiers when a
+  sector has none. Sector CODE stays the single source (map/legend/filter/listings unchanged).
+- **Upgrade to Option B** (per-venue SVG floorplan) is tracked in `phase-9-polish-qa.md`.
+
 ## Deferred / follow-ups
-- The map is a schematic (tiers around a pitch) driven by `event_sectors`, not per-venue geometry
-  (no seat-coordinate data in the schema) — faithful to codes/colours, enough to drive filtering.
 - "Buy now" points to login/`#` until **Phase 6 (checkout & escrow)** builds the order flow.
 
 ## Key files

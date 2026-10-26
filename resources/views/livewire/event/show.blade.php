@@ -57,34 +57,38 @@
                     @endif
                 </div>
 
-                <svg viewBox="0 0 400 260" class="w-full select-none" role="group" aria-label="{{ __('event.map_title') }}">
-                    {{-- top tier --}}
-                    @foreach ($topTier as $i => $s)
-                        @php
-                            $w = 360 / max($topTier->count(), 1);
-                            $x = 20 + $i * $w;
-                        @endphp
-                        <g wire:click="selectSector('{{ $s->code }}')" class="cursor-pointer" style="opacity: {{ $sector && $sector !== $s->code ? '0.4' : '1' }}">
-                            <rect x="{{ $x + 3 }}" y="20" width="{{ $w - 6 }}" height="60" rx="8" fill="{{ $s->color }}"
-                                  stroke="{{ $sector === $s->code ? '#241442' : 'transparent' }}" stroke-width="3"></rect>
-                            <text x="{{ $x + $w / 2 }}" y="55" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">{{ $s->code }}</text>
-                        </g>
-                    @endforeach
+                <svg viewBox="0 0 400 300" class="w-full select-none" role="group" aria-label="{{ __('event.map_title') }}">
                     {{-- pitch / stage --}}
-                    <rect x="90" y="100" width="220" height="60" rx="10" fill="#f3eaff" stroke="#cbc4cf" stroke-width="2"></rect>
-                    <text x="200" y="135" text-anchor="middle" fill="#49454e" font-size="13" font-weight="600">{{ __('event.pitch') }}</text>
-                    {{-- bottom tier --}}
-                    @foreach ($bottomTier as $i => $s)
-                        @php
-                            $w = 360 / max($bottomTier->count(), 1);
-                            $x = 20 + $i * $w;
-                        @endphp
-                        <g wire:click="selectSector('{{ $s->code }}')" class="cursor-pointer" style="opacity: {{ $sector && $sector !== $s->code ? '0.4' : '1' }}">
-                            <rect x="{{ $x + 3 }}" y="180" width="{{ $w - 6 }}" height="60" rx="8" fill="{{ $s->color }}"
-                                  stroke="{{ $sector === $s->code ? '#241442' : 'transparent' }}" stroke-width="3"></rect>
-                            <text x="{{ $x + $w / 2 }}" y="215" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">{{ $s->code }}</text>
-                        </g>
-                    @endforeach
+                    <ellipse cx="200" cy="150" rx="58" ry="42" fill="#f3eaff" stroke="#cbc4cf" stroke-width="2"></ellipse>
+                    <text x="200" y="155" text-anchor="middle" fill="#49454e" font-size="12" font-weight="600">{{ __('event.pitch') }}</text>
+
+                    @if ($sectors->whereNotNull('shape')->isNotEmpty())
+                        {{-- Real stadium-bowl geometry from event_sectors.shape --}}
+                        @foreach ($sectors as $s)
+                            @continue(! $s->shape)
+                            <g wire:click="selectSector('{{ $s->code }}')" class="cursor-pointer" style="opacity: {{ $sector && $sector !== $s->code ? '0.4' : '1' }}">
+                                <polygon points="{{ $s->shape['points'] }}" fill="{{ $s->color }}"
+                                         stroke="{{ $sector === $s->code ? '#241442' : '#ffffff' }}" stroke-width="{{ $sector === $s->code ? 4 : 1.5 }}"></polygon>
+                                <text x="{{ $s->shape['lx'] }}" y="{{ $s->shape['ly'] + 5 }}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">{{ $s->code }}</text>
+                            </g>
+                        @endforeach
+                    @else
+                        {{-- Fallback schematic tiers for events without stored geometry --}}
+                        @foreach ($topTier as $i => $s)
+                            @php($w = 360 / max($topTier->count(), 1))
+                            <g wire:click="selectSector('{{ $s->code }}')" class="cursor-pointer" style="opacity: {{ $sector && $sector !== $s->code ? '0.4' : '1' }}">
+                                <rect x="{{ 23 + $i * $w }}" y="30" width="{{ $w - 6 }}" height="60" rx="8" fill="{{ $s->color }}" stroke="{{ $sector === $s->code ? '#241442' : 'transparent' }}" stroke-width="3"></rect>
+                                <text x="{{ 20 + $i * $w + $w / 2 }}" y="65" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">{{ $s->code }}</text>
+                            </g>
+                        @endforeach
+                        @foreach ($bottomTier as $i => $s)
+                            @php($w = 360 / max($bottomTier->count(), 1))
+                            <g wire:click="selectSector('{{ $s->code }}')" class="cursor-pointer" style="opacity: {{ $sector && $sector !== $s->code ? '0.4' : '1' }}">
+                                <rect x="{{ 23 + $i * $w }}" y="210" width="{{ $w - 6 }}" height="60" rx="8" fill="{{ $s->color }}" stroke="{{ $sector === $s->code ? '#241442' : 'transparent' }}" stroke-width="3"></rect>
+                                <text x="{{ 20 + $i * $w + $w / 2 }}" y="245" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700">{{ $s->code }}</text>
+                            </g>
+                        @endforeach
+                    @endif
                 </svg>
 
                 {{-- Legend (same codes) --}}
