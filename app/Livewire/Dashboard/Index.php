@@ -90,6 +90,17 @@ class Index extends Component
         session()->flash('password_status', __('dashboard.profile.password_updated'));
     }
 
+    /** Buyer confirms they attended → starts the seller's payout window (escrow). */
+    public function confirmAttendance(int $orderId, \App\Services\Escrow\EscrowService $escrow): void
+    {
+        $order = Auth::user()->orders()->whereKey($orderId)->firstOrFail();
+
+        if ($order->status === \App\Models\Order::STATUS_PAID) {
+            $escrow->confirmAttendance($order);
+            session()->flash('order_status', __('dashboard.orders.attendance_done'));
+        }
+    }
+
     public function resendVerification(): void
     {
         $user = Auth::user();
@@ -106,7 +117,7 @@ class Index extends Component
 
         return view('livewire.dashboard.index', [
             'user' => $user,
-            'orders' => $user->orders()->with('items')->latest()->get(),
+            'orders' => $user->orders()->with(['items.listing.event.venue.city', 'items.listing.sector'])->latest()->get(),
             'listings' => $user->listings()->with('event')->latest()->get(),
             'countries' => Country::where('is_active', true)->orderBy('sort_order')->get(),
             'cities' => $this->country_id

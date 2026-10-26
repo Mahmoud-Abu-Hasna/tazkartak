@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // Payment gateway selection + MyFatoorah (sandbox) credentials.
+    'payments' => [
+        'driver' => env('PAYMENTS_DRIVER', 'fake'), // fake | myfatoorah
+    ],
+
+    'myfatoorah' => [
+        'base_url' => env('MYFATOORAH_BASE_URL', 'https://apitest.myfatoorah.com'),
+        'token' => env('MYFATOORAH_TOKEN'),
+    ],
+
 ];

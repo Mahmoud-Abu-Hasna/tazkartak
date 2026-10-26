@@ -121,21 +121,55 @@
     {{-- ORDERS --}}
     @if ($tab === 'orders')
         <div class="flex flex-col gap-space-md">
+            @if (session('order_status'))
+                <div class="flex items-center gap-2 rounded-xl border border-on-tertiary-container/30 bg-tertiary-fixed/30 px-space-md py-space-sm text-label-md font-label-md text-on-tertiary-fixed-variant" role="status">
+                    <span class="material-symbols-outlined text-[18px]">check_circle</span>{{ session('order_status') }}
+                </div>
+            @endif
             @forelse ($orders as $order)
-                <div class="flex flex-col gap-space-sm rounded-2xl bg-surface-container-lowest p-space-lg shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)] sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex flex-col gap-1">
-                        <div class="flex items-center gap-space-xs">
-                            <span class="rounded-full px-2.5 py-0.5 text-label-md font-label-md {{ $orderStatus[$order->status] ?? 'bg-surface-container-high text-on-surface-variant' }}">{{ __('dashboard.status.'.$order->status) }}</span>
-                            <span class="font-mono text-label-sm font-label-sm text-outline" dir="ltr">{{ $order->order_number }}</span>
+                @php($paid = in_array($order->status, ['paid', 'attended', 'released'], true))
+                <div class="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-lg shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)]">
+                    <div class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex flex-col gap-1">
+                            <div class="flex items-center gap-space-xs">
+                                <span class="rounded-full px-2.5 py-0.5 text-label-md font-label-md {{ $orderStatus[$order->status] ?? 'bg-surface-container-high text-on-surface-variant' }}">{{ __('dashboard.status.'.$order->status) }}</span>
+                                <span class="font-mono text-label-sm font-label-sm text-outline" dir="ltr">{{ $order->order_number }}</span>
+                            </div>
+                            <span class="text-label-sm font-label-sm text-on-surface-variant">{{ $order->created_at?->isoFormat('D MMM YYYY') }}</span>
                         </div>
-                        <span class="text-label-sm font-label-sm text-on-surface-variant">{{ $order->created_at?->isoFormat('D MMM YYYY') }}</span>
-                    </div>
-                    <div class="flex items-center gap-space-md">
-                        <div class="text-right">
+                        <div class="text-end">
                             <span class="block text-label-sm font-label-sm text-outline">{{ __('dashboard.orders.total') }}</span>
                             <span class="text-title-md font-title-md font-bold text-primary-container">{{ $order->total()->format($locale) }}</span>
                         </div>
                     </div>
+
+                    @foreach ($order->items as $it)
+                        <div class="flex flex-wrap items-center gap-space-sm rounded-xl bg-surface-container-low p-space-sm">
+                            @if ($it->listing?->sector)
+                                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-label-sm font-label-sm font-bold text-white" style="background: {{ $it->listing->sector->color }}">{{ $it->listing->sector->code }}</span>
+                            @endif
+                            <span class="text-body-md font-body-md font-semibold text-on-surface">{{ $it->listing?->event?->matchTitle }}</span>
+                            <span class="text-label-sm font-label-sm text-on-surface-variant">{{ $it->listing?->event?->venue?->name }} · {{ $it->listing?->event?->starts_at?->locale($locale)->isoFormat('D MMM YYYY') }}</span>
+                            @if ($paid && $it->listing)
+                                <a href="{{ route('tickets.download', $it->listing->id) }}" class="ms-auto inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-3 py-1.5 text-label-md font-label-md font-bold text-primary transition-colors hover:bg-surface-container-highest">
+                                    <span class="material-symbols-outlined text-[18px]">download</span>{{ __('dashboard.orders.download') }}
+                                </a>
+                            @endif
+                        </div>
+                    @endforeach
+
+                    @if ($order->status === 'paid')
+                        <div class="flex items-center justify-between gap-space-sm border-t border-surface-variant/40 pt-space-sm">
+                            <span class="flex items-center gap-1 text-label-md font-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">schedule</span>{{ __('dashboard.orders.awaiting_payout') }}</span>
+                            <button wire:click="confirmAttendance({{ $order->id }})" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-space-md py-2 text-label-md font-label-md font-bold text-on-primary transition-colors hover:bg-primary">
+                                <span class="material-symbols-outlined text-[18px]">how_to_reg</span>{{ __('dashboard.orders.confirm_attendance') }}
+                            </button>
+                        </div>
+                    @elseif ($order->status === 'released')
+                        <div class="flex items-center gap-1 border-t border-surface-variant/40 pt-space-sm text-label-md font-label-md text-on-tertiary-fixed-variant">
+                            <span class="material-symbols-outlined text-[18px]">paid</span>{{ __('dashboard.orders.payout_released') }}
+                        </div>
+                    @endif
                 </div>
             @empty
                 <div class="flex flex-col items-center gap-space-md rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)]">

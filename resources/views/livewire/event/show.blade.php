@@ -170,7 +170,7 @@
                             </span>
                         @endif
                     </div>
-                    <a href="{{ auth()->check() ? '#' : route('login') }}" @guest wire:navigate @endguest
+                    <a href="{{ auth()->check() ? route('checkout.show', $listing->id) : route('login') }}" wire:navigate
                        class="mt-space-xs flex h-11 items-center justify-center gap-space-xs rounded-xl bg-secondary-container text-title-md font-title-md font-bold text-on-secondary transition-colors hover:bg-secondary">
                         <span class="material-symbols-outlined text-[20px]">shopping_cart</span>{{ __('event.buy') }}
                     </a>

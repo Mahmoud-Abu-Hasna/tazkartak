@@ -15,6 +15,7 @@ class Order extends Model
     public const STATUS_RELEASED = 'released';
     public const STATUS_CANCELLED = 'cancelled';
     public const STATUS_REFUNDED = 'refunded';
+    public const STATUS_DISPUTED = 'disputed';
 
     protected $fillable = [
         'order_number', 'buyer_id', 'country_id', 'currency',

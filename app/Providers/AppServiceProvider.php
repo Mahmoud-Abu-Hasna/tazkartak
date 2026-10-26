@@ -17,6 +17,19 @@ class AppServiceProvider extends ServiceProvider
     {
         // One resolved country per request; shared across the app.
         $this->app->singleton(CountryContext::class);
+
+        // Payment gateway driver. Fails closed: the no-payment `fake` driver is only
+        // ever allowed in local/testing, and an unknown driver is an error (so a
+        // missing/mistyped PAYMENTS_DRIVER in production can never settle for free).
+        $this->app->bind(\App\Services\Payments\PaymentGateway::class, function ($app) {
+            return match (config('services.payments.driver')) {
+                'myfatoorah' => new \App\Services\Payments\MyFatoorahGateway,
+                'fake' => $app->environment('local', 'testing')
+                    ? new \App\Services\Payments\FakeGateway
+                    : throw new \RuntimeException('The fake payment gateway is not allowed in '.$app->environment().'.'),
+                default => throw new \RuntimeException('Unknown payments driver: '.config('services.payments.driver')),
+            };
+        });
     }
 
     /**

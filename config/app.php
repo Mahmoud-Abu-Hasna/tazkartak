@@ -15,6 +15,12 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Marketplace defaults.
+    'default_currency' => env('APP_DEFAULT_CURRENCY', 'SAR'),
+    'service_fee_bps' => (int) env('APP_SERVICE_FEE_BPS', 500), // buyer service fee (5%)
+    'payout_window_hours' => (int) env('APP_PAYOUT_WINDOW_HOURS', 48), // business hours after attendance
+    'double_use_penalty_bps' => (int) env('APP_DOUBLE_USE_PENALTY_BPS', 12000), // 120% of ticket value
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

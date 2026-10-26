@@ -7,12 +7,20 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\VerifyEmail;
 use App\Livewire\Category;
+use App\Livewire\Checkout;
 use App\Livewire\Dashboard\Index as Dashboard;
 use App\Livewire\Event\Show as EventShow;
 use App\Livewire\Home;
 use App\Livewire\Search;
 use App\Livewire\Sell\Wizard as SellWizard;
+use App\Models\Listing;
+use App\Models\Order;
+use App\Models\Payment;
 use App\Services\CountryContext;
+use App\Services\Escrow\EscrowService;
+use App\Services\Payments\PaymentGateway;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -62,6 +70,78 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/sell', SellWizard::class)->name('sell');
+
+    // ── Checkout & escrow ────────────────────────────────────────────────────
+    Route::get('/checkout/{listing}', Checkout::class)->name('checkout.show');
+
+    // Gateway return — payment is verified SERVER-SIDE and the amount reconciled
+    // against the order's own total before any funds are placed in escrow.
+    Route::get('/checkout/{order}/callback', function (Order $order, PaymentGateway $gateway, EscrowService $escrow) {
+        abort_unless($order->buyer_id === Auth::id(), 403);
+
+        if ($order->status !== Order::STATUS_PENDING) {
+            return redirect()->route('dashboard', ['tab' => 'orders']); // idempotent
+        }
+
+        $driver = (string) config('services.payments.driver');
+        $result = $gateway->verify($order, request()->query());
+
+        $reconciled = $result->success
+            && $result->amountMinor === $order->total_minor
+            && $result->currency === $order->currency;
+
+        // Replay guard: a gateway reference already settled on a different order.
+        $replay = $reconciled && Payment::where('gateway_reference', $result->reference)
+            ->where('status', Payment::STATUS_PAID)
+            ->where('order_id', '!=', $order->id)
+            ->exists();
+
+        if (! $reconciled || $replay) {
+            // Audit the rejected attempt — no money moves.
+            $order->payments()->create([
+                'gateway' => $driver,
+                'gateway_reference' => $result->reference,
+                'amount_minor' => $result->amountMinor,
+                'currency' => $result->currency,
+                'status' => Payment::STATUS_FAILED,
+                'raw_response' => $result->raw,
+            ]);
+            Log::warning('Checkout callback rejected', [
+                'order_id' => $order->id, 'reference' => $result->reference,
+                'reconciled' => $reconciled, 'replay' => $replay,
+            ]);
+
+            return redirect()->route('dashboard', ['tab' => 'orders'])->with('checkout_error', __('checkout.failed'));
+        }
+
+        try {
+            $escrow->holdOnPayment($order, $result, $driver);
+        } catch (\Throwable $e) {
+            // Buyer was charged but the listing can no longer be fulfilled → refund.
+            Log::warning('Checkout settlement failed; refunding', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+            $escrow->refundUnfulfilled($order, $result, $driver);
+
+            return redirect()->route('dashboard', ['tab' => 'orders'])->with('checkout_error', __('checkout.unfulfilled'));
+        }
+
+        return redirect()->route('dashboard', ['tab' => 'orders'])->with('status', __('checkout.paid'));
+    })->name('checkout.callback');
+
+    // Ownership-gated ticket PDF (private disk; never a public URL).
+    Route::get('/tickets/{listing}/download', function (Listing $listing) {
+        $userId = Auth::id();
+
+        $isSeller = (int) $listing->seller_id === (int) $userId;
+        $isBuyer = $listing->orderItems()
+            ->whereHas('order', fn ($q) => $q->where('buyer_id', $userId)
+                ->whereIn('status', [Order::STATUS_PAID, Order::STATUS_ATTENDED, Order::STATUS_RELEASED]))
+            ->exists();
+
+        abort_unless($isSeller || $isBuyer, 403);
+        abort_unless($listing->pdf_path && Storage::disk('tickets')->exists($listing->pdf_path), 404);
+
+        return Storage::disk('tickets')->download($listing->pdf_path, "ticket-{$listing->id}.pdf");
+    })->name('tickets.download');
 
     // Plain email verification (notice → signed link → verified).
     Route::get('/verify-email', VerifyEmail::class)->name('verification.notice');

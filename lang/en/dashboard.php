@@ -23,6 +23,11 @@ return [
         'browse' => 'Browse events',
         'order_no' => 'Order #:id',
         'total' => 'Total',
+        'download' => 'Download ticket',
+        'confirm_attendance' => 'Confirm my attendance',
+        'attendance_done' => 'Attendance confirmed. The seller is paid out within 48 business hours.',
+        'awaiting_payout' => 'Awaiting payout to seller',
+        'payout_released' => 'Paid out to seller',
     ],
 
     'listings' => [
