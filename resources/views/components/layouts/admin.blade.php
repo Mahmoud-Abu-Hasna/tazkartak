@@ -34,6 +34,7 @@
                 ['admin.disputes', 'gavel', 'nav_disputes'],
                 ['admin.events', 'confirmation_number', 'nav_events'],
                 ['admin.countries', 'public', 'nav_countries'],
+                ['admin.places', 'location_city', 'nav_places'],
                 ['admin.users', 'group', 'nav_users'],
             ])
             <ul class="flex flex-col gap-1">

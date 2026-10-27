@@ -22,10 +22,12 @@
       friendly error instead of 500.
 - [x] **Double-use handling** (`/admin/disputes` + flag action on orders): flag → 120% penalty via
       `EscrowService::flagDoubleUse`, review disputed orders, mark the penalty collected.
-- [x] **Catalog & config (core):** `/admin/events` (events CRUD + manage seat **sectors** — the
-      single-source codes, with auto re-flowed map geometry; country follows the venue), `/admin/countries`
-      (per-country VAT + active payment methods + active toggle), `/admin/users` (role + status toggles,
-      self-protected). _Cities/Venues CRUD still to add — same pattern (seeded data exists)._
+- [x] **Catalog & config:** `/admin/events` (events CRUD + manage seat **sectors** — single-source
+      codes, auto re-flowed geometry; country follows the venue), `/admin/countries` (per-country VAT +
+      active payment methods + active toggle), `/admin/places` (**cities & venues** CRUD with
+      toggle/delete guards), `/admin/users` (role + status toggles, self-protected).
+
+**Phase A complete.** Admin covers every action the end-to-end flow needs.
 
 ## Done (catalog/users pass)
 - `Admin\Users` (toggle buyer/seller/admin + block/unblock; can't edit own account),
@@ -35,8 +37,10 @@
   user toggles + self-protection, event create (country follows venue) + sector add (geometry +
   minor-unit price), country VAT + payment-method toggle, pages render. Full suite 54 green.
 
-## Remaining
-- Cities & Venues CRUD (compact, same inline pattern). Then Phase 9 E2E exercises the whole chain.
+## Done (cities/venues pass)
+- `Admin\Places` (`/admin/places`): cities & venues add / toggle-active / delete, with guards
+  (no deleting a city with venues or a venue with events). `tests/Feature/AdminPlacesTest.php` (4).
+- **Full suite 58 green.** Phase A finished — next is Phase 9 (polish/QA + E2E + seat-map Option B).
 
 ## Done (escrow/disputes pass)
 - `Admin\Orders` (confirm attendance / release payout / flag double-use, ledger view) and

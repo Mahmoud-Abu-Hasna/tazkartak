@@ -186,5 +186,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/disputes', \App\Livewire\Admin\Disputes::class)->name('disputes');
     Route::get('/events', \App\Livewire\Admin\Events::class)->name('events');
     Route::get('/countries', \App\Livewire\Admin\Countries::class)->name('countries');
+    Route::get('/places', \App\Livewire\Admin\Places::class)->name('places');
     Route::get('/users', \App\Livewire\Admin\Users::class)->name('users');
 });
