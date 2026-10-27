@@ -72,24 +72,36 @@ final class Money implements Stringable
         return $this->minor < 0;
     }
 
-    /** Minor units → major units as a float, for formatting only (never for math). */
-    private function toMajor(int $exponent = 2): float
+    /** ISO-4217 minor-unit exponents that differ from the default of 2 (Gulf + common). */
+    private const EXPONENTS = [
+        'KWD' => 3, 'BHD' => 3, 'OMR' => 3, 'TND' => 3, 'JOD' => 3, 'LYD' => 3, 'IQD' => 3,
+        'JPY' => 0, 'KRW' => 0,
+    ];
+
+    /** Minor-unit exponent for this currency (SAR/AED/QAR = 2, KWD/BHD/OMR = 3, …). */
+    public function exponent(): int
     {
-        return $this->minor / (10 ** $exponent);
+        return self::EXPONENTS[$this->currency] ?? 2;
+    }
+
+    /** Minor units → major units as a float, for formatting only (never for math). */
+    private function toMajor(): float
+    {
+        return $this->minor / (10 ** $this->exponent());
     }
 
     /** Localized currency string, e.g. "٣٥٠٫٠٠ ر.س." (ar) or "SAR 350.00" (en). */
-    public function format(?string $locale = null, int $exponent = 2): string
+    public function format(?string $locale = null): string
     {
         $locale ??= app()->getLocale();
 
         if (class_exists(NumberFormatter::class)) {
             $fmt = new NumberFormatter($locale.'@currency='.$this->currency, NumberFormatter::CURRENCY);
 
-            return $fmt->formatCurrency($this->toMajor($exponent), $this->currency);
+            return $fmt->formatCurrency($this->toMajor(), $this->currency);
         }
 
-        return number_format($this->toMajor($exponent), $exponent).' '.$this->currency;
+        return number_format($this->toMajor(), $this->exponent()).' '.$this->currency;
     }
 
     public function __toString(): string
