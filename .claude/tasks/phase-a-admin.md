@@ -17,11 +17,19 @@
       admin layout (sidebar + topbar, RTL/LTR), `/admin` dashboard with live counts, header admin link.
 - [x] **Listing moderation:** review pending listings in a table, view the private-disk PDF
       (admin-gated), accept / reject-with-reason via the guarded `Listing` transitions.
-- [ ] **Escrow & payouts:** confirm buyer attendance, release held funds within the 48-business-hour
-      window, view the ledger/transactions.
-- [ ] **Double-use handling:** review flagged cases, apply the 120% penalty.
+- [x] **Escrow & payouts** (`/admin/orders`): confirm attendance, release held funds (enabled only
+      after the 48-business-hour window), per-order ledger of transactions; guarded actions flash a
+      friendly error instead of 500.
+- [x] **Double-use handling** (`/admin/disputes` + flag action on orders): flag → 120% penalty via
+      `EscrowService::flagDoubleUse`, review disputed orders, mark the penalty collected.
 - [ ] **Catalog & config:** manage countries (currency/VAT/payment methods), cities, venues, events,
       event sectors; manage users.
+
+## Done (escrow/disputes pass)
+- `Admin\Orders` (confirm attendance / release payout / flag double-use, ledger view) and
+  `Admin\Disputes` (review + mark collected), both calling the existing guarded `EscrowService`.
+- admin lang extended (orders/disputes/tx). `tests/Feature/AdminEscrowTest.php` (2): confirm →
+  release-after-window (and refused before), flag double-use → 120% penalty → collected. Suite 50 green.
 
 ## Done this pass
 - `App\Http\Middleware\EnsureUserIsAdmin` (alias `admin`): guests → login, non-admin → 403.

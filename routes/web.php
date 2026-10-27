@@ -182,4 +182,6 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', \App\Livewire\Admin\Dashboard::class)->name('dashboard');
     Route::get('/listings', \App\Livewire\Admin\Listings::class)->name('listings');
+    Route::get('/orders', \App\Livewire\Admin\Orders::class)->name('orders');
+    Route::get('/disputes', \App\Livewire\Admin\Disputes::class)->name('disputes');
 });
