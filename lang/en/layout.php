@@ -23,6 +23,7 @@ return [
         'dashboard' => 'My account',
         'logout' => 'Log out',
         'greeting' => 'Hi, :name',
+        'admin' => 'Admin panel',
     ],
 
     'footer' => [

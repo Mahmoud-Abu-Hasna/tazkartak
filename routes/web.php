@@ -136,6 +136,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/tickets/{listing}/download', function (Listing $listing) {
         $userId = Auth::id();
 
+        if (Auth::user()?->isAdmin()) {
+            abort_unless($listing->pdf_path && Storage::disk('tickets')->exists($listing->pdf_path), 404);
+
+            return Storage::disk('tickets')->download($listing->pdf_path, "ticket-{$listing->id}.pdf");
+        }
+
         $isSeller = (int) $listing->seller_id === (int) $userId;
         $isBuyer = $listing->orderItems()
             ->whereHas('order', fn ($q) => $q->where('buyer_id', $userId)
@@ -170,4 +176,10 @@ Route::middleware('auth')->group(function () {
 
         return redirect('/');
     })->name('logout');
+});
+
+// ── Admin panel (staff only) ─────────────────────────────────────────────────
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', \App\Livewire\Admin\Dashboard::class)->name('dashboard');
+    Route::get('/listings', \App\Livewire\Admin\Listings::class)->name('listings');
 });

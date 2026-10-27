@@ -23,6 +23,7 @@ return [
         'dashboard' => 'لوحة حسابي',
         'logout' => 'تسجيل الخروج',
         'greeting' => 'مرحباً، :name',
+        'admin' => 'لوحة التحكم',
     ],
 
     'footer' => [

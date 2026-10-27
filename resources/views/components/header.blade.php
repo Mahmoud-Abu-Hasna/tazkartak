@@ -97,6 +97,11 @@
                     <div x-show="open" x-cloak x-transition
                          class="absolute {{ $locale === 'ar' ? 'start-0' : 'end-0' }} z-50 mt-2 w-48 overflow-hidden rounded-xl bg-surface-container-lowest shadow-ambient-lg ring-1 ring-surface-variant/60">
                         <a href="{{ route('dashboard') }}" wire:navigate class="block px-4 py-3 text-body-md font-body-md text-on-surface hover:bg-surface-container-low">{{ __('layout.header.dashboard') }}</a>
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" wire:navigate class="flex items-center gap-2 px-4 py-3 text-body-md font-body-md text-primary-container hover:bg-surface-container-low">
+                                <span class="material-symbols-outlined text-[18px]">shield_person</span>{{ __('layout.header.admin') }}
+                            </a>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="block w-full px-4 py-3 text-start text-body-md font-body-md text-error hover:bg-error-container/40">{{ __('layout.header.logout') }}</button>

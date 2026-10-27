@@ -1,24 +1,39 @@
 # Phase A — Admin Panel (internal staff)
 
-> **DECISION GATE — do not build admin UI until the user picks the theme/approach.**
 > Load this file + `../handoff-brief.md`. Runs after Phase 6 for the escrow/moderation parts;
 > catalog/config can start earlier.
 
-## Decision gate (discuss with the user first)
-Choose the admin **theme / approach** together before writing any admin UI. Options to present:
-- **(a) Filament** — fast Laravel admin, batteries-included CRUD + auth.
-- **(b) Custom Tailwind admin** — matches "Majestic Pulse", built with the design skills.
-- **(c) Purchased / open-source Tailwind admin template**.
-Lay out trade-offs then: build speed vs. visual control vs. bilingual/RTL support. Do not assume one.
+## Decision gate — RESOLVED (2026-10-27)
+- **Approach:** custom **Livewire + Tailwind** admin (option b), **styled closely to the Metronic
+  admin theme** — emulate Metronic's look/layout (fixed sidebar + topbar, light-gray canvas, white
+  cards, subtle borders, data tables, badges) with our own Tailwind using the Majestic Pulse / MD3
+  tokens for accents. Do **not** pull licensed Metronic assets; reproduce the feel.
+- **Language:** **bilingual AR/EN** with RTL/LTR, like the rest of the app (`lang/{ar,en}/admin.php`).
+- Rationale: Livewire 4 (Filament 3 targets LW3), RTL/i18n already solved, and the escrow/moderation
+  actions wire straight into existing guarded services.
 
 ## Tasks (scope — sequence after the gate)
-- [ ] **Listing moderation:** review pending listings (incl. the private-disk PDF), accept/reject,
-      view status lifecycle.
+- [x] **Admin foundation:** `admin` middleware (server-side staff gate), Metronic-style bilingual
+      admin layout (sidebar + topbar, RTL/LTR), `/admin` dashboard with live counts, header admin link.
+- [x] **Listing moderation:** review pending listings in a table, view the private-disk PDF
+      (admin-gated), accept / reject-with-reason via the guarded `Listing` transitions.
 - [ ] **Escrow & payouts:** confirm buyer attendance, release held funds within the 48-business-hour
       window, view the ledger/transactions.
 - [ ] **Double-use handling:** review flagged cases, apply the 120% penalty.
 - [ ] **Catalog & config:** manage countries (currency/VAT/payment methods), cities, venues, events,
       event sectors; manage users.
+
+## Done this pass
+- `App\Http\Middleware\EnsureUserIsAdmin` (alias `admin`): guests → login, non-admin → 403.
+- `components.layouts.admin` (Metronic-style, bilingual, RTL); nav auto-hides routes not built yet.
+- `Admin\Dashboard` (pending listings / held escrow / open disputes / orders) + `Admin\Listings`
+  (accept / reject-with-reason). PDF download route now also allows admins.
+- `admin.php` lang (ar+en). `tests/Feature/AdminListingReviewTest.php` (4): gate (guest→login,
+  non-admin→403), panel opens, accept, reject-requires-reason. Full suite 48 green.
+
+## Next
+- Escrow/payouts admin (calls the existing `EscrowService::confirmAttendance/releasePayout`), disputes
+  (`flagDoubleUse`), catalog/config CRUD, and user management — then full E2E in Phase 9.
 
 ## Notes
 - Admin actions are gated to the `users` **admin/staff** flag — enforce server-side.
