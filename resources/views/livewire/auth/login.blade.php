@@ -1,4 +1,4 @@
-{{-- Login — adapted from Stitch "تسجيل الدخول" screen; Nafath + social sign-in stripped per Phase 2. --}}
+{{-- Login — adapted from the Stitch design; identity-verification + social sign-in removed per scope. --}}
 <div class="relative flex w-full flex-col items-center overflow-hidden py-space-xl" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
     {{-- Ambient backdrop --}}
     <div class="pointer-events-none absolute -top-32 right-1/4 -z-10 h-96 w-96 rounded-full bg-primary-fixed-dim/20 blur-3xl"></div>

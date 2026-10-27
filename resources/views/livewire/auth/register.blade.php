@@ -1,4 +1,4 @@
-{{-- Register — adapted from Stitch "إنشاء حساب جديد"; Nafath banner, national-ID hints and social sign-in stripped per Phase 2. --}}
+{{-- Register — adapted from the Stitch design; identity-verification banner/hints and social sign-in removed per scope. --}}
 @php($dial = app(\App\Services\CountryContext::class)->current()?->dial_code)
 <div class="relative flex w-full flex-col overflow-hidden py-space-xl" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
     {{-- Ambient backdrop --}}
