@@ -22,8 +22,21 @@
       friendly error instead of 500.
 - [x] **Double-use handling** (`/admin/disputes` + flag action on orders): flag → 120% penalty via
       `EscrowService::flagDoubleUse`, review disputed orders, mark the penalty collected.
-- [ ] **Catalog & config:** manage countries (currency/VAT/payment methods), cities, venues, events,
-      event sectors; manage users.
+- [x] **Catalog & config (core):** `/admin/events` (events CRUD + manage seat **sectors** — the
+      single-source codes, with auto re-flowed map geometry; country follows the venue), `/admin/countries`
+      (per-country VAT + active payment methods + active toggle), `/admin/users` (role + status toggles,
+      self-protected). _Cities/Venues CRUD still to add — same pattern (seeded data exists)._
+
+## Done (catalog/users pass)
+- `Admin\Users` (toggle buyer/seller/admin + block/unblock; can't edit own account),
+  `Admin\Events` (create/edit + nested sector add/delete with `bowlShape` re-layout),
+  `Admin\Countries` (VAT bps, payment-method pivot, active). Sidebar gained Countries.
+- admin lang extended (users/events/countries). `tests/Feature/AdminCatalogTest.php` (4):
+  user toggles + self-protection, event create (country follows venue) + sector add (geometry +
+  minor-unit price), country VAT + payment-method toggle, pages render. Full suite 54 green.
+
+## Remaining
+- Cities & Venues CRUD (compact, same inline pattern). Then Phase 9 E2E exercises the whole chain.
 
 ## Done (escrow/disputes pass)
 - `Admin\Orders` (confirm attendance / release payout / flag double-use, ledger view) and

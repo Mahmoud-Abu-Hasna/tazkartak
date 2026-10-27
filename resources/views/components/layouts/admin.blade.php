@@ -33,6 +33,7 @@
                 ['admin.orders', 'receipt_long', 'nav_orders'],
                 ['admin.disputes', 'gavel', 'nav_disputes'],
                 ['admin.events', 'confirmation_number', 'nav_events'],
+                ['admin.countries', 'public', 'nav_countries'],
                 ['admin.users', 'group', 'nav_users'],
             ])
             <ul class="flex flex-col gap-1">

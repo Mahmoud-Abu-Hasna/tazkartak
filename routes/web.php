@@ -184,4 +184,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/listings', \App\Livewire\Admin\Listings::class)->name('listings');
     Route::get('/orders', \App\Livewire\Admin\Orders::class)->name('orders');
     Route::get('/disputes', \App\Livewire\Admin\Disputes::class)->name('disputes');
+    Route::get('/events', \App\Livewire\Admin\Events::class)->name('events');
+    Route::get('/countries', \App\Livewire\Admin\Countries::class)->name('countries');
+    Route::get('/users', \App\Livewire\Admin\Users::class)->name('users');
 });
