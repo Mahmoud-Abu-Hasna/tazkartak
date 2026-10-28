@@ -22,6 +22,7 @@ class CountrySeeder extends Seeder
                     ['name_ar' => 'الرياض', 'name_en' => 'Riyadh'],
                     ['name_ar' => 'جدة', 'name_en' => 'Jeddah'],
                     ['name_ar' => 'الدمام', 'name_en' => 'Dammam'],
+                    ['name_ar' => 'الدرعية', 'name_en' => 'Diriyah'],
                 ],
                 'methods' => ['mada', 'visa_mastercard', 'apple_pay', 'tabby', 'tamara'],
             ],

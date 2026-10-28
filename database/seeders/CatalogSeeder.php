@@ -30,6 +30,7 @@ class CatalogSeeder extends Seeder
 
         $sports = EventCategory::where('slug', 'sports')->first();
         $concerts = EventCategory::where('slug', 'concerts')->first();
+        $theatre = EventCategory::where('slug', 'theatre')->first();
         $family = EventCategory::where('slug', 'family')->first();
 
         $seller = User::where('email', 'seller@tazkartak.test')->first();
@@ -45,20 +46,100 @@ class CatalogSeeder extends Seeder
         ];
 
         $events = [
-            // Saudi Arabia (SAR, exp 2)
+            // ── Saudi Arabia (SAR, exp 2) ── mirrors the Stitch home reference ──
+            // Hero: grand orchestra concert (soonest featured → lands in the hero slot).
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $concerts,
+                'venue' => ['name_ar' => 'مسرح محمد عبده أرينا', 'name_en' => 'Mohammed Abdo Arena'],
+                'title_ar' => 'أوركسترا روائع الشرق وفنان العرب', 'title_en' => 'Orchestra of Eastern Classics',
+                'description_ar' => 'ليلة أسطورية تعانق أصالة النغم الشرقي بمشاركة كبار عازفي الأوركسترا الملكية في حفل استثنائي مكتمل الأركان وبمقاعد حصرية.',
+                'description_en' => 'A legendary night blending authentic Eastern melody with the royal orchestra\'s finest players in an exceptional, fully-fledged concert with exclusive seating.',
+                'poster' => 'images/events/hero-orchestra.jpg',
+                'days' => 2, 'prices' => [120000, 80000, 50000, 25000], 'featured' => true,
+            ],
+            // Spotlight: derby match (second-soonest featured → spotlight slot).
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $sports,
+                'venue' => ['name_ar' => 'استاد الأول بارك', 'name_en' => 'Al-Awwal Park'],
+                'title_ar' => 'كلاسيكو العاصمة', 'title_en' => 'Capital Derby',
+                'team_a_ar' => 'النصر', 'team_a_en' => 'Al Nassr',
+                'team_b_ar' => 'الشباب', 'team_b_en' => 'Al Shabab',
+                'poster' => 'images/events/event-nassr-shabab.jpg',
+                'days' => 4, 'prices' => [50000, 30000, 18000, 9500], 'featured' => true,
+            ],
+            // Top-selling grid (featured) ──────────────────────────────────────
             [
                 'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $sports,
                 'venue' => ['name_ar' => 'ملعب المملكة أرينا', 'name_en' => 'Kingdom Arena'],
-                'title_ar' => 'نهائي كأس السوبر', 'title_en' => 'Super Cup Final',
+                'title_ar' => 'قمة الكرة السعودية', 'title_en' => 'Saudi Classic',
                 'team_a_ar' => 'الهلال', 'team_a_en' => 'Al Hilal',
-                'team_b_ar' => 'النصر', 'team_b_en' => 'Al Nassr',
-                'days' => 21, 'prices' => [75000, 45000, 30000, 15000], 'featured' => true,
+                'team_b_ar' => 'الأهلي', 'team_b_en' => 'Al Ahli',
+                'poster' => 'images/events/event-hilal-ahli.jpg',
+                'days' => 15, 'prices' => [60000, 40000, 28000, 17500], 'featured' => true,
             ],
             [
                 'country' => 'SA', 'city_en' => 'Jeddah', 'category' => $concerts,
-                'venue' => ['name_ar' => 'سيتي ووك جدة', 'name_en' => 'Jeddah City Walk'],
-                'title_ar' => 'حفل موسم جدة', 'title_en' => 'Jeddah Season Concert',
-                'days' => 35, 'prices' => [60000, 40000, 28000, 12000], 'featured' => true,
+                'venue' => ['name_ar' => 'مسرح عبادي الجوهر أرينا', 'name_en' => 'Abadi Al Johar Arena'],
+                'title_ar' => 'ليلة صوت الأرض • طلال مداح', 'title_en' => 'Voice of the Earth • Talal Maddah',
+                'description_ar' => 'أمسية طربية أصيلة تحيي روائع فنان العرب بمرافقة أوركسترا كاملة وإضاءة مسرحية فاخرة.',
+                'description_en' => 'An authentic tarab evening reviving timeless classics with a full orchestra and luxurious staging.',
+                'poster' => 'images/events/event-talal-maddah.jpg',
+                'days' => 13, 'prices' => [90000, 60000, 35000, 18000], 'featured' => true,
+            ],
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $family,
+                'venue' => ['name_ar' => 'بوليفارد سيتي', 'name_en' => 'Boulevard City'],
+                'title_ar' => 'تجارب بوليفارد وورلد', 'title_en' => 'Boulevard World Experiences',
+                'description_ar' => 'عوالم ترفيهية عالمية ومناطق تفاعلية للعائلة بدخول فوري طوال أيام الأسبوع.',
+                'description_en' => 'Global entertainment worlds and interactive family zones with instant entry all week long.',
+                'poster' => 'images/events/event-boulevard.jpg',
+                'days' => 6, 'prices' => [40000, 25000, 15000, 7500], 'featured' => true,
+            ],
+            [
+                'country' => 'SA', 'city_en' => 'Jeddah', 'category' => $sports,
+                'venue' => ['name_ar' => 'مدينة الملك عبدالله الرياضية (الجوهرة)', 'name_en' => 'King Abdullah Sports City'],
+                'title_ar' => 'دوري روشن • الاتحاد والتعاون', 'title_en' => 'Roshn League • Ittihad vs Taawoun',
+                'team_a_ar' => 'الاتحاد', 'team_a_en' => 'Al Ittihad',
+                'team_b_ar' => 'التعاون', 'team_b_en' => 'Al Taawoun',
+                'poster' => 'images/events/match-alawwal.jpg',
+                'days' => 18, 'prices' => [40000, 24000, 14000, 6000], 'featured' => true,
+            ],
+            // League versus rows (sports, not all featured) ─────────────────────
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $sports,
+                'venue' => ['name_ar' => 'استاد الأول بارك', 'name_en' => 'Al-Awwal Park'],
+                'title_ar' => 'دوري روشن • النصر والاتفاق', 'title_en' => 'Roshn League • Nassr vs Ettifaq',
+                'team_a_ar' => 'النصر', 'team_a_en' => 'Al Nassr',
+                'team_b_ar' => 'الاتفاق', 'team_b_en' => 'Al Ettifaq',
+                'days' => 23, 'prices' => [48000, 28000, 16000, 8500], 'featured' => false,
+            ],
+            // Local events near you (Riyadh / Diriyah) ──────────────────────────
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $theatre,
+                'venue' => ['name_ar' => 'خشبة الكوميديا', 'name_en' => 'The Comedy Stage'],
+                'title_ar' => 'ليلة الكوميديا الارتجالية بالرياض', 'title_en' => 'Riyadh Improv Comedy Night',
+                'description_ar' => 'نخبة من ألمع نجوم الكوميديا السعودية والخليجية في ساعتين متواصلتين من الضحك والترفيه الحي.',
+                'description_en' => 'A lineup of the brightest Saudi and Gulf comedy stars in two non-stop hours of live laughter.',
+                'poster' => 'images/events/event-comedy.jpg',
+                'days' => 3, 'prices' => [50000, 35000, 22000, 12000], 'featured' => false,
+            ],
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $theatre,
+                'venue' => ['name_ar' => 'مسرح بكر الشدي', 'name_en' => 'Bakr Al Shaddi Theater'],
+                'title_ar' => 'مسرحية "تطبق الشروط والأحكام"', 'title_en' => 'Terms & Conditions Apply',
+                'description_ar' => 'عرض مسرحي غنائي كوميدي يناسب كافة أفراد الأسرة بمشاركة كوكبة من نجوم المسرح العربي.',
+                'description_en' => 'A musical comedy play for the whole family featuring a constellation of Arab theatre stars.',
+                'poster' => 'images/events/event-theater.jpg',
+                'days' => 8, 'prices' => [60000, 40000, 25000, 15000], 'featured' => false,
+            ],
+            [
+                'country' => 'SA', 'city_en' => 'Diriyah', 'category' => $family,
+                'venue' => ['name_ar' => 'مطل البجيري', 'name_en' => 'Bujairi Terrace'],
+                'title_ar' => 'مهرجان النكهات العالمية بالدرعية', 'title_en' => 'Diriyah World Flavours Festival',
+                'description_ar' => 'تذوق أطباق الطهاة العالميين مع جلسات تراثية وإطلالات ساحرة على وادي حنيفة.',
+                'description_en' => 'Taste dishes from world-renowned chefs with heritage sessions and magical views over Wadi Hanifah.',
+                'poster' => 'images/events/event-culinary.jpg',
+                'days' => 5, 'prices' => [30000, 20000, 12000, 6500], 'featured' => false,
             ],
             // UAE (AED, exp 2)
             [
@@ -112,6 +193,9 @@ class CatalogSeeder extends Seeder
                     'country_id' => $country->id,
                     'title_ar' => $data['title_ar'],
                     'title_en' => $data['title_en'],
+                    'description_ar' => $data['description_ar'] ?? null,
+                    'description_en' => $data['description_en'] ?? null,
+                    'poster_path' => $data['poster'] ?? null,
                     'team_a_ar' => $data['team_a_ar'] ?? null,
                     'team_a_en' => $data['team_a_en'] ?? null,
                     'team_b_ar' => $data['team_b_ar'] ?? null,
