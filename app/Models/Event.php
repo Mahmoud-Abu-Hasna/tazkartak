@@ -54,6 +54,28 @@ class Event extends Model
         });
     }
 
+    /**
+     * Public URL for the event poster. Supports an absolute URL, a bundled
+     * public asset path ("images/..."), or a path on the public storage disk.
+     * Returns null when no poster is set (caller renders a gradient fallback).
+     */
+    public function posterUrl(): ?string
+    {
+        if (! $this->poster_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->poster_path, 'http://') || str_starts_with($this->poster_path, 'https://')) {
+            return $this->poster_path;
+        }
+
+        if (str_starts_with($this->poster_path, 'images/')) {
+            return asset($this->poster_path);
+        }
+
+        return \Illuminate\Support\Facades\Storage::url($this->poster_path);
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(EventCategory::class, 'event_category_id');

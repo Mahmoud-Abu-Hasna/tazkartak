@@ -4,7 +4,7 @@
     $locale = app()->getLocale();
     $icons = ['sports' => 'sports_soccer', 'concerts' => 'music_note', 'theatre' => 'theater_comedy', 'family' => 'celebration'];
     $icon = $icons[$event->category?->slug] ?? 'confirmation_number';
-    $poster = $event->poster_path ? \Illuminate\Support\Facades\Storage::url($event->poster_path) : null;
+    $poster = $event->posterUrl();
     $from = $event->priceFrom();
     $past = $event->isPast();
 @endphp
