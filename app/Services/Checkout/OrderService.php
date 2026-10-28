@@ -14,6 +14,28 @@ class OrderService
     public const RESERVATION_MINUTES = 10;
 
     /**
+     * Server-side price breakdown for a listing line — the single source of truth for
+     * what a buyer pays. Ticket subtotal + platform service fee + VAT charged on that
+     * fee. All integer minor units; the client never supplies any of these.
+     *
+     * @return array{subtotal:int, service_fee:int, vat:int, total:int}
+     */
+    public static function priceBreakdown(int $unitPriceMinor, int $quantity, int $vatBps): array
+    {
+        $subtotal = $unitPriceMinor * $quantity;
+        $feeBps = (int) config('app.service_fee_bps', 500);
+        $serviceFee = intdiv($subtotal * $feeBps, 10000);
+        $vat = intdiv($serviceFee * $vatBps, 10000);
+
+        return [
+            'subtotal' => $subtotal,
+            'service_fee' => $serviceFee,
+            'vat' => $vat,
+            'total' => $subtotal + $serviceFee + $vat,
+        ];
+    }
+
+    /**
      * Reserve a listing for a buyer: reuse their live pending order for it, else create
      * one with server-computed amounts (client never supplies a price). Returns the order.
      *
@@ -57,12 +79,8 @@ class OrderService
 
         // All amounts integer minor units, computed here — never from the client.
         $quantity = (int) $listing->quantity;
-        $subtotal = (int) $listing->price_minor * $quantity;
-        $feeBps = (int) config('app.service_fee_bps', 500);
-        $vatBps = (int) ($country?->vat_bps ?? 0);
-        $serviceFee = intdiv($subtotal * $feeBps, 10000);
-        $vat = intdiv($serviceFee * $vatBps, 10000);
-        $total = $subtotal + $serviceFee + $vat;
+        ['subtotal' => $subtotal, 'service_fee' => $serviceFee, 'vat' => $vat, 'total' => $total]
+            = self::priceBreakdown((int) $listing->price_minor, $quantity, (int) ($country?->vat_bps ?? 0));
 
         return DB::transaction(function () use ($listing, $buyer, $country, $currency, $quantity, $subtotal, $serviceFee, $vat, $total) {
             $order = Order::create([

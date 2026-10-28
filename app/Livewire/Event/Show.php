@@ -4,6 +4,7 @@ namespace App\Livewire\Event;
 
 use App\Models\Event;
 use App\Models\Listing;
+use App\Services\Checkout\OrderService;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -59,10 +60,21 @@ class Show extends Component
             ->when($this->maxPrice, fn ($q) => $q->where('price_minor', '<=', $this->maxPrice * 100))
             ->orderBy('price_minor');
 
+        $listings = $query->get();
+        $vatBps = (int) ($this->event->country?->vat_bps ?? 0);
+
         return view('livewire.event.show', [
             'sectors' => $sectors,
             'sectorByCode' => $sectorByCode,
-            'listings' => $query->get(),
+            'listings' => $listings,
+            // Cheapest shown listing → "best offer" badge (no invented urgency).
+            'cheapestId' => $listings->first()?->id,
+            // Honest all-in total per listing (ticket subtotal + service fee + VAT),
+            // identical to what OrderService charges at checkout. Keyed by listing id.
+            'totalsByListing' => $listings->mapWithKeys(fn (Listing $l) => [
+                $l->id => OrderService::priceBreakdown((int) $l->price_minor, (int) $l->quantity, $vatBps)['total'],
+            ]),
+            'priceFrom' => $this->event->priceFrom(),
             // availability counts per sector code — same codes everywhere
             'countsByCode' => $this->event->listings()
                 ->where('status', Listing::STATUS_ACCEPTED)
