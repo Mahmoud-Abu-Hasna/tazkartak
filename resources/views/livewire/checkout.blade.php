@@ -15,7 +15,7 @@
 
     {{-- Seat-hold countdown --}}
     <div class="flex items-center justify-between gap-space-sm rounded-xl bg-surface-container-high/60 px-space-md py-space-sm">
-        <div class="flex items-center gap-space-sm text-on-surface">
+        <div class="flex flex-wrap items-center gap-x-space-sm gap-y-1 text-on-surface">
             <span class="material-symbols-outlined text-[22px] text-secondary-container" style="font-variation-settings:'FILL' 1;">timer</span>
             <span class="text-body-md font-body-md" x-show="left > 0">
                 {{ __('checkout.hold_prefix') }}

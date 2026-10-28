@@ -32,7 +32,7 @@
                 <span class="material-symbols-outlined text-[18px]">{{ $icon }}</span>
                 <span>{{ $e->category?->name }}</span>
             </div>
-            <h1 class="text-headline-lg font-headline-lg font-bold leading-tight">{{ $e->matchTitle }}</h1>
+            <h1 class="text-headline-md font-headline-md font-bold leading-tight sm:text-headline-lg sm:font-headline-lg">{{ $e->matchTitle }}</h1>
             <div class="flex flex-wrap items-center gap-space-md text-body-md font-body-md text-surface-variant">
                 <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">event</span>{{ $e->starts_at?->locale($locale)->isoFormat('dddd D MMMM YYYY • h:mm A') }}</span>
                 @if ($e->venue)

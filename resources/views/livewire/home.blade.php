@@ -31,10 +31,10 @@
                 @foreach ($categories as $category)
                     <a href="{{ route('category', $category->slug) }}" wire:navigate
                        class="group flex items-center gap-space-md rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-md shadow-sm transition-all hover:shadow-md">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-container-high text-primary-container transition-colors group-hover:bg-primary-container group-hover:text-on-primary">
+                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-container-high text-primary-container transition-colors group-hover:bg-primary-container group-hover:text-on-primary">
                             <span class="material-symbols-outlined text-[26px]">{{ $catIcons[$category->slug] ?? 'confirmation_number' }}</span>
                         </div>
-                        <span class="text-title-md font-title-md font-bold text-on-surface">{{ $category->name }}</span>
+                        <span class="min-w-0 truncate text-title-md font-title-md font-bold text-on-surface">{{ $category->name }}</span>
                     </a>
                 @endforeach
             </div>

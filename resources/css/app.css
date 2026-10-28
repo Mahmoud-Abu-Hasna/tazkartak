@@ -155,3 +155,26 @@ html[dir='rtl'] body {
 [x-cloak] {
     display: none !important;
 }
+
+/* Keyboard-only focus ring (brand-tinted), for links/buttons without their own ring */
+:where(a, button, [role='button'], summary):focus-visible {
+    outline: 2px solid var(--color-primary-container);
+    outline-offset: 2px;
+    border-radius: var(--radius-element, 0.5rem);
+}
+
+/* Respect reduced-motion: neutralise transitions/animations/smooth-scroll */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
