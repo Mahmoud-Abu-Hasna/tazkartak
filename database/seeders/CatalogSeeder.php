@@ -34,6 +34,9 @@ class CatalogSeeder extends Seeder
         $family = EventCategory::where('slug', 'family')->first();
 
         $seller = User::where('email', 'seller@tazkartak.test')->first();
+        // Extra sellers deepen the offer list on featured events (full marketplace).
+        $extraSellers = User::whereIn('email', ['seller2@tazkartak.test', 'seller3@tazkartak.test'])
+            ->orderBy('id')->get();
 
         // Standard sector template (single source of seat/sector codes).
         $sectorTemplate = fn (int $r1, int $g, int $b, int $a) => [
@@ -237,6 +240,33 @@ class CatalogSeeder extends Seeder
                             'reviewed_at' => now(),
                         ],
                     );
+                }
+
+                // Deepen featured events into a full marketplace: a realistic spread
+                // of extra sellers, quantities and prices — some below face value
+                // (honest savings), some above. Sector codes stay single-source.
+                if ($data['featured']) {
+                    foreach ($extraSellers as $si => $extra) {
+                        $factor = $si === 0 ? 0.95 : 1.05; // below / above face value
+                        $qty = (($i + $si) % 3) + 1;       // 1..3 tickets
+                        Listing::updateOrCreate(
+                            [
+                                'event_id' => $event->id,
+                                'event_sector_id' => $created->id,
+                                'seller_id' => $extra->id,
+                            ],
+                            [
+                                'quantity' => $qty,
+                                'is_adjacent' => $qty > 1 && $i % 2 === 0,
+                                'price_minor' => (int) round($sector['base_price_minor'] * $factor),
+                                'currency' => $country->currency_code,
+                                'status' => Listing::STATUS_ACCEPTED,
+                                'reviewed_at' => now(),
+                                'seat_info_ar' => 'بلوك '.(100 + $i).' • الصف '.($i + 2),
+                                'seat_info_en' => 'Block '.(100 + $i).' • Row '.($i + 2),
+                            ],
+                        );
+                    }
                 }
             }
         }

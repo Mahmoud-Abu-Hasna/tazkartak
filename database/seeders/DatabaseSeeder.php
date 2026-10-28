@@ -38,6 +38,14 @@ class DatabaseSeeder extends Seeder
             'name' => 'بائع تجريبي', 'is_seller' => true, 'is_buyer' => true,
         ]);
 
+        // Extra demo sellers so the ticket marketplace reads full on busy events.
+        User::updateOrCreate(['email' => 'seller2@tazkartak.test'], $base + [
+            'name' => 'عبدالله الراجحي', 'is_seller' => true, 'is_buyer' => true,
+        ]);
+        User::updateOrCreate(['email' => 'seller3@tazkartak.test'], $base + [
+            'name' => 'سارة القحطاني', 'is_seller' => true, 'is_buyer' => true,
+        ]);
+
         User::updateOrCreate(['email' => 'buyer@tazkartak.test'], $base + [
             'name' => 'مشتري تجريبي', 'is_buyer' => true,
         ]);

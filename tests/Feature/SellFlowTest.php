@@ -105,7 +105,7 @@ class SellFlowTest extends TestCase
             ->call('submit')
             ->assertHasErrors('pdfs.0');
 
-        $this->assertDatabaseCount('listings', 24); // only the seeded listings remain
+        $this->assertDatabaseCount('listings', 108); // only the seeded listings remain
     }
 
     public function test_listing_transitions_are_guarded(): void
