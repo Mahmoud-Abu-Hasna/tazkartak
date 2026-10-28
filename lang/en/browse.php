@@ -18,6 +18,87 @@ return [
         'categories' => 'Browse by category',
         'upcoming' => 'Upcoming events',
         'empty' => 'No events are available in :country right now.',
+
+        // Hero showcase
+        'hero_live' => 'Headline event',
+        'hero_guarantee' => '100% genuine, guaranteed tickets',
+        'hero_book' => 'Book your seat',
+        'hero_date' => 'Event date',
+        'hero_available' => 'Verified tickets available now',
+        'vs' => 'VS',
+
+        // Spotlight card
+        'spotlight_instant' => 'Instant ticket transfer',
+        'spotlight_cta' => 'Buy available tickets',
+
+        // Discovery dock
+        'dock_city' => 'City or region',
+        'dock_all_cities' => 'All cities',
+        'dock_category' => 'Event type',
+        'dock_all_categories' => 'All categories',
+        'dock_search' => 'Search tickets',
+
+        // Category quick-bar
+        'cat_count' => ':count events available',
+
+        // Top selling
+        'top_eyebrow' => 'Most in demand, most booked',
+        'top_title' => 'Top selling this week',
+        'top_view_all' => 'View all events',
+
+        // League fixtures
+        'league_title' => 'League fixtures & major tournaments',
+        'league_subtitle' => 'Every ticket is verified and fully guaranteed through our escrow system.',
+        'league_guarantee' => '100% refund guarantee',
+        'league_schedule' => 'Full match schedule',
+        'league_round' => 'League round',
+        'league_pick_seats' => 'Pick seats',
+
+        // Local / near you
+        'local_eyebrow' => 'Based on your location: :city',
+        'local_eyebrow_all' => 'Featured events across :country',
+        'local_title' => 'Events near you',
+        'local_change_city' => 'Change city',
+        'local_price' => 'Ticket price',
+        'local_book' => 'Book a seat',
+
+        // How it works
+        'how_badge' => 'A safe, trusted platform',
+        'how_title' => 'How does Tazkartak work — simply and safely?',
+        'how_subtitle' => 'A smooth booking experience that protects buyer and seller from browse to entry.',
+        'how1_t' => 'Choose your event',
+        'how1_d' => 'Browse thousands of verified events with real, live seat availability.',
+        'how1_tag' => 'Verified events',
+        'how2_t' => 'Pick your exact seat',
+        'how2_d' => 'Explore the interactive venue map and choose the right section and seat.',
+        'how2_tag' => 'Interactive seat map',
+        'how3_t' => 'Pay with full security',
+        'how3_d' => 'Pay via the methods available in your country over a fully encrypted connection.',
+        'how3_tag' => 'Encrypted payment',
+        'how4_t' => 'Instant, guaranteed delivery',
+        'how4_d' => 'Your ticket lands in your account the moment payment is confirmed, ready for entry.',
+        'how4_tag' => 'Ticket to your account',
+        'how_guarantee_d' => 'We guarantee the ticket is genuine and gets you in — or a full refund.',
+        'how_guarantee_cta' => 'Read the guarantee & buyer protection',
+
+        // Trust / payments bar
+        'bar_methods' => 'Accepted payment methods',
+        'bar_escrow' => 'Full escrow protection',
+        'bar_escrow_d' => 'We hold the amount until you are inside',
+        'bar_support' => '24/7 support',
+
+        // App promo
+        'app_badge' => 'Instant ticket price alerts',
+        'app_title' => 'Tazkartak in your pocket, wherever you go',
+        'app_subtitle' => 'Get instant alerts the moment tickets for your favourite events drop, plus fast QR entry.',
+        'app_soon' => 'Coming soon',
+        'app_ios' => 'Apple App Store',
+        'app_android' => 'Google Play Store',
+        'app_scan' => 'Scan the code with your phone camera',
+        'app_ticket' => 'Your digital ticket',
+        'app_ready' => 'Ready in your account',
+
+        // (retained) lightweight trust strings
         'trust_title' => 'Why book through Tazkartak with confidence?',
         'trust_subtitle' => 'A secure buying experience that gets you to your seat, worry-free.',
         'trust1_t' => 'Tickets guaranteed 100%',

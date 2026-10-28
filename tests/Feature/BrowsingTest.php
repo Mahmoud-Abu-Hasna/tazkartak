@@ -31,14 +31,14 @@ class BrowsingTest extends TestCase
         $this->useCountry('SA');
 
         Livewire::test(Home::class)
-            ->assertSee('Jeddah Season Concert')
+            ->assertSee('Voice of the Earth • Talal Maddah')
             ->assertDontSee('Dubai Music Night');
 
         $this->useCountry('AE');
 
         Livewire::test(Home::class)
             ->assertSee('Dubai Music Night')
-            ->assertDontSee('Jeddah Season Concert');
+            ->assertDontSee('Voice of the Earth • Talal Maddah');
     }
 
     public function test_category_page_filters_to_its_category_and_country(): void
@@ -46,8 +46,8 @@ class BrowsingTest extends TestCase
         $this->useCountry('SA');
 
         Livewire::test(Category::class, ['slug' => 'concerts'])
-            ->assertSee('Jeddah Season Concert')
-            ->assertDontSee('Super Cup Final'); // sports, different category
+            ->assertSee('Voice of the Earth • Talal Maddah')
+            ->assertDontSee('Saudi Classic'); // sports, different category
     }
 
     public function test_search_matches_within_the_active_country(): void

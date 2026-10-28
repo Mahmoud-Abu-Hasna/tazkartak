@@ -41,7 +41,7 @@ class EndToEndFlowTest extends TestCase
         $admin = User::where('is_admin', true)->firstOrFail();
         $seller = User::factory()->create(['is_seller' => true]);
         $buyer = User::factory()->create(['is_buyer' => true]);
-        $event = Event::where('title_en', 'Super Cup Final')->with('sectors')->firstOrFail();
+        $event = Event::where('title_en', 'Saudi Classic')->with('sectors')->firstOrFail();
         $sector = $event->sectors->firstWhere('code', 'B1');
 
         // 1) SELL — seller lists a ticket (ends up pending_review).

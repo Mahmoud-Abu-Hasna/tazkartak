@@ -21,7 +21,7 @@ class SeatMapFloorplanTest extends TestCase
 
     public function test_floorplan_sector_codes_are_a_subset_of_the_events_sectors(): void
     {
-        $event = Event::where('title_en', 'Super Cup Final')->with(['venue', 'sectors'])->firstOrFail();
+        $event = Event::where('title_en', 'Saudi Classic')->with(['venue', 'sectors'])->firstOrFail();
 
         $this->assertNotNull($event->venue->map_svg);
 
@@ -35,7 +35,7 @@ class SeatMapFloorplanTest extends TestCase
 
     public function test_event_with_a_floorplan_renders_it_instead_of_the_bowl(): void
     {
-        $event = Event::where('title_en', 'Super Cup Final')->firstOrFail();
+        $event = Event::where('title_en', 'Saudi Classic')->firstOrFail();
 
         Livewire::test(Show::class, ['slug' => $event->slug])
             ->assertSeeHtml('data-sector="R1"')   // floorplan area
@@ -44,8 +44,8 @@ class SeatMapFloorplanTest extends TestCase
 
     public function test_event_without_a_floorplan_falls_back_to_the_bowl(): void
     {
-        // Jeddah Season Concert's venue has no map_svg.
-        $event = Event::where('title_en', 'Jeddah Season Concert')->firstOrFail();
+        // Voice of the Earth • Talal Maddah's venue has no map_svg.
+        $event = Event::where('title_en', 'Voice of the Earth • Talal Maddah')->firstOrFail();
 
         Livewire::test(Show::class, ['slug' => $event->slug])
             ->assertSeeHtml('<polygon')            // generated bowl geometry
@@ -54,7 +54,7 @@ class SeatMapFloorplanTest extends TestCase
 
     public function test_selecting_a_sector_on_a_floorplan_event_still_filters_listings(): void
     {
-        $event = Event::where('title_en', 'Super Cup Final')->firstOrFail();
+        $event = Event::where('title_en', 'Saudi Classic')->firstOrFail();
 
         Livewire::test(Show::class, ['slug' => $event->slug])
             ->call('selectSector', 'R1')

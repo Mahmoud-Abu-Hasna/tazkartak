@@ -26,7 +26,7 @@ class SellFlowTest extends TestCase
 
     protected function event(): Event
     {
-        return Event::where('title_en', 'Super Cup Final')->with('sectors')->first();
+        return Event::where('title_en', 'Saudi Classic')->with('sectors')->first();
     }
 
     protected function pdf(string $name = 'ticket.pdf'): UploadedFile
@@ -105,7 +105,7 @@ class SellFlowTest extends TestCase
             ->call('submit')
             ->assertHasErrors('pdfs.0');
 
-        $this->assertDatabaseCount('listings', 8); // only the 8 seeded listings remain
+        $this->assertDatabaseCount('listings', 24); // only the seeded listings remain
     }
 
     public function test_listing_transitions_are_guarded(): void

@@ -22,8 +22,8 @@ class EventShowTest extends TestCase
 
     protected function slug(): string
     {
-        // Super Cup Final — seeded with an R1 (adjacent ×2) and a G1 (single) listing.
-        return Event::where('title_en', 'Super Cup Final')->value('slug');
+        // Saudi Classic — seeded with an R1 (adjacent ×2) and a G1 (single) listing.
+        return Event::where('title_en', 'Saudi Classic')->value('slug');
     }
 
     public function test_detail_renders_sector_codes_and_guarantee_badge(): void
@@ -38,8 +38,8 @@ class EventShowTest extends TestCase
 
     public function test_selecting_a_sector_filters_the_listings(): void
     {
-        $r1 = Money::of(82500, 'SAR')->format('en');
-        $g1 = Money::of(49500, 'SAR')->format('en');
+        $r1 = Money::of(66000, 'SAR')->format('en'); // R1 base 60000 ×1.1
+        $g1 = Money::of(44000, 'SAR')->format('en'); // G1 base 40000 ×1.1
 
         $component = Livewire::test(Show::class, ['slug' => $this->slug()]);
         $component->assertSee($r1)->assertSee($g1); // both listings before filtering
@@ -55,8 +55,8 @@ class EventShowTest extends TestCase
 
     public function test_adjacent_only_filter_narrows_listings(): void
     {
-        $r1 = Money::of(82500, 'SAR')->format('en'); // adjacent ×2
-        $g1 = Money::of(49500, 'SAR')->format('en'); // single, not adjacent
+        $r1 = Money::of(66000, 'SAR')->format('en'); // adjacent ×2
+        $g1 = Money::of(44000, 'SAR')->format('en'); // single, not adjacent
 
         Livewire::test(Show::class, ['slug' => $this->slug()])
             ->set('adjacentOnly', true)
