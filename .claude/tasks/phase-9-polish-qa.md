@@ -18,20 +18,19 @@
       buyer PDF access (stranger 403) → admin confirms attendance → payout blocked before the
       48-business-hour window, released after → seller payout ledgered.
 
-## Done (QA automation pass)
-- `tests/Feature/QaAuditTest.php` (3) + `tests/Feature/EndToEndFlowTest.php` (1). Full suite 62 green.
+## Done
+- QA automation: `QaAuditTest` (3) + `EndToEndFlowTest` (1).
+- Seat-map Option B: `venues.map_svg` + floorplan rendering + `SeatMapFloorplanTest` (4). Suite 66 green.
 
 ## Remaining
 - `impeccable`/`ui-ux-pro-max` **design-review pass** on home / event+seatmap / checkout (visual).
-- **Responsive** 375px + desktop spot-check (seat map + checkout).
-- **Seat-map Option B** (per-venue SVG floorplan) — see below.
-- [ ] **Seat map — upgrade to Option B (per-venue SVG floorplan).** Phase 4 ships Option A
-      (`event_sectors.shape` polygons, generated stadium bowl). Option B: store a real floorplan per
-      **venue** — `venues.map_svg` (or a file on a disk) whose `<path data-sector="CODE">` areas
-      match the event's sector codes — render it inline and bind clicks by `data-sector`. Keep the
-      sector CODE sourced from `event_sectors` (legend/filter/listings unchanged); add a test/admin
-      check that every `data-sector` in the SVG exists in `event_sectors` so codes can't drift.
-      Needs real venue floorplans (or the Phase A admin to manage them).
+- **Responsive** 375px + desktop visual spot-check (seat map + checkout).
+- [x] **Seat map — Option B (per-venue SVG floorplan).** Added `venues.map_svg`; the event map
+      renders the venue floorplan inline when present (clicks + highlight bound by `data-sector`,
+      synced to `$wire.sector`), falling back to the Option-A bowl otherwise. Sector CODE still comes
+      from `event_sectors`. `Venue::mapSvgSectorCodes()` + `SeatMapFloorplanTest` guard against drift
+      (every `data-sector` must be a real event sector). Seeded a sample floorplan on Kingdom Arena.
+      _Remaining: managing `map_svg` from the admin events screen (optional), and real venue artwork._
 
 ## Verify
 Full buy/sell/escrow/payout E2E passes in sandbox; bilingual + responsive audits clean; no Nafath

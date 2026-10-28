@@ -76,6 +76,21 @@ class CatalogSeeder extends Seeder
             ],
         ];
 
+        // Option B demo: a per-venue floorplan whose data-sector areas match the
+        // standard sector template codes (R1, G1, G2, B1, B2, A).
+        $kingdomArenaMap = <<<'SVG'
+            <svg viewBox="0 0 400 320" class="w-full select-none" role="group">
+                <g data-sector="R1"><rect x="40" y="15" width="320" height="46" rx="8" fill="#D62246"></rect><text x="200" y="44" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">R1</text></g>
+                <g data-sector="G1"><rect x="40" y="70" width="56" height="160" rx="8" fill="#00875A"></rect><text x="68" y="155" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">G1</text></g>
+                <g data-sector="G2"><rect x="304" y="70" width="56" height="160" rx="8" fill="#2FA37C"></rect><text x="332" y="155" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">G2</text></g>
+                <rect x="110" y="95" width="180" height="110" rx="10" fill="#f3eaff" stroke="#cbc4cf" stroke-width="2"></rect>
+                <text x="200" y="155" text-anchor="middle" fill="#49454e" font-size="12" font-weight="600">PITCH</text>
+                <g data-sector="B1"><rect x="110" y="214" width="84" height="56" rx="8" fill="#2563EB"></rect><text x="152" y="247" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">B1</text></g>
+                <g data-sector="B2"><rect x="206" y="214" width="84" height="56" rx="8" fill="#4F83F1"></rect><text x="248" y="247" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">B2</text></g>
+                <g data-sector="A"><rect x="40" y="279" width="320" height="30" rx="8" fill="#6B7280"></rect><text x="200" y="300" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">A</text></g>
+            </svg>
+            SVG;
+
         foreach ($events as $data) {
             $country = Country::where('code', $data['country'])->first();
             $city = City::where('country_id', $country->id)->where('name_en', $data['city_en'])->first();
@@ -84,6 +99,10 @@ class CatalogSeeder extends Seeder
                 ['city_id' => $city->id, 'name_en' => $data['venue']['name_en']],
                 $data['venue'] + ['is_active' => true],
             );
+
+            if ($data['venue']['name_en'] === 'Kingdom Arena') {
+                $venue->update(['map_svg' => $kingdomArenaMap]);
+            }
 
             $event = Event::updateOrCreate(
                 ['slug' => Str::slug($data['title_en']).'-'.strtolower($data['country'])],

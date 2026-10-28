@@ -57,6 +57,26 @@
                     @endif
                 </div>
 
+                @if ($event->venue?->map_svg)
+                    {{-- Option B: real per-venue floorplan (admin-authored SVG). Clicks + highlight
+                         bind by data-sector; the codes still come from event_sectors (legend/filter/listings). --}}
+                    <div class="cursor-pointer [&_svg]:w-full"
+                         x-data="{ restyle() {
+                             this.$root.querySelectorAll('[data-sector]').forEach(g => {
+                                 const code = g.dataset.sector;
+                                 g.style.opacity = ($wire.sector && $wire.sector !== code) ? '0.4' : '1';
+                                 const shape = g.querySelector('rect,path,polygon');
+                                 if (shape) {
+                                     shape.setAttribute('stroke', $wire.sector === code ? '#241442' : '#ffffff');
+                                     shape.setAttribute('stroke-width', $wire.sector === code ? '4' : '1.5');
+                                 }
+                             });
+                         } }"
+                         x-init="restyle()" x-effect="restyle()"
+                         @click="const g = $event.target.closest('[data-sector]'); if (g) $wire.selectSector(g.dataset.sector)">
+                        {!! $event->venue->map_svg !!}
+                    </div>
+                @else
                 <svg viewBox="0 0 400 300" class="w-full select-none" role="group" aria-label="{{ __('event.map_title') }}">
                     {{-- pitch / stage --}}
                     <ellipse cx="200" cy="150" rx="58" ry="42" fill="#f3eaff" stroke="#cbc4cf" stroke-width="2"></ellipse>
@@ -90,6 +110,7 @@
                         @endforeach
                     @endif
                 </svg>
+                @endif
 
                 {{-- Legend (same codes) --}}
                 <div class="mt-space-md grid grid-cols-2 gap-2 sm:grid-cols-3">
