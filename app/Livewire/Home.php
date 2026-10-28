@@ -64,7 +64,6 @@ class Home extends Component
             'cityId' => $context->cityId(),
             'categories' => EventCategory::where('is_active', true)->orderBy('sort_order')->get(),
             'categoryCounts' => $counts,
-            'paymentMethods' => $context->paymentMethods(),
             'hero' => $hero,
             'spotlight' => $spotlight,
             'topSelling' => $topSelling,

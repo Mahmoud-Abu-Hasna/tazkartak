@@ -81,23 +81,6 @@ return [
         'how_guarantee_d' => 'نضمن صحة التذكرة ودخولك الفعالية بنجاح، أو استرداد كامل للمبلغ.',
         'how_guarantee_cta' => 'اقرأ وثيقة الضمان وحماية المشتري',
 
-        // Trust / payments bar
-        'bar_methods' => 'وسائل دفع معتمدة',
-        'bar_escrow' => 'ضمان مالي كامل',
-        'bar_escrow_d' => 'نحتجز المبلغ حتى دخولك الفعالية',
-        'bar_support' => 'دعم على مدار الساعة',
-
-        // App promo
-        'app_badge' => 'تنبيهات فورية لأسعار التذاكر',
-        'app_title' => 'تطبيق «تذكرتك» في جيبك أينما ذهبت',
-        'app_subtitle' => 'احصل على إشعارات لحظية فور طرح تذاكر فعالياتك المفضلة، مع دخول سريع عبر رمز QR.',
-        'app_soon' => 'قريباً',
-        'app_ios' => 'Apple App Store',
-        'app_android' => 'Google Play Store',
-        'app_scan' => 'امسح الرمز بكاميرا هاتفك',
-        'app_ticket' => 'تذكرتك الرقمية',
-        'app_ready' => 'جاهزة في حسابك',
-
         // (retained) lightweight trust strings
         'trust_title' => 'لماذا تحجز عبر تذكرتك بثقة؟',
         'trust_subtitle' => 'تجربة شراء آمنة تضمن وصولك لمقعدك دون أي قلق.',

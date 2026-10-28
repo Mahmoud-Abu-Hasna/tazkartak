@@ -81,23 +81,6 @@ return [
         'how_guarantee_d' => 'We guarantee the ticket is genuine and gets you in — or a full refund.',
         'how_guarantee_cta' => 'Read the guarantee & buyer protection',
 
-        // Trust / payments bar
-        'bar_methods' => 'Accepted payment methods',
-        'bar_escrow' => 'Full escrow protection',
-        'bar_escrow_d' => 'We hold the amount until you are inside',
-        'bar_support' => '24/7 support',
-
-        // App promo
-        'app_badge' => 'Instant ticket price alerts',
-        'app_title' => 'Tazkartak in your pocket, wherever you go',
-        'app_subtitle' => 'Get instant alerts the moment tickets for your favourite events drop, plus fast QR entry.',
-        'app_soon' => 'Coming soon',
-        'app_ios' => 'Apple App Store',
-        'app_android' => 'Google Play Store',
-        'app_scan' => 'Scan the code with your phone camera',
-        'app_ticket' => 'Your digital ticket',
-        'app_ready' => 'Ready in your account',
-
         // (retained) lightweight trust strings
         'trust_title' => 'Why book through Tazkartak with confidence?',
         'trust_subtitle' => 'A secure buying experience that gets you to your seat, worry-free.',
