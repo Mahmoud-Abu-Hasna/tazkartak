@@ -19,13 +19,29 @@ class Event extends Model
         'title_ar', 'title_en', 'description_ar', 'description_en',
         'team_a_ar', 'team_a_en', 'team_b_ar', 'team_b_en',
         'poster_path', 'starts_at', 'doors_open_at', 'status', 'is_featured',
+        'is_derby', 'result_a', 'result_b',
     ];
 
     protected $casts = [
         'starts_at' => 'datetime',
         'doors_open_at' => 'datetime',
         'is_featured' => 'boolean',
+        'is_derby' => 'boolean',
+        'result_a' => 'integer',
+        'result_b' => 'integer',
     ];
+
+    /** True once a played sports match has a recorded final score. */
+    public function hasResult(): bool
+    {
+        return $this->result_a !== null && $this->result_b !== null;
+    }
+
+    /** Final score as "A – B" (locale-neutral), or null if not played/recorded. */
+    public function scoreline(): ?string
+    {
+        return $this->hasResult() ? $this->result_a.' – '.$this->result_b : null;
+    }
 
     protected function title(): Attribute
     {

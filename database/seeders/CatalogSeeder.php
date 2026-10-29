@@ -69,6 +69,7 @@ class CatalogSeeder extends Seeder
                 'team_b_ar' => 'الشباب', 'team_b_en' => 'Al Shabab',
                 'poster' => 'images/events/event-nassr-shabab.jpg',
                 'days' => 4, 'prices' => [50000, 30000, 18000, 9500], 'featured' => true,
+                'derby' => true,
             ],
             // Top-selling grid (featured) ──────────────────────────────────────
             [
@@ -79,6 +80,7 @@ class CatalogSeeder extends Seeder
                 'team_b_ar' => 'الأهلي', 'team_b_en' => 'Al Ahli',
                 'poster' => 'images/events/event-hilal-ahli.jpg',
                 'days' => 15, 'prices' => [60000, 40000, 28000, 17500], 'featured' => true,
+                'derby' => true,
             ],
             [
                 'country' => 'SA', 'city_en' => 'Jeddah', 'category' => $concerts,
@@ -144,6 +146,37 @@ class CatalogSeeder extends Seeder
                 'poster' => 'images/events/event-culinary.jpg',
                 'days' => 5, 'prices' => [30000, 20000, 12000, 6500], 'featured' => false,
             ],
+            // Past matches (shown with their final score in the "past" section; not sold).
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $sports,
+                'venue' => ['name_ar' => 'ملعب المملكة أرينا', 'name_en' => 'Kingdom Arena'],
+                'title_ar' => 'قمة الجولة • الهلال والاتحاد', 'title_en' => 'Matchday Classic • Hilal vs Ittihad',
+                'team_a_ar' => 'الهلال', 'team_a_en' => 'Al Hilal',
+                'team_b_ar' => 'الاتحاد', 'team_b_en' => 'Al Ittihad',
+                'poster' => 'images/events/event-hilal-ahli.jpg',
+                'days' => -7, 'prices' => [60000, 40000, 28000, 17500], 'featured' => false,
+                'derby' => true, 'result' => [3, 1],
+            ],
+            [
+                'country' => 'SA', 'city_en' => 'Jeddah', 'category' => $sports,
+                'venue' => ['name_ar' => 'مدينة الملك عبدالله الرياضية (الجوهرة)', 'name_en' => 'King Abdullah Sports City'],
+                'title_ar' => 'الأهلي والنصر', 'title_en' => 'Al Ahli vs Al Nassr',
+                'team_a_ar' => 'الأهلي', 'team_a_en' => 'Al Ahli',
+                'team_b_ar' => 'النصر', 'team_b_en' => 'Al Nassr',
+                'poster' => 'images/events/event-nassr-shabab.jpg',
+                'days' => -14, 'prices' => [50000, 30000, 18000, 9500], 'featured' => false,
+                'result' => [1, 1],
+            ],
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $sports,
+                'venue' => ['name_ar' => 'استاد الأول بارك', 'name_en' => 'Al-Awwal Park'],
+                'title_ar' => 'الشباب والفتح', 'title_en' => 'Al Shabab vs Al Fateh',
+                'team_a_ar' => 'الشباب', 'team_a_en' => 'Al Shabab',
+                'team_b_ar' => 'الفتح', 'team_b_en' => 'Al Fateh',
+                'poster' => 'images/events/match-alawwal.jpg',
+                'days' => -21, 'prices' => [48000, 28000, 16000, 8500], 'featured' => false,
+                'result' => [2, 0],
+            ],
             // UAE (AED, exp 2)
             [
                 'country' => 'AE', 'city_en' => 'Dubai', 'category' => $concerts,
@@ -207,6 +240,9 @@ class CatalogSeeder extends Seeder
                     'doors_open_at' => Carbon::now()->addDays($data['days'])->setTime(18, 30),
                     'status' => 'published',
                     'is_featured' => $data['featured'],
+                    'is_derby' => $data['derby'] ?? false,
+                    'result_a' => $data['result'][0] ?? null,
+                    'result_b' => $data['result'][1] ?? null,
                 ],
             );
 
@@ -223,8 +259,11 @@ class CatalogSeeder extends Seeder
                     ],
                 );
 
+                // Past events are shown with their final score, not sold — no listings.
+                $isUpcoming = $data['days'] > 0;
+
                 // A couple of demo accepted listings per sector's top tiers.
-                if ($seller && in_array($sector['code'], ['R1', 'G1'], true)) {
+                if ($isUpcoming && $seller && in_array($sector['code'], ['R1', 'G1'], true)) {
                     Listing::updateOrCreate(
                         [
                             'event_id' => $event->id,
@@ -245,7 +284,7 @@ class CatalogSeeder extends Seeder
                 // Deepen featured events into a full marketplace: a realistic spread
                 // of extra sellers, quantities and prices — some below face value
                 // (honest savings), some above. Sector codes stay single-source.
-                if ($data['featured']) {
+                if ($isUpcoming && $data['featured']) {
                     foreach ($extraSellers as $si => $extra) {
                         $factor = $si === 0 ? 0.95 : 1.05; // below / above face value
                         $qty = (($i + $si) % 3) + 1;       // 1..3 tickets
