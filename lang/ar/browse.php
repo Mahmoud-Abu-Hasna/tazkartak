@@ -98,6 +98,51 @@ return [
         'past' => 'السابقة',
         'count' => ':count فعالية',
         'empty' => 'لا توجد فعاليات في هذه الفئة ضمن :country حالياً.',
+
+        // Hero
+        'hero_title' => 'تذاكر :category بضمان كامل',
+        'hero_sub' => 'احجز تذاكرك بثقة مع ضمان استرجاع كامل وتسليم فوري عبر المنصة.',
+        'hero_available' => ':count فعالية متاحة للحجز الفوري',
+        'hero_instant' => 'تأكيد لحظي خلال دقيقة',
+        'hero_refund' => 'ضمان استرجاع 100%',
+
+        // Sort
+        'sort_label' => 'ترتيب حسب',
+        'sort_soonest' => 'التاريخ الأقرب',
+        'sort_popular' => 'الأكثر طلباً',
+        'sort_cheapest' => 'السعر: الأقل',
+
+        // Smart filters
+        'filters_title' => 'تصفية ذكية',
+        'f_club' => 'النادي / الفريق',
+        'f_all_clubs' => 'كل الأندية',
+        'f_city' => 'المدينة / المنطقة',
+        'f_all_cities' => 'كل المدن والملاعب',
+        'f_date' => 'الموعد الزمني',
+        'f_price' => 'نطاق السعر',
+        'clear_all' => 'مسح الكل',
+        'date_all' => 'كل المواعيد',
+        'date_week' => 'هذا الأسبوع',
+        'date_month' => 'هذا الشهر',
+        'date_past' => 'المباريات السابقة',
+        'band_all' => 'كل الأسعار',
+        'band_value' => 'اقتصادي',
+        'band_mid' => 'متوسط',
+        'band_premium' => 'مميّز',
+        'chip_derby' => 'ديربي وكلاسيكو',
+        'chip_instant' => 'باركود فوري',
+        'chip_adjacent' => 'مقاعد متجاورة',
+        'chip_discount' => 'عروض وخصومات',
+
+        // Results
+        'upcoming_title' => 'الفعاليات القادمة',
+        'past_title' => 'الفعاليات والمباريات السابقة',
+        'past_sub' => 'نتائج مسجّلة لفعاليات انتهت مؤخراً.',
+        'showing' => 'عرض :shown من أصل :total',
+        'ended' => 'انتهت',
+        'match_summary' => 'عرض ملخص المباراة',
+        'empty_title' => 'لا توجد فعاليات مطابقة لبحثك حالياً',
+        'empty_reset' => 'إعادة ضبط الفلاتر',
     ],
 
     'search' => [

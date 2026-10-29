@@ -98,6 +98,51 @@ return [
         'past' => 'Past',
         'count' => ':count events',
         'empty' => 'No events in this category within :country right now.',
+
+        // Hero
+        'hero_title' => ':category tickets, fully guaranteed',
+        'hero_sub' => 'Book with confidence — full refund guarantee and instant on-platform delivery.',
+        'hero_available' => ':count events available to book now',
+        'hero_instant' => 'Instant confirmation within a minute',
+        'hero_refund' => '100% refund guarantee',
+
+        // Sort
+        'sort_label' => 'Sort by',
+        'sort_soonest' => 'Soonest',
+        'sort_popular' => 'Most popular',
+        'sort_cheapest' => 'Lowest price',
+
+        // Smart filters
+        'filters_title' => 'Smart filters',
+        'f_club' => 'Club / team',
+        'f_all_clubs' => 'All clubs',
+        'f_city' => 'City / region',
+        'f_all_cities' => 'All cities & venues',
+        'f_date' => 'Date',
+        'f_price' => 'Price range',
+        'clear_all' => 'Clear all',
+        'date_all' => 'Any date',
+        'date_week' => 'This week',
+        'date_month' => 'This month',
+        'date_past' => 'Past matches',
+        'band_all' => 'All prices',
+        'band_value' => 'Value',
+        'band_mid' => 'Mid-range',
+        'band_premium' => 'Premium',
+        'chip_derby' => 'Derby & classico',
+        'chip_instant' => 'Instant barcode',
+        'chip_adjacent' => 'Adjacent seats',
+        'chip_discount' => 'Deals & discounts',
+
+        // Results
+        'upcoming_title' => 'Upcoming events',
+        'past_title' => 'Past events & matches',
+        'past_sub' => 'Recorded results from recently finished events.',
+        'showing' => 'Showing :shown of :total',
+        'ended' => 'Ended',
+        'match_summary' => 'View match summary',
+        'empty_title' => 'No events match your filters right now',
+        'empty_reset' => 'Reset filters',
     ],
 
     'search' => [
