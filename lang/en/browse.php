@@ -161,5 +161,12 @@ return [
         's2_d' => 'Try a location name to see all of its events.',
         's3_t' => 'Switch country',
         's3_d' => 'The event may be in another country — change it from the top.',
+
+        // Results header + filter bar
+        'subtitle' => 'Showing :count matching, guaranteed events',
+        'available_only' => 'Available only',
+        'f_all_cats' => 'All categories',
+        'applied' => 'Applied filters',
+        'offers' => ':count tickets listed',
     ],
 ];
