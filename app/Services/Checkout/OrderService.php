@@ -2,6 +2,7 @@
 
 namespace App\Services\Checkout;
 
+use App\Models\Coupon;
 use App\Models\Listing;
 use App\Models\Order;
 use App\Models\User;
@@ -15,24 +16,51 @@ class OrderService
 
     /**
      * Server-side price breakdown for a listing line — the single source of truth for
-     * what a buyer pays. Ticket subtotal + platform service fee + VAT charged on that
-     * fee. All integer minor units; the client never supplies any of these.
+     * what a buyer pays. Ticket subtotal − coupon discount + platform service fee + VAT
+     * charged on that fee. All integer minor units; the client never supplies any of
+     * these (the discount is derived server-side from a validated Coupon).
      *
-     * @return array{subtotal:int, service_fee:int, vat:int, total:int}
+     * @return array{subtotal:int, discount:int, service_fee:int, vat:int, total:int}
      */
-    public static function priceBreakdown(int $unitPriceMinor, int $quantity, int $vatBps): array
+    public static function priceBreakdown(int $unitPriceMinor, int $quantity, int $vatBps, int $discountMinor = 0): array
     {
         $subtotal = $unitPriceMinor * $quantity;
+        $discount = max(0, min($discountMinor, $subtotal)); // never below zero
+        $net = $subtotal - $discount;
         $feeBps = (int) config('app.service_fee_bps', 500);
-        $serviceFee = intdiv($subtotal * $feeBps, 10000);
+        $serviceFee = intdiv($net * $feeBps, 10000);
         $vat = intdiv($serviceFee * $vatBps, 10000);
 
         return [
             'subtotal' => $subtotal,
+            'discount' => $discount,
             'service_fee' => $serviceFee,
             'vat' => $vat,
-            'total' => $subtotal + $serviceFee + $vat,
+            'total' => $net + $serviceFee + $vat,
         ];
+    }
+
+    /**
+     * Re-price a pending order after a coupon is applied or cleared. Amounts are
+     * recomputed server-side from the order's own line and persisted so the gateway
+     * is initiated with — and the callback reconciles against — the updated total.
+     */
+    public function reprice(Order $order, ?Coupon $coupon): void
+    {
+        $item = $order->items()->first();
+        $vatBps = (int) ($order->country?->vat_bps ?? 0);
+        $subtotal = (int) $item->unit_price_minor * (int) $item->quantity;
+
+        $discount = $coupon ? $coupon->discountFor($subtotal, $order->currency) : 0;
+        $bd = self::priceBreakdown((int) $item->unit_price_minor, (int) $item->quantity, $vatBps, $discount);
+
+        $order->forceFill([
+            'coupon_code' => $discount > 0 ? $coupon->code : null,
+            'discount_minor' => $bd['discount'],
+            'service_fee_minor' => $bd['service_fee'],
+            'vat_minor' => $bd['vat'],
+            'total_minor' => $bd['total'],
+        ])->save();
     }
 
     /**

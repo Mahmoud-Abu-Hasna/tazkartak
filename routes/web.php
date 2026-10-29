@@ -13,6 +13,7 @@ use App\Livewire\Event\Show as EventShow;
 use App\Livewire\Home;
 use App\Livewire\Search;
 use App\Livewire\Sell\Wizard as SellWizard;
+use App\Models\Coupon;
 use App\Models\Listing;
 use App\Models\Order;
 use App\Models\Payment;
@@ -127,6 +128,15 @@ Route::middleware('auth')->group(function () {
             $escrow->refundUnfulfilled($order, $result, $driver);
 
             return redirect()->route('dashboard', ['tab' => 'orders'])->with('checkout_error', __('checkout.unfulfilled'));
+        }
+
+        // Count the coupon redemption only once the payment is confirmed and held.
+        if ($order->coupon_code) {
+            try {
+                Coupon::where('code', $order->coupon_code)->increment('redeemed_count');
+            } catch (\Throwable $e) {
+                Log::warning('Coupon redemption count failed', ['order_id' => $order->id, 'coupon' => $order->coupon_code]);
+            }
         }
 
         return redirect()->route('dashboard', ['tab' => 'orders'])->with('status', __('checkout.paid'));

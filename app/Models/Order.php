@@ -18,13 +18,14 @@ class Order extends Model
     public const STATUS_DISPUTED = 'disputed';
 
     protected $fillable = [
-        'order_number', 'buyer_id', 'country_id', 'currency',
-        'subtotal_minor', 'vat_minor', 'service_fee_minor', 'total_minor',
+        'order_number', 'buyer_id', 'country_id', 'currency', 'coupon_code',
+        'subtotal_minor', 'discount_minor', 'vat_minor', 'service_fee_minor', 'total_minor',
         'status', 'reserved_until', 'paid_at', 'attended_confirmed_at', 'payout_released_at',
     ];
 
     protected $casts = [
         'subtotal_minor' => 'integer',
+        'discount_minor' => 'integer',
         'vat_minor' => 'integer',
         'service_fee_minor' => 'integer',
         'total_minor' => 'integer',
@@ -33,6 +34,11 @@ class Order extends Model
         'attended_confirmed_at' => 'datetime',
         'payout_released_at' => 'datetime',
     ];
+
+    public function discount(): Money
+    {
+        return Money::of($this->discount_minor, $this->currency);
+    }
 
     public function total(): Money
     {

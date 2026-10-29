@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\Coupon;
 use App\Models\Listing;
 use App\Models\Order;
 use App\Models\Payment;
@@ -22,6 +23,10 @@ class Checkout extends Component
     public string $email = '';
     public ?string $methodCode = null;
 
+    /** Discount-code input and the last validation message (if any). */
+    public string $coupon = '';
+    public ?string $couponError = null;
+
     public function mount(string $listing, OrderService $orders): void
     {
         $listingModel = Listing::with('event.country')->findOrFail($listing);
@@ -39,6 +44,63 @@ class Checkout extends Component
         $this->phone = (string) Auth::user()->phone;
         $this->email = (string) Auth::user()->email;
         $this->methodCode = $this->methods()->first()?->code;
+        $this->coupon = (string) $this->order->coupon_code;
+    }
+
+    /** Guard: the order must still be this buyer's live, un-expired hold. */
+    protected function liveOrder(): bool
+    {
+        abort_if($this->order->buyer_id !== Auth::id(), 403);
+
+        return $this->order->status === Order::STATUS_PENDING && ! $this->order->reserved_until->isPast();
+    }
+
+    /** Validate and apply a discount code; amounts are recomputed server-side. */
+    public function applyCoupon(OrderService $orders): void
+    {
+        $this->couponError = null;
+
+        if (! $this->liveOrder()) {
+            return;
+        }
+
+        $code = trim($this->coupon);
+
+        if ($code === '') {
+            $this->couponError = __('checkout.coupon_required');
+
+            return;
+        }
+
+        $coupon = Coupon::findByCode($code);
+
+        if (! $coupon) {
+            $this->couponError = __('checkout.coupon_not_found');
+
+            return;
+        }
+
+        if ($reason = $coupon->reasonInvalidFor((int) $this->order->subtotal_minor, $this->order->currency)) {
+            $this->couponError = __($reason);
+
+            return;
+        }
+
+        $orders->reprice($this->order, $coupon);
+        $this->order = $this->order->fresh();
+        $this->coupon = (string) $this->order->coupon_code;
+    }
+
+    public function removeCoupon(OrderService $orders): void
+    {
+        if (! $this->liveOrder()) {
+            return;
+        }
+
+        $orders->reprice($this->order, null);
+        $this->order = $this->order->fresh();
+        $this->coupon = '';
+        $this->couponError = null;
     }
 
     /** Payment methods active for the order's country (never a hardcoded list). */

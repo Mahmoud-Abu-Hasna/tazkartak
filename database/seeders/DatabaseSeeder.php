@@ -53,6 +53,7 @@ class DatabaseSeeder extends Seeder
         // Events/sectors/listings (needs the seller to exist).
         $this->call([
             CatalogSeeder::class,
+            CouponSeeder::class,
         ]);
     }
 }
