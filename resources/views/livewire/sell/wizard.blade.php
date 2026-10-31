@@ -162,6 +162,17 @@
                             </div>
                         </dl>
 
+                        {{-- Seller payout (our model: seller keeps the full asking price; buyer pays the fee) --}}
+                        <div class="mt-space-md flex flex-col gap-space-xs rounded-xl bg-surface-container-high p-space-md">
+                            <div class="flex items-center justify-between gap-space-sm">
+                                <span class="flex items-center gap-space-xs text-title-md font-title-md font-bold text-primary-container">
+                                    <span class="material-symbols-outlined text-[22px] text-secondary-container">payments</span>{{ __('sell.payout_label') }}
+                                </span>
+                                <span class="text-headline-sm font-headline-sm font-bold text-secondary-container">{{ number_format((float) $price * (int) $quantity, 2) }} {{ $event->country?->currency_code }}</span>
+                            </div>
+                            <span class="text-label-sm font-label-sm leading-relaxed text-on-surface-variant">{{ __('sell.payout_note') }}</span>
+                        </div>
+
                         <div class="mt-space-md flex items-start gap-space-md rounded-xl bg-surface-container-highest p-space-md">
                             <span class="material-symbols-outlined text-[24px] shrink-0 text-primary-container">gavel</span>
                             <div class="flex flex-col gap-0.5">

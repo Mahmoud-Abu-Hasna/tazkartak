@@ -42,6 +42,8 @@ return [
     'summary_files' => 'Files uploaded',
     'adjacent_badge' => 'Adjacent seats',
     'separate_badge' => 'Separate seats (one listing each)',
+    'payout_label' => 'Your payout',
+    'payout_note' => 'You keep 100% of your asking price — buyers pay the service fee. Held in escrow and released to your bank within 48 business hours after the buyer’s attendance is confirmed.',
     'penalty_t' => 'Verified seller pledge',
     'penalty_d' => 'The sale amount stays held by the platform until the buyer’s attendance is confirmed. Using or reselling the ticket outside the platform after the sale incurs a 120% fine of the ticket value, plus suspension and referral to the authorities.',
 

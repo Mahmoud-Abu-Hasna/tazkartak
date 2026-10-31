@@ -199,7 +199,7 @@
                         <div class="flex flex-col">
                             <span class="text-label-sm font-label-sm text-outline">{{ $listing->quantity }} × {{ __('dashboard.tabs.listings') }}</span>
                         </div>
-                        <div class="text-left">
+                        <div class="text-end">
                             <span class="block text-label-sm font-label-sm text-outline">{{ __('dashboard.orders.total') }}</span>
                             <span class="text-headline-sm font-headline-sm text-secondary-container">{{ $listing->price()->format($locale) }}</span>
                         </div>
