@@ -103,5 +103,30 @@ return [
         'open_whatsapp' => 'Open WhatsApp',
         'call_now' => 'Call now',
         'send_email' => 'Send an email',
+
+        // Header band
+        'breadcrumb_home' => 'Home',
+        'live_badge' => 'Our customer-care team is online now',
+        'response_label' => 'Average resolution time',
+        'response_value' => 'Under 15 minutes',
+
+        // Form
+        'fast_badge' => 'Reply in under 15 minutes',
+        'name_ph' => 'Enter your full name',
+        'name_hint' => 'Please use your registered name so tickets match at verification.',
+        'phone_ph' => '50 000 0000',
+        'email_ph' => 'name@example.com',
+        'trust_strip' => 'Your data and transactions are protected and encrypted to the highest security standards.',
+
+        // Channels
+        'whatsapp_status' => 'Online now • instant reply',
+        'phone_badge_free' => 'Free',
+        'phone_availability' => 'Available around the clock (24/7)',
+        'phone_networks' => 'All local networks',
+
+        // Priority trust banner
+        'banner_title' => 'Priority rapid response during live events',
+        'banner_desc' => 'Support requests at the gates of live events are treated as top priority — we provide an instant replacement or a full refund with no delay.',
+        'banner_cta' => 'See the full guarantee details',
     ],
 ];
