@@ -60,11 +60,17 @@ return [
     ],
 
     'faq' => [
+        'eyebrow' => 'Complete help & questions guide',
         'title' => 'Frequently asked questions',
         'subtitle' => 'Full answers on buying, selling, the financial guarantee and event entry.',
         'search_ph' => 'Search by keyword (refund, barcode, fee, sell)…',
         'filter_label' => 'Category',
         'no_results' => 'No results match your search. Try different words.',
+        'highlights' => [
+            ['icon' => 'verified', 'title' => '100% entry guarantee', 'desc' => 'Confirmed entry to the event or a full refund.'],
+            ['icon' => 'lock_clock', 'title' => 'Held funds (escrow)', 'desc' => 'Buyer and seller protected by a neutral escrow.'],
+            ['icon' => 'bolt', 'title' => 'Instant ticket check', 'desc' => 'Encrypted, automatic verification of every ticket.'],
+        ],
         'cats' => [
             'all' => 'All',
             'purchase' => 'Buying tickets',
@@ -83,6 +89,7 @@ return [
         'help_title' => 'Didn’t find an answer?',
         'help_desc' => 'Our support team is available around the clock and replies within minutes.',
         'help_cta' => 'Contact support',
+        'help_whatsapp' => 'Quick WhatsApp chat',
     ],
 
     'contact' => [
