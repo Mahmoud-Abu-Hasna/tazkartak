@@ -30,12 +30,12 @@
             <form wire:submit="authenticate" class="flex flex-col gap-space-md" x-data="{ show: false }">
                 {{-- Email or phone --}}
                 <div class="flex flex-col gap-space-xs">
-                    <label class="text-right text-label-md font-label-md font-semibold text-on-surface" for="login">{{ __('auth.fields.login') }}</label>
+                    <label class="text-label-md font-label-md font-semibold text-on-surface" for="login">{{ __('auth.fields.login') }}</label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute right-3.5 text-[20px] text-outline">person</span>
-                        <input wire:model="login" id="login" type="text" autocomplete="username" autofocus dir="rtl"
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">person</span>
+                        <input wire:model="login" id="login" type="text" autocomplete="username" autofocus
                                placeholder="{{ __('auth.fields.login_placeholder') }}"
-                               class="h-12 w-full rounded-xl bg-surface-container-low pr-11 pl-4 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('login') ring-2 ring-error @enderror">
+                               class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('login') ring-2 ring-error @enderror">
                     </div>
                     @error('login') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
@@ -43,16 +43,16 @@
                 {{-- Password --}}
                 <div class="flex flex-col gap-space-xs">
                     <div class="flex items-center justify-between">
-                        <label class="text-right text-label-md font-label-md font-semibold text-on-surface" for="password">{{ __('auth.fields.password') }}</label>
+                        <label class="text-label-md font-label-md font-semibold text-on-surface" for="password">{{ __('auth.fields.password') }}</label>
                         <a href="{{ route('password.request') }}" wire:navigate class="text-label-md font-label-md font-semibold text-secondary-container transition-colors hover:text-secondary">{{ __('auth.login.forgot') }}</a>
                     </div>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute right-3.5 text-[20px] text-outline">lock</span>
-                        <input wire:model="password" id="password" :type="show ? 'text' : 'password'" autocomplete="current-password" dir="rtl"
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">lock</span>
+                        <input wire:model="password" id="password" :type="show ? 'text' : 'password'" autocomplete="current-password"
                                placeholder="{{ __('auth.fields.password_placeholder') }}"
-                               class="h-12 w-full rounded-xl bg-surface-container-low pr-11 pl-11 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('password') ring-2 ring-error @enderror">
+                               class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-11 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('password') ring-2 ring-error @enderror">
                         <button type="button" @click="show = !show" aria-label="{{ __('auth.fields.show_password') }}"
-                                class="absolute left-3 flex items-center justify-center p-1 text-outline transition-colors hover:text-on-surface">
+                                class="absolute end-3 flex items-center justify-center p-1 text-outline transition-colors hover:text-on-surface">
                             <span class="material-symbols-outlined text-[20px]" x-text="show ? 'visibility' : 'visibility_off'">visibility_off</span>
                         </button>
                     </div>
@@ -75,7 +75,7 @@
                         class="mt-space-xs flex h-13 w-full cursor-pointer items-center justify-center gap-space-sm rounded-xl bg-secondary-container px-space-lg py-3 text-title-md font-title-md font-bold text-on-secondary shadow-[0_8px_20px_rgba(254,107,0,0.28)] transition-all hover:bg-secondary hover:shadow-[0_12px_28px_rgba(254,107,0,0.38)] active:scale-[0.99] disabled:opacity-60">
                     <span wire:loading.remove wire:target="authenticate">{{ __('auth.login.submit') }}</span>
                     <span wire:loading wire:target="authenticate">…</span>
-                    <span class="material-symbols-outlined text-[20px] -scale-x-100" wire:loading.remove wire:target="authenticate">arrow_forward</span>
+                    <span class="material-symbols-outlined text-[20px] rtl:-scale-x-100" wire:loading.remove wire:target="authenticate">arrow_forward</span>
                 </button>
             </form>
 
@@ -83,16 +83,16 @@
             <div class="mt-space-lg rounded-xl bg-surface-container-low/60 p-space-md text-center">
                 <p class="text-body-md font-body-md text-on-surface-variant">
                     {{ __('auth.login.no_account') }}
-                    <a href="{{ route('register') }}" wire:navigate class="mr-1 inline-flex items-center gap-1 text-title-md font-title-md font-bold text-primary-container hover:underline">
+                    <a href="{{ route('register') }}" wire:navigate class="ms-1 inline-flex items-center gap-1 text-title-md font-title-md font-bold text-primary-container hover:underline">
                         <span>{{ __('auth.login.register_link') }}</span>
-                        <span class="material-symbols-outlined text-[16px] -scale-x-100">arrow_forward</span>
+                        <span class="material-symbols-outlined text-[16px] rtl:-scale-x-100">arrow_forward</span>
                     </a>
                 </p>
             </div>
         </div>
 
         {{-- Trust footer --}}
-        <div class="mt-space-md flex flex-col items-center justify-between gap-space-sm px-space-md text-center sm:flex-row sm:text-right">
+        <div class="mt-space-md flex flex-col items-center justify-between gap-space-sm px-space-md text-center sm:flex-row sm:text-start">
             <div class="flex items-center gap-space-xs rounded-full bg-surface-container-lowest/80 px-space-md py-1.5 text-label-md font-label-md text-on-tertiary-fixed-variant shadow-sm">
                 <span class="material-symbols-outlined text-[16px] text-on-tertiary-fixed-variant" style="font-variation-settings:'FILL' 1;">verified_user</span>
                 <span>{{ __('auth.login.trust') }}</span>

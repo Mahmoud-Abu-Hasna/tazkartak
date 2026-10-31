@@ -25,11 +25,11 @@
 
             <form wire:submit="sendResetLink" class="flex flex-col gap-space-md">
                 <div class="flex flex-col gap-space-xs">
-                    <label class="text-right text-label-md font-label-md font-semibold text-on-surface" for="email">{{ __('auth.fields.email') }}</label>
+                    <label class="text-label-md font-label-md font-semibold text-on-surface" for="email">{{ __('auth.fields.email') }}</label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute right-3.5 text-[20px] text-outline">mail</span>
-                        <input wire:model="email" id="email" type="email" autocomplete="email" dir="ltr" autofocus placeholder="name@example.com"
-                               class="h-12 w-full rounded-xl bg-surface-container-low pr-11 pl-4 text-right text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('email') ring-2 ring-error @enderror">
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">mail</span>
+                        <input wire:model="email" id="email" type="email" autocomplete="email" autofocus placeholder="name@example.com"
+                               class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('email') ring-2 ring-error @enderror">
                     </div>
                     @error('email') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
@@ -43,7 +43,7 @@
 
             <div class="mt-space-lg text-center">
                 <a href="{{ route('login') }}" wire:navigate class="inline-flex items-center gap-1 text-label-md font-label-md font-semibold text-primary-container hover:underline">
-                    <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    <span class="material-symbols-outlined text-[16px] rtl:-scale-x-100">arrow_back</span>
                     {{ __('auth.forgot.back_to_login') }}
                 </a>
             </div>
