@@ -85,11 +85,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout/{order}/callback', function (Order $order, PaymentGateway $gateway, EscrowService $escrow) {
         abort_unless($order->buyer_id === Auth::id(), 403);
 
+        $driver = (string) config('services.payments.driver');
+
         if ($order->status !== Order::STATUS_PENDING) {
+            // Already settled (e.g. an admin confirmed a manual payment) — but if the gateway
+            // nonetheless captured funds, record a pending refund instead of dropping the double charge.
+            $late = $gateway->verify($order, request()->query());
+            if ($late->success && $late->amountMinor === $order->total_minor && $late->currency === $order->currency) {
+                $escrow->refundDuplicateCapture($order, $late, $driver);
+            }
+
             return redirect()->route('dashboard', ['tab' => 'orders']); // idempotent
         }
 
-        $driver = (string) config('services.payments.driver');
         $result = $gateway->verify($order, request()->query());
 
         $reconciled = $result->success
@@ -164,6 +172,19 @@ Route::middleware('auth')->group(function () {
         return Storage::disk('tickets')->download($listing->pdf_path, "ticket-{$listing->id}.pdf");
     })->name('tickets.download');
 
+    // Ownership-gated manual-payment proof image (private disk; admin or the owning buyer only).
+    Route::get('/payments/{payment}/proof', function (Payment $payment) {
+        $isOwner = (int) $payment->order()->value('buyer_id') === (int) Auth::id();
+
+        abort_unless(Auth::user()?->isAdmin() || $isOwner, 403);
+        abort_unless($payment->proof_path && Storage::disk('payment_proofs')->exists($payment->proof_path), 404);
+
+        return Storage::disk('payment_proofs')->response($payment->proof_path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    })->name('payments.proof');
+
     // Plain email verification (notice → signed link → verified).
     Route::get('/verify-email', VerifyEmail::class)->name('verification.notice');
 
@@ -195,7 +216,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/orders', \App\Livewire\Admin\Orders::class)->name('orders');
     Route::get('/disputes', \App\Livewire\Admin\Disputes::class)->name('disputes');
     Route::get('/events', \App\Livewire\Admin\Events::class)->name('events');
-    Route::get('/countries', \App\Livewire\Admin\Countries::class)->name('countries');
+    Route::get('/payment-methods', \App\Livewire\Admin\PaymentMethods::class)->name('payment-methods');
+    Route::get('/manual-payments', \App\Livewire\Admin\ManualPayments::class)->name('manual-payments');
+    Route::get('/geography', \App\Livewire\Admin\Geography::class)->name('geography');
+    Route::get('/geography/{country}/cities', \App\Livewire\Admin\GeographyCities::class)->name('geography.cities');
     Route::get('/places', \App\Livewire\Admin\Places::class)->name('places');
     Route::get('/users', \App\Livewire\Admin\Users::class)->name('users');
 });

@@ -2,6 +2,7 @@
 
 namespace App\Services\Escrow;
 
+use App\Models\Coupon;
 use App\Models\Listing;
 use App\Models\Order;
 use App\Models\Payment;
@@ -9,6 +10,7 @@ use App\Models\Transaction;
 use App\Services\Payments\PaymentResult;
 use App\Support\BusinessHours;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Owns every money state-change. All writes are atomic with the order-state change,
@@ -34,17 +36,7 @@ class EscrowService
                 return; // idempotent: already settled
             }
 
-            $item = $order->items()->firstOrFail();
-
-            // Guard against a racing second buyer / withdrawal: accepted → sold must
-            // still be legal. markSold() throws (DomainException) otherwise.
-            $listing = Listing::whereKey($item->listing_id)->lockForUpdate()->firstOrFail();
-            $listing->markSold();
-
-            $order->forceFill([
-                'status' => Order::STATUS_PAID,
-                'paid_at' => now(),
-            ])->save();
+            $this->placeInEscrow($order);
 
             Payment::create([
                 'order_id' => $order->id,
@@ -57,25 +49,253 @@ class EscrowService
                 'raw_response' => $result->raw,
                 'paid_at' => now(),
             ]);
+        });
+    }
+
+    /**
+     * Shared hold internals (online + manual). MUST run inside the caller's DB transaction
+     * with $order already locked and verified pending. Sells the listing (accepted → sold,
+     * throws DomainException otherwise), marks the order paid and writes the escrow-hold +
+     * fee ledger rows. The escrow_hold row is what flagDoubleUse() later voids/penalises.
+     */
+    private function placeInEscrow(Order $order): void
+    {
+        $item = $order->items()->firstOrFail();
+
+        // Guard against a racing second buyer / withdrawal: accepted → sold must
+        // still be legal. markSold() throws (DomainException) otherwise.
+        $listing = Listing::whereKey($item->listing_id)->lockForUpdate()->firstOrFail();
+        $listing->markSold();
+
+        $order->forceFill([
+            'status' => Order::STATUS_PAID,
+            'paid_at' => now(),
+        ])->save();
+
+        Transaction::create([
+            'order_id' => $order->id,
+            'user_id' => $item->seller_id,
+            'type' => Transaction::TYPE_ESCROW_HOLD,
+            'amount_minor' => $order->subtotal_minor,
+            'currency' => $order->currency,
+            'status' => Transaction::STATUS_PENDING,
+            'meta' => ['listing_id' => $item->listing_id],
+        ]);
+
+        Transaction::create([
+            'order_id' => $order->id,
+            'user_id' => null,
+            'type' => Transaction::TYPE_FEE,
+            'amount_minor' => $order->service_fee_minor + $order->vat_minor,
+            'currency' => $order->currency,
+            'status' => Transaction::STATUS_AVAILABLE,
+        ]);
+    }
+
+    /**
+     * Admin asserts they received a manual (bank/WhatsApp) payment: perform the same atomic
+     * hold as the online path. There is no gateway amount to reconcile — the amount held is
+     * the order's own server-computed total. The buyer's existing PENDING_REVIEW payment is
+     * promoted to PAID (no duplicate payment row). Idempotent: a payment already confirmed
+     * is a no-op. Throws DomainException if the listing can no longer be sold (caller should
+     * then use refundManualUnfulfilled) or the payment isn't a reviewable one for this order.
+     */
+    public function confirmManualPayment(Order $order, Payment $payment, int $adminId): bool
+    {
+        return DB::transaction(function () use ($order, $payment, $adminId): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ((int) $payment->order_id !== (int) $order->id) {
+                throw new \DomainException('Payment does not belong to this order.');
+            }
+
+            // Idempotent: already confirmed.
+            if ($payment->status === Payment::STATUS_PAID && $order->status === Order::STATUS_PAID) {
+                return false;
+            }
+
+            if ($payment->status !== Payment::STATUS_PENDING_REVIEW || $order->status !== Order::STATUS_PENDING) {
+                throw new \DomainException("Cannot confirm a {$payment->status} payment on a {$order->status} order.");
+            }
+
+            // The admin asserts receipt of exactly the order total, in the order's currency.
+            if ((int) $payment->amount_minor !== (int) $order->total_minor || $payment->currency !== $order->currency) {
+                throw new \DomainException('Payment amount does not match the order total.');
+            }
+
+            $this->placeInEscrow($order);
+
+            $payment->forceFill([
+                'status' => Payment::STATUS_PAID,
+                'paid_at' => now(),
+                'raw_response' => array_merge((array) $payment->raw_response, [
+                    'confirmed_by' => $adminId,
+                    'confirmed_at' => now()->toIso8601String(),
+                ]),
+            ])->save();
+
+            // Count the coupon redemption only on a REAL transition, atomically with the hold.
+            if ($order->coupon_code) {
+                try {
+                    Coupon::where('code', $order->coupon_code)->increment('redeemed_count');
+                } catch (\Throwable) {
+                    Log::warning('Coupon redemption count failed', ['order_id' => $order->id, 'coupon' => $order->coupon_code]);
+                }
+            }
+
+            return true;
+        });
+    }
+
+    /**
+     * A gateway capture arrived for an order that is no longer payable online (e.g. an admin
+     * already confirmed a manual payment). Record the double charge as a PENDING refund for
+     * ops. Idempotent per gateway reference; never fires for the capture that settled the order.
+     */
+    public function refundDuplicateCapture(Order $order, PaymentResult $result, string $gateway): bool
+    {
+        return DB::transaction(function () use ($order, $result, $gateway): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->status === Order::STATUS_PENDING || $result->reference === '') {
+                return false;
+            }
+
+            $seen = $order->payments()->where('gateway_reference', $result->reference)
+                ->whereIn('status', [Payment::STATUS_PAID, Payment::STATUS_REFUNDED])->exists();
+            if ($seen) {
+                return false;
+            }
+
+            Payment::create([
+                'order_id' => $order->id,
+                'gateway' => $gateway,
+                'gateway_reference' => $result->reference,
+                'amount_minor' => $result->amountMinor,
+                'currency' => $result->currency,
+                'status' => Payment::STATUS_REFUNDED,
+                'raw_response' => $result->raw,
+                'paid_at' => now(),
+            ]);
 
             Transaction::create([
                 'order_id' => $order->id,
-                'user_id' => $item->seller_id,
-                'type' => Transaction::TYPE_ESCROW_HOLD,
-                'amount_minor' => $order->subtotal_minor,
+                'user_id' => $order->buyer_id,
+                'type' => Transaction::TYPE_REFUND,
+                'amount_minor' => $result->amountMinor,
+                'currency' => $result->currency,
+                'status' => Transaction::STATUS_PENDING,
+                'meta' => ['reason' => 'duplicate_payment', 'gateway_reference' => $result->reference],
+            ]);
+
+            Log::warning('Duplicate gateway capture on a settled order; refund recorded', [
+                'order_id' => $order->id, 'reference' => $result->reference,
+            ]);
+
+            return true;
+        });
+    }
+
+    /**
+     * Expire a manual payment whose seat hold lapsed without admin action. No money moved
+     * (never held): payment fails, order is cancelled, the listing returns to the market.
+     * Idempotent; re-checks state under lock so it never races an admin confirm.
+     */
+    public function expireManualPayment(Order $order, Payment $payment): bool
+    {
+        return DB::transaction(function () use ($order, $payment): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ((int) $payment->order_id !== (int) $order->id
+                || $payment->status !== Payment::STATUS_PENDING_REVIEW
+                || $order->status !== Order::STATUS_PENDING) {
+                return false;
+            }
+
+            $payment->forceFill([
+                'status' => Payment::STATUS_FAILED,
+                'raw_response' => array_merge((array) $payment->raw_response, [
+                    'expired_at' => now()->toIso8601String(),
+                    'note' => 'expired',
+                ]),
+            ])->save();
+
+            $order->forceFill(['status' => Order::STATUS_CANCELLED])->save();
+
+            return true;
+        });
+    }
+
+    /**
+     * Admin rejects a manual payment (not received / invalid proof). No money moved: the
+     * payment fails and the order is cancelled; the listing was never sold so it simply
+     * returns to the market once the hold is dropped. Idempotent.
+     */
+    public function rejectManualPayment(Order $order, Payment $payment, int $adminId, ?string $note = null): void
+    {
+        DB::transaction(function () use ($order, $payment, $adminId, $note) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ((int) $payment->order_id !== (int) $order->id) {
+                throw new \DomainException('Payment does not belong to this order.');
+            }
+
+            if ($payment->status === Payment::STATUS_FAILED) {
+                return;
+            }
+
+            if ($payment->status !== Payment::STATUS_PENDING_REVIEW || $order->status !== Order::STATUS_PENDING) {
+                throw new \DomainException("Cannot reject a {$payment->status} payment on a {$order->status} order.");
+            }
+
+            $payment->forceFill([
+                'status' => Payment::STATUS_FAILED,
+                'raw_response' => array_merge((array) $payment->raw_response, [
+                    'rejected_by' => $adminId,
+                    'rejected_at' => now()->toIso8601String(),
+                    'note' => $note,
+                ]),
+            ])->save();
+
+            $order->forceFill(['status' => Order::STATUS_CANCELLED])->save();
+        });
+    }
+
+    /**
+     * The admin confirmed receipt but the listing can no longer be sold (withdrawn / taken).
+     * Mirror refundUnfulfilled: payment → refunded, a pending refund ledger row for ops.
+     */
+    public function refundManualUnfulfilled(Order $order, Payment $payment, int $adminId): void
+    {
+        DB::transaction(function () use ($order, $payment, $adminId) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ((int) $payment->order_id !== (int) $order->id
+                || $payment->status !== Payment::STATUS_PENDING_REVIEW
+                || $order->status !== Order::STATUS_PENDING) {
+                return;
+            }
+
+            $payment->forceFill([
+                'status' => Payment::STATUS_REFUNDED,
+                'raw_response' => array_merge((array) $payment->raw_response, ['refunded_by' => $adminId]),
+            ])->save();
+
+            Transaction::create([
+                'order_id' => $order->id,
+                'user_id' => $order->buyer_id,
+                'type' => Transaction::TYPE_REFUND,
+                'amount_minor' => $order->total_minor,
                 'currency' => $order->currency,
                 'status' => Transaction::STATUS_PENDING,
-                'meta' => ['listing_id' => $item->listing_id],
+                'meta' => ['reason' => 'unfulfilled_listing', 'manual' => true],
             ]);
 
-            Transaction::create([
-                'order_id' => $order->id,
-                'user_id' => null,
-                'type' => Transaction::TYPE_FEE,
-                'amount_minor' => $order->service_fee_minor + $order->vat_minor,
-                'currency' => $order->currency,
-                'status' => Transaction::STATUS_AVAILABLE,
-            ]);
+            $order->forceFill(['status' => Order::STATUS_REFUNDED])->save();
         });
     }
 

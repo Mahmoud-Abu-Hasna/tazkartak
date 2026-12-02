@@ -26,7 +26,8 @@ return [
         'download' => 'Download ticket',
         'confirm_attendance' => 'Confirm my attendance',
         'attendance_done' => 'Attendance confirmed. The seller is paid out within 48 business hours.',
-        'awaiting_payout' => 'Awaiting payout to seller',
+        'awaiting_confirmation' => 'Awaiting payment confirmation',
+        'awaiting_payout' =>'Awaiting payout to seller',
         'payout_released' => 'Paid out to seller',
     ],
 
@@ -64,6 +65,7 @@ return [
         'released' => 'Released to seller',
         'cancelled' => 'Cancelled',
         'refunded' => 'Refunded',
+        'disputed' => 'Disputed',
         // Listing statuses
         'pending_review' => 'Under review',
         'accepted' => 'Accepted',

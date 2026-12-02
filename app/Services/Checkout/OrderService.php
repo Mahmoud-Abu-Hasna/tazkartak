@@ -5,6 +5,7 @@ namespace App\Services\Checkout;
 use App\Models\Coupon;
 use App\Models\Listing;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -88,6 +89,18 @@ class OrderService
 
         if ($existing) {
             return $existing;
+        }
+
+        // A manual payment already awaits review for this buyer + listing (even if its hold has
+        // lapsed and not yet auto-expired): no fresh reservation, so no resubmit-junk-proof loop.
+        $hasPendingReview = Order::where('buyer_id', $buyer->id)
+            ->where('status', Order::STATUS_PENDING)
+            ->whereHas('items', fn ($q) => $q->where('listing_id', $listing->id))
+            ->whereHas('payments', fn ($q) => $q->where('status', Payment::STATUS_PENDING_REVIEW))
+            ->exists();
+
+        if ($hasPendingReview) {
+            throw new \DomainException('A payment for this listing is already awaiting review.');
         }
 
         // Don't let a second buyer reserve a listing someone else is actively holding.

@@ -4,7 +4,6 @@
     $chev = $isRtl ? 'chevron_left' : 'chevron_right';
     $catIcons = ['sports' => 'sports_soccer', 'concerts' => 'music_note', 'theatre' => 'theater_comedy', 'family' => 'celebration'];
     $icon = $catIcons[$category->slug] ?? 'confirmation_number';
-    $selectClass = 'h-11 w-full rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none';
 @endphp
 
 <div class="flex w-full flex-col gap-space-lg py-space-md" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -73,37 +72,37 @@
         <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
             <div class="flex flex-col gap-space-xs">
                 <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-club">{{ __('browse.category.f_club') }}</label>
-                <select wire:model.live="club" id="f-club" class="{{ $selectClass }}" @disabled($clubs->isEmpty())>
+                <x-form.select wire:model.live="club" id="f-club" :disabled="$clubs->isEmpty()">
                     <option value="">{{ __('browse.category.f_all_clubs') }}</option>
                     @foreach ($clubs as $c)
                         <option value="{{ $c['en'] }}">{{ $c['label'] }}</option>
                     @endforeach
-                </select>
+                </x-form.select>
             </div>
             <div class="flex flex-col gap-space-xs">
                 <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-city">{{ __('browse.category.f_city') }}</label>
-                <select wire:model.live="city" id="f-city" class="{{ $selectClass }}">
+                <x-form.select wire:model.live="city" id="f-city">
                     <option value="">{{ __('browse.category.f_all_cities') }}</option>
                     @foreach ($cities as $ci)
                         <option value="{{ $ci->id }}">{{ $ci->name }}</option>
                     @endforeach
-                </select>
+                </x-form.select>
             </div>
             <div class="flex flex-col gap-space-xs">
                 <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-date">{{ __('browse.category.f_date') }}</label>
-                <select wire:model.live="date" id="f-date" class="{{ $selectClass }}">
+                <x-form.select wire:model.live="date" id="f-date">
                     @foreach (['all', 'week', 'month', 'past'] as $d)
                         <option value="{{ $d }}">{{ __("browse.category.date_$d") }}</option>
                     @endforeach
-                </select>
+                </x-form.select>
             </div>
             <div class="flex flex-col gap-space-xs">
                 <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-band">{{ __('browse.category.f_price') }}</label>
-                <select wire:model.live="band" id="f-band" class="{{ $selectClass }}">
+                <x-form.select wire:model.live="band" id="f-band">
                     @foreach (['all', 'value', 'mid', 'premium'] as $b)
                         <option value="{{ $b }}">{{ __("browse.category.band_$b") }}</option>
                     @endforeach
-                </select>
+                </x-form.select>
             </div>
         </div>
 

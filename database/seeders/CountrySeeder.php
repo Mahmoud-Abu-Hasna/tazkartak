@@ -72,7 +72,8 @@ class CountrySeeder extends Seeder
                     $pivot[$methods[$code]] = ['is_active' => true, 'sort_order' => $i];
                 }
             }
-            $country->paymentMethods()->sync($pivot);
+            // Never detach: admin-attached manual methods (bank_transfer/whatsapp) and their config must survive a re-seed.
+            $country->paymentMethods()->syncWithoutDetaching($pivot);
         }
     }
 }

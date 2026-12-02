@@ -12,10 +12,12 @@ class Payment extends Model
     public const STATUS_PAID = 'paid';
     public const STATUS_FAILED = 'failed';
     public const STATUS_REFUNDED = 'refunded';
+    /** Manual (bank/WhatsApp) payment submitted by the buyer, awaiting admin confirmation. */
+    public const STATUS_PENDING_REVIEW = 'pending_review';
 
     protected $fillable = [
         'order_id', 'gateway', 'gateway_reference', 'method_code',
-        'amount_minor', 'currency', 'status', 'raw_response', 'paid_at',
+        'amount_minor', 'currency', 'status', 'raw_response', 'proof_path', 'paid_at',
     ];
 
     protected $casts = [

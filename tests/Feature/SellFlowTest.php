@@ -96,6 +96,7 @@ class SellFlowTest extends TestCase
         $user = User::factory()->create();
         $event = $this->event();
         $sector = $event->sectors->firstWhere('code', 'R1');
+        $seededListings = \App\Models\Listing::count();
 
         Livewire::actingAs($user)->test(Wizard::class)
             ->set('event_id', $event->id)->call('nextStep')
@@ -105,7 +106,7 @@ class SellFlowTest extends TestCase
             ->call('submit')
             ->assertHasErrors('pdfs.0');
 
-        $this->assertDatabaseCount('listings', 108); // only the seeded listings remain
+        $this->assertSame($seededListings, \App\Models\Listing::count()); // only the seeded listings remain
     }
 
     public function test_listing_transitions_are_guarded(): void

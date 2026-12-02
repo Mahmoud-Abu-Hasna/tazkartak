@@ -18,6 +18,9 @@ return [
     // Marketplace defaults.
     'default_currency' => env('APP_DEFAULT_CURRENCY', 'SAR'),
     'service_fee_bps' => (int) env('APP_SERVICE_FEE_BPS', 500), // buyer service fee (5%)
+    'manual_payment_hold_hours' => (int) env('APP_MANUAL_PAYMENT_HOLD_HOURS', 48), // seat hold while an offline payment awaits admin confirmation
+    'manual_payment_max_pending' => (int) env('APP_MANUAL_PAYMENT_MAX_PENDING', 3), // concurrent manual submissions awaiting review, per buyer
+    'manual_payment_expiry_grace_minutes' => (int) env('APP_MANUAL_PAYMENT_EXPIRY_GRACE_MINUTES', 60), // grace after the hold lapses before auto-expiry
     'payout_window_hours' => (int) env('APP_PAYOUT_WINDOW_HOURS', 48), // business hours after attendance
     'double_use_penalty_bps' => (int) env('APP_DOUBLE_USE_PENALTY_BPS', 12000), // 120% of ticket value
 

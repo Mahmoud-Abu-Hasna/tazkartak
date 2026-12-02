@@ -1,11 +1,11 @@
 @php
     $locale = app()->getLocale();
     $pill = [
-        'paid' => 'bg-surface-container-high text-on-tertiary-fixed-variant',
-        'attended' => 'bg-secondary-fixed text-on-secondary-fixed',
-        'released' => 'bg-primary-container text-on-primary',
-        'disputed' => 'bg-error-container text-on-error-container',
-        'refunded' => 'bg-surface-container-high text-on-surface-variant',
+        'paid' => 'info',
+        'attended' => 'warn',
+        'released' => 'success',
+        'disputed' => 'error',
+        'refunded' => 'error',
     ];
     $txTone = [
         'escrow_hold' => 'text-on-tertiary-fixed-variant', 'payout' => 'text-primary-container',
@@ -13,11 +13,6 @@
     ];
 @endphp
 <div class="flex flex-col gap-space-md">
-    <div class="flex flex-col gap-0.5">
-        <h2 class="text-headline-sm font-headline-sm font-bold text-on-surface">{{ __('admin.orders.title') }}</h2>
-        <p class="text-body-md font-body-md text-on-surface-variant">{{ __('admin.orders.subtitle') }}</p>
-    </div>
-
     @if (session('admin_status'))
         <div class="flex items-center gap-2 rounded-xl border border-on-tertiary-container/30 bg-tertiary-fixed/30 px-space-md py-space-sm text-label-md font-label-md text-on-tertiary-fixed-variant" role="status">
             <span class="material-symbols-outlined text-[18px]">check_circle</span>{{ session('admin_status') }}
@@ -29,16 +24,27 @@
         </div>
     @endif
 
+    <x-admin.panel :title="__('admin.orders.title')" :subtitle="__('admin.orders.subtitle')" icon="receipt_long">
+    <x-admin.hint class="mb-space-md">{{ __('admin.orders.hint') }}</x-admin.hint>
+    <x-admin.filter-bar :countries="$countries" :cities="$cities" :venues="$venues">
+        <x-form.select height="h-11" wire:model.live="statusFilter" :aria-label="__('admin.filters.all_statuses')">
+            <option value="">{{ __('admin.filters.all_statuses') }}</option>
+            @foreach (['paid', 'attended', 'released', 'disputed', 'refunded'] as $s)
+                <option value="{{ $s }}">{{ __('dashboard.status.'.$s) }}</option>
+            @endforeach
+        </x-form.select>
+    </x-admin.filter-bar>
+    <div class="flex flex-col gap-space-md">
     @forelse ($orders as $order)
         @php
             $hold = $order->transactions->firstWhere('type', 'escrow_hold');
             $releasable = $order->status === 'attended' && $hold && $hold->available_at && ! $hold->available_at->isFuture();
         @endphp
-        <div class="rounded-2xl border border-surface-variant/60 bg-surface-container-lowest p-space-md shadow-sm">
+        <div class="rounded-xl border border-surface-variant/60 bg-surface-container-lowest p-space-md">
             <div class="flex flex-col gap-space-sm lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex flex-col gap-1">
                     <div class="flex items-center gap-space-xs">
-                        <span class="rounded-full px-2.5 py-0.5 text-label-md font-label-md {{ $pill[$order->status] ?? '' }}">{{ __('dashboard.status.'.$order->status) }}</span>
+                        <x-admin.pill :tone="$pill[$order->status] ?? 'neutral'">{{ __('dashboard.status.'.$order->status) }}</x-admin.pill>
                         <span class="font-mono text-label-sm font-label-sm text-outline" dir="ltr">{{ $order->order_number }}</span>
                     </div>
                     <span class="text-body-md font-body-md font-semibold text-on-surface">{{ $order->items->first()?->listing?->event?->matchTitle }}</span>
@@ -47,12 +53,12 @@
 
                 <div class="flex flex-wrap items-center gap-space-xs">
                     @if ($order->status === 'paid')
-                        <button wire:click="confirmAttendance({{ $order->id }})" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-3 py-2 text-label-md font-label-md font-bold text-on-primary hover:bg-primary">
+                        <button wire:click="confirmAttendance({{ $order->id }})" title="{{ __('admin.orders.confirm_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-3 py-2 text-label-md font-label-md font-bold text-on-primary hover:bg-primary">
                             <span class="material-symbols-outlined text-[18px]">how_to_reg</span>{{ __('admin.orders.confirm_attendance') }}
                         </button>
                     @endif
                     @if ($order->status === 'attended')
-                        <button wire:click="releasePayout({{ $order->id }})" @disabled(! $releasable)
+                        <button wire:click="releasePayout({{ $order->id }})" title="{{ __('admin.orders.release_help') }}" @disabled(! $releasable)
                                 class="inline-flex items-center gap-1 rounded-lg bg-on-tertiary-container px-3 py-2 text-label-md font-label-md font-bold text-on-tertiary hover:brightness-110 disabled:opacity-50">
                             <span class="material-symbols-outlined text-[18px]">payments</span>{{ __('admin.orders.release_payout') }}
                         </button>
@@ -61,7 +67,7 @@
                         </span>
                     @endif
                     @if (in_array($order->status, ['paid', 'attended'], true))
-                        <button wire:click="flagDoubleUse({{ $order->id }})" class="inline-flex items-center gap-1 rounded-lg bg-error-container px-3 py-2 text-label-md font-label-md font-bold text-on-error-container hover:brightness-105">
+                        <button wire:click="flagDoubleUse({{ $order->id }})" title="{{ __('admin.orders.flag_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-error-container px-3 py-2 text-label-md font-label-md font-bold text-on-error-container hover:brightness-105">
                             <span class="material-symbols-outlined text-[18px]">gavel</span>{{ __('admin.orders.flag_double_use') }}
                         </button>
                     @endif
@@ -71,7 +77,10 @@
             {{-- Ledger --}}
             @if ($order->transactions->isNotEmpty())
                 <div class="mt-space-sm border-t border-surface-variant/50 pt-space-sm">
-                    <span class="text-label-sm font-label-sm font-bold text-outline">{{ __('admin.orders.ledger') }}</span>
+                    <div class="flex flex-wrap items-baseline gap-x-space-sm">
+                        <span class="text-label-sm font-label-sm font-bold text-outline">{{ __('admin.orders.ledger') }}</span>
+                        <span class="text-label-sm font-label-sm font-normal text-on-surface-variant">{{ __('admin.orders.ledger_help') }}</span>
+                    </div>
                     <div class="mt-1 flex flex-wrap gap-x-space-md gap-y-1">
                         @foreach ($order->transactions as $tx)
                             <span class="inline-flex items-center gap-1 text-label-md font-label-md {{ $txTone[$tx->type] ?? 'text-on-surface-variant' }}">
@@ -85,9 +94,14 @@
             @endif
         </div>
     @empty
-        <div class="flex flex-col items-center gap-space-sm rounded-2xl border border-surface-variant/60 bg-surface-container-lowest p-space-xl text-center">
+        <div class="flex flex-col items-center gap-space-sm p-space-xl text-center">
             <span class="material-symbols-outlined text-[40px] text-outline">receipt_long</span>
             <p class="text-body-md font-body-md text-on-surface-variant">{{ __('admin.orders.empty') }}</p>
         </div>
     @endforelse
+    </div>
+    @if ($orders->hasPages())
+        <div class="mt-space-md">{{ $orders->links() }}</div>
+    @endif
+    </x-admin.panel>
 </div>

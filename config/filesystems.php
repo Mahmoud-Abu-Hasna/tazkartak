@@ -48,6 +48,16 @@ return [
             'report' => false,
         ],
 
+        // Manual-payment proof images — private, never served publicly; reads are ownership-gated.
+        'payment_proofs' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/payment_proofs'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

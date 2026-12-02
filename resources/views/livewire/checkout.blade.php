@@ -133,16 +133,73 @@
                             </label>
                         @endforeach
                     </div>
+
+                    {{-- Manual methods: $selected, $manualConfig, $whatsappUrl; props $proof (upload), $whatsappConfirmed --}}
+                    @if ($selected?->is_manual)
+                        @php($instructions = trim((string) ($manualConfig['instructions_'.$locale] ?? $manualConfig['instructions_en'] ?? $manualConfig['instructions_ar'] ?? '')))
+                        @php($isBank = $selected->code === 'bank_transfer')
+                        <div class="mt-space-md flex flex-col gap-space-md rounded-xl border border-secondary-container/30 bg-surface-container-low p-space-md" data-manual-method="{{ $selected->code }}">
+                            <div class="flex items-center gap-space-sm">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-container/10 text-primary-container"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ $isBank ? 'account_balance' : 'chat' }}</span></span>
+                                <h3 class="text-title-md font-title-md font-bold text-primary-container">{{ $isBank ? __('checkout.bank_title') : __('checkout.whatsapp_title') }}</h3>
+                            </div>
+
+                            @if ($isBank)
+                                <dl class="flex flex-col divide-y divide-surface-variant/60 rounded-xl bg-surface-container-lowest px-space-md text-body-md font-body-md">
+                                    <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.bank_name') }}</dt><dd class="text-end font-semibold text-on-surface">{{ $manualConfig['bank_name'] ?? '' }}</dd></div>
+                                    <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.account_name') }}</dt><dd class="text-end font-semibold text-on-surface">{{ $manualConfig['account_name'] ?? '' }}</dd></div>
+                                    <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.iban') }}</dt><dd class="break-all font-mono font-semibold text-on-surface" dir="ltr">{{ $manualConfig['iban'] ?? '' }}</dd></div>
+                                    <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.transfer_amount') }}</dt><dd class="text-end text-title-md font-title-md font-bold text-secondary-container">{{ $o->total()->format($locale) }}</dd></div>
+                                </dl>
+                            @endif
+
+                            @if ($instructions !== '')
+                                <p class="whitespace-pre-line text-label-md font-label-md leading-relaxed text-on-surface-variant">{{ $instructions }}</p>
+                            @endif
+
+                            @unless ($isBank)
+                                @if ($whatsappUrl)
+                                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-tertiary-fixed-dim px-space-md text-label-md font-label-md font-bold text-on-tertiary-fixed transition-colors hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container sm:w-fit">
+                                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chat</span>{{ __('checkout.whatsapp_open') }}
+                                    </a>
+                                @endif
+                                <label class="flex cursor-pointer items-start gap-space-sm rounded-xl bg-surface-container-lowest p-space-sm text-label-md font-label-md text-on-surface">
+                                    <input type="checkbox" wire:model="whatsappConfirmed" class="mt-0.5 h-4 w-4 accent-secondary-container">
+                                    <span>{{ __('checkout.whatsapp_confirm') }}</span>
+                                </label>
+                                @error('whatsappConfirmed') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
+                            @endunless
+
+                            <div class="flex flex-col gap-space-xs">
+                                <label for="proof-input" class="text-label-md font-label-md font-semibold text-on-surface">{{ $isBank ? __('checkout.proof_label') : __('checkout.proof_optional_label') }}</label>
+                                <input id="proof-input" type="file" wire:model="proof" accept="image/png,image/jpeg,image/webp"
+                                       class="block w-full cursor-pointer rounded-xl bg-surface-container-lowest text-label-md font-label-md text-on-surface-variant file:me-space-sm file:cursor-pointer file:border-0 file:bg-primary-container file:px-space-md file:py-3 file:text-label-md file:font-bold file:text-on-primary hover:file:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container @error('proof') ring-2 ring-error @enderror">
+                                @if ($isBank)<p class="text-label-sm font-label-sm text-on-surface-variant">{{ __('checkout.proof_hint') }}</p>@endif
+                                <div wire:loading wire:target="proof" class="flex items-center gap-1 text-label-sm font-label-sm text-on-surface-variant">
+                                    <span class="material-symbols-outlined animate-spin text-[16px]" aria-hidden="true">progress_activity</span>…
+                                </div>
+                                @if ($proof)
+                                    <div wire:loading.remove wire:target="proof" class="flex items-center gap-space-sm rounded-xl bg-surface-container-lowest p-space-xs">
+                                        @if (method_exists($proof, 'isPreviewable') && $proof->isPreviewable())
+                                            <img src="{{ $proof->temporaryUrl() }}" alt="" class="h-14 w-14 rounded-lg object-cover">
+                                        @endif
+                                        <span class="inline-flex min-w-0 items-center gap-1 text-label-sm font-label-sm font-semibold text-tertiary-fixed-dim"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span><span class="truncate" dir="ltr">{{ $proof->getClientOriginalName() }}</span></span>
+                                    </div>
+                                @endif
+                                @error('proof') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="flex flex-col gap-space-xs">
                     <button type="submit" wire:loading.attr="disabled" wire:target="pay" x-bind:disabled="left <= 0"
                             class="flex h-14 w-full items-center justify-center gap-space-sm rounded-xl bg-secondary-container text-headline-sm font-headline-sm font-bold text-on-secondary shadow-lg transition-all hover:bg-secondary active:scale-[0.99] disabled:opacity-60">
                         <span class="material-symbols-outlined text-[24px]">lock</span>
-                        <span wire:loading.remove wire:target="pay">{{ __('checkout.pay') }} — {{ $o->total()->format($locale) }}</span>
+                        <span wire:loading.remove wire:target="pay">{{ $selected?->is_manual ? __('checkout.submit_manual') : __('checkout.pay') }} — {{ $o->total()->format($locale) }}</span>
                         <span wire:loading wire:target="pay">…</span>
                     </button>
-                    <p class="text-center text-label-sm font-label-sm text-on-surface-variant">{{ __('checkout.redirect_note') }}</p>
+                    <p class="text-center text-label-sm font-label-sm text-on-surface-variant">{{ $selected?->is_manual ? __('checkout.manual_note') : __('checkout.redirect_note') }}</p>
                 </div>
             </form>
         </div>

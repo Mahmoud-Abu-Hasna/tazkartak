@@ -1,12 +1,41 @@
 @php($me = auth()->id())
 <div class="flex flex-col gap-space-md">
-    <div class="flex flex-col gap-0.5">
-        <h2 class="text-headline-sm font-headline-sm font-bold text-on-surface">{{ __('admin.users.title') }}</h2>
-        <p class="text-body-md font-body-md text-on-surface-variant">{{ __('admin.users.subtitle') }}</p>
-    </div>
+    <x-admin.panel :title="__('admin.users.title')" :subtitle="__('admin.users.subtitle')" icon="group">
+        <div class="mb-space-md flex flex-col gap-space-sm rounded-xl border border-surface-variant/60 bg-surface-container-lowest p-space-sm">
+            <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div class="relative sm:col-span-2">
+                    <span class="material-symbols-outlined pointer-events-none absolute inset-y-0 start-3 flex items-center text-[20px] text-outline" aria-hidden="true">search</span>
+                    <input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('admin.users.search_placeholder') }}" aria-label="{{ __('admin.users.search_placeholder') }}"
+                           class="h-11 w-full rounded-xl bg-surface-container-low px-3 ps-10 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+                </div>
+                <x-form.select height="h-11" wire:model.live="role" :aria-label="__('admin.users.roles')">
+                    <option value="">{{ __('admin.users.all_roles') }}</option>
+                    <option value="buyer">{{ __('admin.users.role_buyer') }}</option>
+                    <option value="seller">{{ __('admin.users.role_seller') }}</option>
+                    <option value="admin">{{ __('admin.users.role_admin') }}</option>
+                </x-form.select>
+                <x-form.select height="h-11" wire:model.live="status" :aria-label="__('admin.users.status')">
+                    <option value="">{{ __('admin.users.all_statuses') }}</option>
+                    <option value="active">{{ __('admin.users.status_active') }}</option>
+                    <option value="blocked">{{ __('admin.users.status_blocked') }}</option>
+                </x-form.select>
+            </div>
+            <div class="flex items-center justify-between gap-space-sm">
+                <span class="text-label-md font-label-md text-on-surface-variant">{{ number_format($users->total()) }}</span>
+                <button type="button" wire:click="clearFilters"
+                        class="inline-flex h-11 items-center justify-center gap-1 rounded-xl bg-surface-container px-space-md text-label-md font-label-md font-bold text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary-container">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_alt_off</span>{{ __('admin.filters.clear') }}
+                </button>
+            </div>
+        </div>
 
-    <div class="overflow-hidden rounded-2xl border border-surface-variant/60 bg-surface-container-lowest shadow-sm">
-        <div class="overflow-x-auto">
+        @if ($users->isEmpty())
+            <div class="flex flex-col items-center gap-space-sm p-space-xl text-center">
+                <span class="material-symbols-outlined text-[40px] text-outline">group_off</span>
+                <p class="text-body-md font-body-md text-on-surface-variant">{{ __('admin.users.no_results') }}</p>
+            </div>
+        @else
+        <div class="overflow-x-auto rounded-xl border border-surface-variant/60">
             <table class="w-full text-start text-body-md font-body-md">
                 <thead class="border-b border-surface-variant/60 bg-surface-container-low text-label-md font-label-md text-on-surface-variant">
                     <tr>
@@ -37,9 +66,9 @@
                             </td>
                             <td class="px-space-md py-3">
                                 <div class="flex items-center gap-space-sm">
-                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-label-sm font-label-sm font-bold {{ $user->status === 'active' ? 'bg-surface-container-high text-on-tertiary-fixed-variant' : 'bg-error-container text-on-error-container' }}">
+                                    <x-admin.pill :tone="$user->status === 'active' ? 'success' : 'error'">
                                         {{ $user->status === 'active' ? __('admin.users.active') : __('admin.users.blocked') }}
-                                    </span>
+                                    </x-admin.pill>
                                     @unless ($isMe)
                                         <button wire:click="toggleStatus({{ $user->id }})" class="text-label-md font-label-md font-semibold text-secondary-container hover:underline">
                                             {{ $user->status === 'active' ? __('admin.users.block') : __('admin.users.unblock') }}
@@ -52,5 +81,10 @@
                 </tbody>
             </table>
         </div>
-    </div>
+        @endif
+
+        @if ($users->hasPages())
+            <div class="mt-space-md">{{ $users->links() }}</div>
+        @endif
+    </x-admin.panel>
 </div>

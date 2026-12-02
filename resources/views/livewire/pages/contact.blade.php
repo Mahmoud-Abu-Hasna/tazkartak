@@ -116,17 +116,12 @@
                     <label class="text-[14px] font-semibold text-on-surface" for="c-subject">
                         {{ __('pages.contact.subject') }} <span class="text-secondary-container">*</span>
                     </label>
-                    <div class="relative">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-3.5 text-[20px] text-outline">category</span>
-                        <select wire:model="subject" id="c-subject"
-                                class="h-12 w-full appearance-none rounded-xl bg-surface px-4 ps-11 pe-10 text-body-md font-body-md text-on-surface shadow-sm transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 focus:outline-none @error('subject') ring-2 ring-error @enderror">
-                            <option value="">{{ __('pages.contact.subject_ph') }}</option>
-                            @foreach ($subjects as $key => $label)
-                                <option value="{{ $key }}">{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        <span class="material-symbols-outlined pointer-events-none absolute end-3.5 top-3.5 text-[20px] text-outline">expand_more</span>
-                    </div>
+                    <x-form.select icon="category" wire:model="subject" id="c-subject" :error="$errors->has('subject')">
+                        <option value="">{{ __('pages.contact.subject_ph') }}</option>
+                        @foreach ($subjects as $key => $label)
+                            <option value="{{ $key }}">{{ $label }}</option>
+                        @endforeach
+                    </x-form.select>
                     @error('subject') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
 

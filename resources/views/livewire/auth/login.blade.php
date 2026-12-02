@@ -32,7 +32,7 @@
                 <div class="flex flex-col gap-space-xs">
                     <label class="text-label-md font-label-md font-semibold text-on-surface" for="login">{{ __('auth.fields.login') }}</label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">person</span>
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">person</span>
                         <input wire:model="login" id="login" type="text" autocomplete="username" autofocus
                                placeholder="{{ __('auth.fields.login_placeholder') }}"
                                class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('login') ring-2 ring-error @enderror">
@@ -47,12 +47,11 @@
                         <a href="{{ route('password.request') }}" wire:navigate class="text-label-md font-label-md font-semibold text-secondary-container transition-colors hover:text-secondary">{{ __('auth.login.forgot') }}</a>
                     </div>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">lock</span>
                         <input wire:model="password" id="password" :type="show ? 'text' : 'password'" autocomplete="current-password"
                                placeholder="{{ __('auth.fields.password_placeholder') }}"
-                               class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-11 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('password') ring-2 ring-error @enderror">
+                               class="h-12 w-full rounded-xl bg-surface-container-low ps-4 pe-11 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('password') ring-2 ring-error @enderror">
                         <button type="button" @click="show = !show" aria-label="{{ __('auth.fields.show_password') }}"
-                                class="absolute end-3 flex items-center justify-center p-1 text-outline transition-colors hover:text-on-surface">
+                                class="absolute end-3 top-1/2 -translate-y-1/2 flex items-center justify-center p-1 text-outline transition-colors hover:text-on-surface">
                             <span class="material-symbols-outlined text-[20px]" x-text="show ? 'visibility' : 'visibility_off'">visibility_off</span>
                         </button>
                     </div>
@@ -62,7 +61,7 @@
                 {{-- Remember + encrypted session --}}
                 <div class="flex items-center justify-between pt-space-xs">
                     <label class="flex cursor-pointer select-none items-center gap-space-xs">
-                        <input wire:model="remember" type="checkbox" class="h-4 w-4 rounded border-0 bg-surface-container-low text-secondary-container accent-secondary-container">
+                        <x-form.checkbox wire:model="remember" size="h-4 w-4" />
                         <span class="text-body-md font-body-md text-on-surface-variant">{{ __('auth.login.remember') }}</span>
                     </label>
                     <div class="flex items-center gap-1 text-label-sm font-label-sm text-on-tertiary-fixed-variant">

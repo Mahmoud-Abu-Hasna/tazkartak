@@ -21,7 +21,20 @@ class PaymentMethodSeeder extends Seeder
         foreach ($methods as $i => $method) {
             PaymentMethod::updateOrCreate(
                 ['code' => $method['code']],
-                $method + ['is_active' => true, 'sort_order' => $i],
+                $method + ['is_active' => true, 'is_manual' => false, 'sort_order' => $i],
+            );
+        }
+
+        // Offline methods confirmed by an admin (details live per country on the pivot `config`).
+        $manual = [
+            ['code' => 'bank_transfer', 'name_ar' => 'تحويل بنكي', 'name_en' => 'Bank transfer'],
+            ['code' => 'whatsapp', 'name_ar' => 'واتساب', 'name_en' => 'WhatsApp'],
+        ];
+
+        foreach ($manual as $j => $method) {
+            PaymentMethod::updateOrCreate(
+                ['code' => $method['code']],
+                $method + ['is_active' => true, 'is_manual' => true, 'sort_order' => count($methods) + $j],
             );
         }
     }

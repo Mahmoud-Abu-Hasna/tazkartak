@@ -117,7 +117,7 @@ class Index extends Component
 
         return view('livewire.dashboard.index', [
             'user' => $user,
-            'orders' => $user->orders()->with(['items.listing.event.venue.city', 'items.listing.sector'])->latest()->get(),
+            'orders' => $user->orders()->with(['items.listing.event.venue.city', 'items.listing.sector', 'payments'])->latest()->get(),
             'listings' => $user->listings()->with('event')->latest()->get(),
             'countries' => Country::where('is_active', true)->orderBy('sort_order')->get(),
             'cities' => $this->country_id

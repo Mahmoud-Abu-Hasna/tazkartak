@@ -35,9 +35,8 @@ business rules see `.claude/handoff-brief.md`; for the phased task lists see `.c
 - **Payments** go through a `PaymentGateway` interface (`app/Services/Payments/*`); MyFatoorah is the
   default sandbox driver. Verify gateway callbacks server-side.
 - **Ticket PDFs** are stored on a **private** disk, never public; every read is ownership-gated.
-- **Guarantee badge** renders the locked Arabic `ضمان تذكرتك الكامل 100%` (and the agreed English
-  counterpart) — one reusable component, no variants. Current English wording placeholder:
-  "Tazkartak's Full Guarantee 100%" (confirm with the user).
+- **Guarantee badge** renders the locked Arabic `ضمان تذكرتك الكامل 100%` and the locked English
+  counterpart `Tazkartak's Full Guarantee 100%` (confirmed) — one reusable component, no variants.
 
 ## Design system — "Majestic Pulse"
 Tokens in `resources/css/app.css @theme`: primary indigo `#241442` (`indigo-brand`), secondary

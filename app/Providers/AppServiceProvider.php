@@ -37,6 +37,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Re-apply the admin gate on every Livewire update request, so a demoted admin's live
+        // component snapshot cannot keep acting (the route middleware only runs on page load).
+        \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\EnsureUserIsAdmin::class]);
+
         // Feed the unified header/footer their country-driven, bilingual data.
         View::composer(['components.header', 'components.footer'], function ($view) {
             $context = app(CountryContext::class);

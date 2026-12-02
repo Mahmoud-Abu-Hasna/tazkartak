@@ -57,12 +57,12 @@
                             <p class="rounded-xl bg-surface-container-low p-space-md text-body-md font-body-md text-on-surface-variant">{{ __('sell.no_events') }}</p>
                         @else
                             <div class="flex flex-col gap-space-xs">
-                                <select wire:model.live="event_id" class="h-12 rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('event_id') ring-2 ring-error @enderror">
+                                <x-form.select wire:model.live="event_id" :error="$errors->has('event_id')">
                                     <option value="">{{ __('sell.choose_event') }}</option>
                                     @foreach ($events as $ev)
                                         <option value="{{ $ev->id }}">{{ $ev->country?->flag }} {{ $ev->title }} — {{ $ev->starts_at?->locale($locale)->isoFormat('D MMM YYYY') }}</option>
                                     @endforeach
-                                </select>
+                                </x-form.select>
                                 @error('event_id') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                             </div>
                         @endif
@@ -75,12 +75,12 @@
                             <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
                                 <div class="flex flex-col gap-space-xs">
                                     <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('sell.sector') }}</label>
-                                    <select wire:model="event_sector_id" class="h-12 rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('event_sector_id') ring-2 ring-error @enderror">
+                                    <x-form.select wire:model="event_sector_id" :error="$errors->has('event_sector_id')">
                                         <option value="">{{ __('sell.choose_sector') }}</option>
                                         @foreach ($event->sectors as $s)
                                             <option value="{{ $s->id }}">{{ $s->code }} — {{ $s->name }}</option>
                                         @endforeach
-                                    </select>
+                                    </x-form.select>
                                     @error('event_sector_id') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                                 </div>
                                 <div class="flex flex-col gap-space-xs">
@@ -105,7 +105,7 @@
                                         <span class="text-body-md font-body-md font-semibold text-on-surface">{{ __('sell.adjacent_q') }}</span>
                                         <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('sell.adjacent_hint') }}</span>
                                     </span>
-                                    <input wire:model.live="is_adjacent" type="checkbox" class="mt-1 h-5 w-5 shrink-0 rounded accent-secondary-container">
+                                    <x-form.checkbox wire:model.live="is_adjacent" wrapperClass="mt-1" />
                                 </label>
                             @endif
                         </div>

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\Admin\Countries as AdminCountries;
 use App\Livewire\Admin\Events as AdminEvents;
+use App\Livewire\Admin\PaymentMethods as AdminPaymentMethods;
 use App\Livewire\Admin\Users as AdminUsers;
 use App\Models\Country;
 use App\Models\Event;
@@ -90,7 +90,7 @@ class AdminCatalogTest extends TestCase
         $kw = Country::where('code', 'KW')->firstOrFail();
         $mada = \App\Models\PaymentMethod::where('code', 'mada')->firstOrFail();
 
-        Livewire::actingAs($this->admin())->test(AdminCountries::class)
+        Livewire::actingAs($this->admin())->test(AdminPaymentMethods::class)
             ->set("vat.{$kw->id}", 500)
             ->call('saveVat', $kw->id)
             ->call('togglePaymentMethod', $kw->id, $mada->id);
@@ -101,7 +101,7 @@ class AdminCatalogTest extends TestCase
 
     public function test_catalog_pages_render_for_admin(): void
     {
-        foreach (['/admin/events', '/admin/countries', '/admin/users'] as $url) {
+        foreach (['/admin/events', '/admin/payment-methods', '/admin/users'] as $url) {
             $this->actingAs($this->admin())->get($url)->assertOk();
         }
     }

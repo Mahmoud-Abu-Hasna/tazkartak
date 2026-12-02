@@ -19,7 +19,7 @@ class Event extends Model
         'title_ar', 'title_en', 'description_ar', 'description_en',
         'team_a_ar', 'team_a_en', 'team_b_ar', 'team_b_en',
         'poster_path', 'starts_at', 'doors_open_at', 'status', 'is_featured',
-        'is_derby', 'result_a', 'result_b',
+        'is_derby', 'result_a', 'result_b', 'layout_key',
     ];
 
     protected $casts = [
@@ -30,6 +30,25 @@ class Event extends Model
         'result_a' => 'integer',
         'result_b' => 'integer',
     ];
+
+    /** How this event's seat map renders (see SeatMapResolver). */
+    public function resolvedSeatMap(): array
+    {
+        return \App\Support\SeatMap\SeatMapResolver::resolve($this);
+    }
+
+    /**
+     * The layout template that effectively applies to this event — its own
+     * layout_key, else the venue default — or null when neither is a valid
+     * template. Template events keep event_sectors.shape = null, so this is the
+     * single gate for "should bowl geometry be (re)generated for this event?".
+     */
+    public function effectiveLayoutKey(): ?string
+    {
+        $key = $this->layout_key ?: $this->venue?->default_layout_key;
+
+        return $key && \App\Support\SeatMap\TemplateRegistry::has($key) ? $key : null;
+    }
 
     /** True once a played sports match has a recorded final score. */
     public function hasResult(): bool

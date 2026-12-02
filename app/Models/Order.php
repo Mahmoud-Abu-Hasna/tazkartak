@@ -18,7 +18,7 @@ class Order extends Model
     public const STATUS_DISPUTED = 'disputed';
 
     protected $fillable = [
-        'order_number', 'buyer_id', 'country_id', 'currency', 'coupon_code',
+        'order_number', 'buyer_id', 'country_id', 'currency', 'payment_method_code', 'coupon_code',
         'subtotal_minor', 'discount_minor', 'vat_minor', 'service_fee_minor', 'total_minor',
         'status', 'reserved_until', 'paid_at', 'attended_confirmed_at', 'payout_released_at',
     ];
@@ -73,6 +73,13 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    /** A manual (bank/WhatsApp) payment has been submitted and awaits admin confirmation. */
+    public function hasPendingManualPayment(): bool
+    {
+        return $this->status === self::STATUS_PENDING
+            && $this->payments->contains(fn ($p) => $p->status === Payment::STATUS_PENDING_REVIEW);
     }
 
     public function transactions(): HasMany

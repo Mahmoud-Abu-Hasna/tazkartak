@@ -2,55 +2,25 @@
 
 namespace App\Livewire\Admin;
 
-use App\Models\City;
-use App\Models\Country;
+use App\Livewire\Admin\Concerns\WithLocationFilters;
 use App\Models\Venue;
+use App\Support\SeatMap\TemplateRegistry;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 #[Layout('components.layouts.admin')]
 class Places extends Component
 {
-    public array $newCity = ['country_id' => null, 'name_ar' => '', 'name_en' => ''];
+    use Concerns\RequiresAdmin;
+
+    use WithLocationFilters;
+
     public array $newVenue = ['city_id' => null, 'name_ar' => '', 'name_en' => ''];
 
-    // ── Cities ───────────────────────────────────────────────────────────────
-    public function addCity(): void
-    {
-        $data = $this->validate([
-            'newCity.country_id' => ['required', 'exists:countries,id'],
-            'newCity.name_ar' => ['required', 'string', 'max:255'],
-            'newCity.name_en' => ['required', 'string', 'max:255'],
-        ])['newCity'];
-
-        City::create($data + [
-            'is_active' => true,
-            'sort_order' => (int) City::where('country_id', $data['country_id'])->max('sort_order') + 1,
-        ]);
-
-        $this->newCity = ['country_id' => null, 'name_ar' => '', 'name_en' => ''];
-        session()->flash('admin_status', __('admin.saved'));
-    }
-
-    public function toggleCity(int $id): void
-    {
-        $city = City::findOrFail($id);
-        $city->forceFill(['is_active' => ! $city->is_active])->save();
-    }
-
-    public function deleteCity(int $id): void
-    {
-        $city = City::withCount('venues')->findOrFail($id);
-
-        if ($city->venues_count > 0) {
-            session()->flash('admin_error', __('admin.places.has_venues'));
-
-            return;
-        }
-
-        $city->delete();
-        session()->flash('admin_status', __('admin.deleted'));
-    }
+    /** Venue currently being edited (null = none). */
+    public ?int $editingVenueId = null;
+    public ?string $default_layout_key = null;
 
     // ── Venues ───────────────────────────────────────────────────────────────
     public function addVenue(): void
@@ -64,6 +34,39 @@ class Places extends Component
         Venue::create($data + ['is_active' => true]);
 
         $this->newVenue = ['city_id' => null, 'name_ar' => '', 'name_en' => ''];
+        session()->flash('admin_status', __('admin.saved'));
+    }
+
+    /**
+     * Minimal venue edit surface (only the default seat-map layout today).
+     * Frontend: set $editingVenueId via editVenue($id), bind select to $default_layout_key,
+     * call saveVenue(); cancelVenueEdit() clears.
+     */
+    public function editVenue(int $id): void
+    {
+        $venue = Venue::findOrFail($id);
+        $this->editingVenueId = $venue->id;
+        $this->default_layout_key = $venue->default_layout_key;
+    }
+
+    public function cancelVenueEdit(): void
+    {
+        $this->reset(['editingVenueId', 'default_layout_key']);
+    }
+
+    public function saveVenue(): void
+    {
+        abort_unless($this->editingVenueId, 403);
+
+        $data = $this->validate([
+            'default_layout_key' => ['nullable', Rule::in(array_keys(TemplateRegistry::all()))],
+        ]);
+
+        Venue::findOrFail($this->editingVenueId)->forceFill([
+            'default_layout_key' => $data['default_layout_key'] ?: null,
+        ])->save();
+
+        $this->cancelVenueEdit();
         session()->flash('admin_status', __('admin.saved'));
     }
 
@@ -89,10 +92,25 @@ class Places extends Component
 
     public function render()
     {
+        $venues = Venue::with('city.country')->withCount('events')
+            ->when(trim($this->search) !== '', function ($q) {
+                $term = $this->likeTerm();
+                $q->where(fn ($w) => $w->where('name_ar', 'like', $term)->orWhere('name_en', 'like', $term));
+            })
+            ->when($this->country_id, fn ($q) => $q->whereHas('city', fn ($c) => $c->where('country_id', $this->country_id)))
+            ->when($this->city_id, fn ($q) => $q->where('city_id', $this->city_id))
+            ->orderBy('city_id')->orderBy('id')
+            ->paginate(15);
+
+        $options = $this->countryCityOptions();
+
         return view('livewire.admin.places', [
-            'countries' => Country::orderBy('sort_order')->get(),
-            'cities' => City::with('country')->withCount('venues')->orderBy('country_id')->orderBy('sort_order')->get(),
-            'venues' => Venue::with('city.country')->withCount('events')->orderBy('city_id')->get(),
+            'venues' => $venues,
+            'countryOptions' => $options['countries'],
+            'cityOptions' => $options['cities'],
+            'templates' => collect(TemplateRegistry::all())
+                ->map(fn ($t) => ['value' => $t->key, 'label' => __($t->nameKey)])
+                ->values()->all(),
         ])->title(__('admin.places.title'));
     }
 }

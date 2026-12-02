@@ -16,7 +16,7 @@
                 <div class="flex flex-col gap-space-xs">
                     <label class="text-label-md font-label-md font-semibold text-on-surface" for="email">{{ __('auth.fields.email') }}</label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">mail</span>
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">mail</span>
                         <input wire:model="email" id="email" type="email" autocomplete="email"
                                class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface shadow-inner transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('email') ring-2 ring-error @enderror">
                     </div>
@@ -26,10 +26,10 @@
                 <div class="flex flex-col gap-space-xs">
                     <label class="text-label-md font-label-md font-semibold text-on-surface" for="password">{{ __('auth.fields.password') }}</label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">lock</span>
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">lock</span>
                         <input wire:model="password" id="password" :type="show ? 'text' : 'password'" autocomplete="new-password" placeholder="{{ __('auth.fields.password_placeholder') }}"
                                class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-11 text-body-md font-body-md text-on-surface shadow-inner transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('password') ring-2 ring-error @enderror">
-                        <button type="button" @click="show = !show" class="absolute end-3 p-1 text-outline hover:text-on-surface">
+                        <button type="button" @click="show = !show" class="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-outline hover:text-on-surface">
                             <span class="material-symbols-outlined text-[20px]" x-text="show ? 'visibility' : 'visibility_off'">visibility_off</span>
                         </button>
                     </div>
@@ -39,7 +39,7 @@
                 <div class="flex flex-col gap-space-xs">
                     <label class="text-label-md font-label-md font-semibold text-on-surface" for="password_confirmation">{{ __('auth.fields.password_confirmation') }}</label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">lock_reset</span>
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">lock_reset</span>
                         <input wire:model="password_confirmation" id="password_confirmation" :type="show ? 'text' : 'password'" autocomplete="new-password" placeholder="{{ __('auth.fields.password_placeholder') }}"
                                class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface shadow-inner transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
                     </div>

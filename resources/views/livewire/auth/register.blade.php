@@ -63,7 +63,7 @@
                     <div class="flex flex-col gap-space-xs">
                         <label class="text-title-md font-title-md font-semibold text-primary-container" for="name">{{ __('auth.fields.name') }}</label>
                         <div class="relative flex items-center">
-                            <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[22px] text-outline">badge</span>
+                            <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[22px] text-outline">badge</span>
                             <input wire:model="name" id="name" type="text" autocomplete="name" placeholder="{{ __('auth.fields.name_placeholder') }}"
                                    class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('name') ring-2 ring-error @enderror">
                         </div>
@@ -76,7 +76,7 @@
                             <span class="text-label-sm font-label-sm text-on-tertiary-fixed-variant">{{ __('auth.fields.phone_hint') }}</span>
                         </label>
                         <div class="relative flex items-center" dir="ltr">
-                            <span class="material-symbols-outlined pointer-events-none absolute left-3.5 text-[20px] text-outline">smartphone</span>
+                            <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">smartphone</span>
                             @if ($dial)
                                 <span class="pointer-events-none absolute left-10 text-title-md font-title-md font-bold text-on-surface">{{ $dial }}</span>
                             @endif
@@ -94,7 +94,7 @@
                         <span class="text-label-sm font-label-sm text-outline">{{ __('auth.fields.email_hint') }}</span>
                     </label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[22px] text-outline">mail</span>
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[22px] text-outline">mail</span>
                         <input wire:model="email" id="email" type="email" autocomplete="email" placeholder="name@example.com"
                                class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('email') ring-2 ring-error @enderror">
                     </div>
@@ -106,10 +106,10 @@
                     <div class="flex flex-col gap-space-xs">
                         <label class="text-title-md font-title-md font-semibold text-primary-container" for="password">{{ __('auth.fields.password') }}</label>
                         <div class="relative flex items-center">
-                            <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[22px] text-outline">lock</span>
+                            <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[22px] text-outline">lock</span>
                             <input wire:model="password" x-on:input="pw = $event.target.value" id="password" :type="show1 ? 'text' : 'password'" autocomplete="new-password" placeholder="{{ __('auth.fields.password_placeholder') }}"
                                    class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-11 text-body-md font-body-md text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('password') ring-2 ring-error @enderror">
-                            <button type="button" @click="show1 = !show1" class="absolute end-3 p-1 text-outline hover:text-on-surface">
+                            <button type="button" @click="show1 = !show1" class="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-outline hover:text-on-surface">
                                 <span class="material-symbols-outlined text-[20px]" x-text="show1 ? 'visibility_off' : 'visibility'">visibility</span>
                             </button>
                         </div>
@@ -118,10 +118,10 @@
                     <div class="flex flex-col gap-space-xs">
                         <label class="text-title-md font-title-md font-semibold text-primary-container" for="password_confirmation">{{ __('auth.fields.password_confirmation') }}</label>
                         <div class="relative flex items-center">
-                            <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[22px] text-outline">lock_reset</span>
+                            <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[22px] text-outline">lock_reset</span>
                             <input wire:model="password_confirmation" id="password_confirmation" :type="show2 ? 'text' : 'password'" autocomplete="new-password" placeholder="{{ __('auth.fields.password_placeholder') }}"
                                    class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-11 text-body-md font-body-md text-on-surface transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
-                            <button type="button" @click="show2 = !show2" class="absolute end-3 p-1 text-outline hover:text-on-surface">
+                            <button type="button" @click="show2 = !show2" class="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-outline hover:text-on-surface">
                                 <span class="material-symbols-outlined text-[20px]" x-text="show2 ? 'visibility_off' : 'visibility'">visibility</span>
                             </button>
                         </div>
@@ -158,7 +158,7 @@
                 {{-- Consent --}}
                 <div class="flex flex-col gap-space-sm pt-space-xs">
                     <label class="flex cursor-pointer select-none items-start gap-space-sm">
-                        <input wire:model="agree" type="checkbox" class="mt-1 h-5 w-5 rounded accent-secondary-container">
+                        <x-form.checkbox wire:model="agree" wrapperClass="mt-1" />
                         <span class="text-body-md font-body-md leading-normal text-on-surface">
                             {{ __('auth.register.terms_prefix') }}
                             <a href="#" class="font-semibold text-secondary-container hover:underline">{{ __('auth.register.terms_link') }}</a>،
@@ -170,7 +170,7 @@
                     @error('agree') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
 
                     <label class="flex cursor-pointer select-none items-start gap-space-sm">
-                        <input wire:model="become_seller" type="checkbox" class="mt-1 h-5 w-5 rounded accent-secondary-container">
+                        <x-form.checkbox wire:model="become_seller" wrapperClass="mt-1" />
                         <span class="text-body-md font-body-md leading-normal text-on-surface-variant">
                             {{ __('auth.register.become_seller') }}
                             <span class="block text-label-sm font-label-sm text-outline">{{ __('auth.register.become_seller_hint') }}</span>
@@ -178,7 +178,7 @@
                     </label>
 
                     <label class="flex cursor-pointer select-none items-start gap-space-sm">
-                        <input wire:model="promotions" type="checkbox" class="mt-1 h-5 w-5 rounded accent-secondary-container">
+                        <x-form.checkbox wire:model="promotions" wrapperClass="mt-1" />
                         <span class="text-body-md font-body-md leading-normal text-on-surface-variant">{{ __('auth.register.promotions') }}</span>
                     </label>
                 </div>

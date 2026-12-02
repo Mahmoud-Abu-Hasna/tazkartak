@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Admin\Concerns\WithLocationFilters;
 use App\Models\Listing;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -10,6 +11,14 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class Listings extends Component
 {
+    use WithLocationFilters;
+
+    public string $statusFilter = '';
+
+    protected function filterProps(): array
+    {
+        return ['search', 'country_id', 'city_id', 'venue_id', 'dateFrom', 'dateTo', 'statusFilter'];
+    }
     public ?int $rejectingId = null;
     public string $rejectReason = '';
 
@@ -44,11 +53,21 @@ class Listings extends Component
 
     public function render()
     {
+        $query = Listing::query()
+            ->with(['event.country', 'event.venue.city', 'sector', 'seller'])
+            ->when($this->statusFilter !== '', fn ($q) => $q->where('status', $this->statusFilter))
+            ->when(trim($this->search) !== '', function ($q) {
+                $like = $this->likeTerm();
+                $q->where(fn ($w) => $w
+                    ->whereHas('event', fn ($e) => $e->where('title_ar', 'like', $like)->orWhere('title_en', 'like', $like))
+                    ->orWhereHas('seller', fn ($s) => $s->where('name', 'like', $like)));
+            });
+
+        $this->applyLocationFilters($query, 'event');
+        $this->applyDateFilters($query);
+
         return view('livewire.admin.listings', [
-            'listings' => Listing::where('status', Listing::STATUS_PENDING)
-                ->with(['event.country', 'event.venue', 'sector', 'seller'])
-                ->latest()
-                ->get(),
-        ])->title(__('admin.listings.title'));
+            'listings' => $query->latest()->paginate(20),
+        ] + $this->locationOptions())->title(__('admin.listings.title'));
     }
 }

@@ -14,7 +14,7 @@ class Venue extends Model
 
     protected $fillable = [
         'city_id', 'name_ar', 'name_en', 'address_ar', 'address_en',
-        'latitude', 'longitude', 'map_svg', 'is_active',
+        'latitude', 'longitude', 'map_svg', 'default_layout_key', 'is_active',
     ];
 
     /** Sector codes referenced by the floorplan SVG's data-sector areas. */

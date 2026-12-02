@@ -132,7 +132,11 @@
                     <div class="flex flex-col gap-space-sm sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex flex-col gap-1">
                             <div class="flex items-center gap-space-xs">
-                                <span class="rounded-full px-2.5 py-0.5 text-label-md font-label-md {{ $orderStatus[$order->status] ?? 'bg-surface-container-high text-on-surface-variant' }}">{{ __('dashboard.status.'.$order->status) }}</span>
+                                @php($awaiting = $order->hasPendingManualPayment())
+                                <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-label-md font-label-md {{ $awaiting ? $orderStatus['pending'] : ($orderStatus[$order->status] ?? 'bg-surface-container-high text-on-surface-variant') }}">
+                                    @if ($awaiting)<span class="material-symbols-outlined text-[14px]" aria-hidden="true">hourglass_top</span>@endif
+                                    {{ $awaiting ? __('dashboard.orders.awaiting_confirmation') : __('dashboard.status.'.$order->status) }}
+                                </span>
                                 <span class="font-mono text-label-sm font-label-sm text-outline" dir="ltr">{{ $order->order_number }}</span>
                             </div>
                             <span class="text-label-sm font-label-sm text-on-surface-variant">{{ $order->created_at?->isoFormat('D MMM YYYY') }}</span>
@@ -250,21 +254,21 @@
                 <div class="grid grid-cols-2 gap-space-md">
                     <div class="flex flex-col gap-space-xs">
                         <label class="text-label-md font-label-md font-semibold text-on-surface" for="p-country">{{ __('auth.fields.country') }}</label>
-                        <select wire:model.live="country_id" id="p-country" class="h-12 w-full rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+                        <x-form.select wire:model.live="country_id" id="p-country">
                             <option value="">{{ __('auth.fields.choose') }}</option>
                             @foreach ($countries as $c)
                                 <option value="{{ $c->id }}">{{ $c->name }}</option>
                             @endforeach
-                        </select>
+                        </x-form.select>
                     </div>
                     <div class="flex flex-col gap-space-xs">
                         <label class="text-label-md font-label-md font-semibold text-on-surface" for="p-city">{{ __('auth.fields.city') }}</label>
-                        <select wire:model="city_id" id="p-city" class="h-12 w-full rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+                        <x-form.select wire:model="city_id" id="p-city">
                             <option value="">{{ __('auth.fields.choose') }}</option>
                             @foreach ($cities as $city)
                                 <option value="{{ $city->id }}">{{ $city->name }}</option>
                             @endforeach
-                        </select>
+                        </x-form.select>
                     </div>
                 </div>
 

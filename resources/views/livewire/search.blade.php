@@ -1,7 +1,6 @@
 @php
     $locale = app()->getLocale();
     $isRtl = $locale === 'ar';
-    $selectClass = 'h-10 rounded-xl bg-surface-container-low px-3 text-label-md font-label-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none';
 @endphp
 
 <div class="flex w-full flex-col gap-space-lg py-space-md" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -51,21 +50,21 @@
         <div class="flex flex-col gap-space-md rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-md shadow-sm">
             <div class="flex flex-wrap items-center gap-space-md">
                 <label class="flex cursor-pointer select-none items-center gap-2 rounded-xl bg-surface-container-low px-3 py-2">
-                    <input wire:model.live="available" type="checkbox" class="h-5 w-5 rounded accent-secondary-container">
+                    <x-form.checkbox wire:model.live="available" />
                     <span class="text-label-md font-label-md text-on-surface">{{ __('browse.search.available_only') }}</span>
                 </label>
-                <select wire:model.live="city" class="{{ $selectClass }}">
+                <x-form.select height="h-10" wire:model.live="city">
                     <option value="">{{ __('browse.category.f_all_cities') }}</option>
                     @foreach ($cities as $ci)
                         <option value="{{ $ci->id }}">{{ $ci->name }}</option>
                     @endforeach
-                </select>
-                <select wire:model.live="cat" class="{{ $selectClass }}">
+                </x-form.select>
+                <x-form.select height="h-10" wire:model.live="cat">
                     <option value="">{{ __('browse.search.f_all_cats') }}</option>
                     @foreach ($categories as $c)
                         <option value="{{ $c->slug }}">{{ $c->name }}</option>
                     @endforeach
-                </select>
+                </x-form.select>
                 <div class="flex items-center gap-1 {{ $isRtl ? 'sm:mr-auto' : 'sm:ml-auto' }}">
                     <span class="text-label-md font-label-md text-on-surface-variant">{{ __('browse.category.sort_label') }}:</span>
                     @foreach (['soonest', 'popular', 'cheapest'] as $s)

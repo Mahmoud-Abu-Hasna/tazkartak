@@ -129,12 +129,12 @@
                     </div>
                     <div class="flex flex-col gap-space-xs">
                         <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-sector">{{ __('event.sector') }}</label>
-                        <select wire:model.live="sector" id="f-sector" class="h-11 rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+                        <x-form.select height="h-11" wire:model.live="sector" id="f-sector">
                             <option value="">{{ __('event.all_sectors') }}</option>
                             @foreach ($sectors as $s)
                                 <option value="{{ $s->code }}">{{ $s->code }} — {{ $s->name }}</option>
                             @endforeach
-                        </select>
+                        </x-form.select>
                     </div>
                     <div class="flex flex-col gap-space-xs">
                         <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-max">{{ __('event.max_price') }} ({{ $currency }})</label>
@@ -142,7 +142,7 @@
                     </div>
                     <label class="flex cursor-pointer select-none items-center justify-between gap-space-sm self-end rounded-xl bg-surface-container-low px-3 py-2.5">
                         <span class="text-body-md font-body-md text-on-surface">{{ __('event.adjacent_only') }}</span>
-                        <input wire:model.live="adjacentOnly" type="checkbox" class="h-5 w-5 rounded accent-secondary-container">
+                        <x-form.checkbox wire:model.live="adjacentOnly" />
                     </label>
                 </div>
             </div>
@@ -163,9 +163,9 @@
 
                 {{-- Dark stadium panel wrapper to match the design --}}
                 <div class="rounded-2xl bg-primary-container p-space-md sm:p-space-lg">
-                @if ($event->venue?->map_svg)
-                    {{-- Option B: real per-venue floorplan (admin-authored SVG). Clicks + highlight
-                         bind by data-sector; the codes still come from event_sectors (legend/filter/listings). --}}
+                @if (in_array($resolved['kind'] ?? null, ['template', 'custom_svg'], true))
+                    {{-- Path A: layout template (kind=template) or real per-venue floorplan (kind=custom_svg).
+                         Clicks + highlight bind by data-sector; the codes still come from event_sectors (legend/filter/listings). --}}
                     <div class="cursor-pointer [&_svg]:w-full"
                          x-data="{ restyle() {
                              this.$root.querySelectorAll('[data-sector]').forEach(g => {
@@ -180,7 +180,14 @@
                          } }"
                          x-init="restyle()" x-effect="restyle()"
                          @click="const g = $event.target.closest('[data-sector]'); if (g) $wire.selectSector(g.dataset.sector)">
-                        {!! $event->venue->map_svg !!}
+                        @if ($resolved['kind'] === 'template')
+                            <svg viewBox="0 0 400 300" class="w-full select-none" role="group" aria-label="{{ __('event.map_title') }}">
+                                @include('components.seatmap.templates.'.$resolved['key'], ['sectors' => $sectorByCode, 'selected' => $sector])
+                                @include('components.seatmap.price-bubble', ['key' => $resolved['key'], 'sectors' => $sectorByCode, 'selected' => $sector, 'locale' => $locale])
+                            </svg>
+                        @else
+                            {!! $resolved['svg'] !!}
+                        @endif
                     </div>
                 @else
                 <svg viewBox="0 0 400 300" class="w-full select-none" role="group" aria-label="{{ __('event.map_title') }}">

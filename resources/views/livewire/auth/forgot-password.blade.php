@@ -27,7 +27,7 @@
                 <div class="flex flex-col gap-space-xs">
                     <label class="text-label-md font-label-md font-semibold text-on-surface" for="email">{{ __('auth.fields.email') }}</label>
                     <div class="relative flex items-center">
-                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 text-[20px] text-outline">mail</span>
+                        <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[20px] text-outline">mail</span>
                         <input wire:model="email" id="email" type="email" autocomplete="email" autofocus placeholder="name@example.com"
                                class="h-12 w-full rounded-xl bg-surface-container-low ps-11 pe-4 text-body-md font-body-md text-on-surface shadow-inner transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('email') ring-2 ring-error @enderror">
                     </div>

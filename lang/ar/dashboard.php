@@ -26,7 +26,8 @@ return [
         'download' => 'تحميل التذكرة',
         'confirm_attendance' => 'تأكيد حضوري للفعالية',
         'attendance_done' => 'تم تأكيد الحضور. سيُحوَّل المبلغ للبائع خلال 48 ساعة عمل.',
-        'awaiting_payout' => 'بانتظار تحويل المبلغ للبائع',
+        'awaiting_confirmation' => 'بانتظار تأكيد الدفع',
+        'awaiting_payout' =>'بانتظار تحويل المبلغ للبائع',
         'payout_released' => 'تم تحويل المبلغ للبائع',
     ],
 
@@ -64,6 +65,7 @@ return [
         'released' => 'تم التحويل للبائع',
         'cancelled' => 'ملغي',
         'refunded' => 'مُسترد',
+        'disputed' => 'متنازع عليه',
         // Listing statuses
         'pending_review' => 'قيد المراجعة',
         'accepted' => 'مقبول',

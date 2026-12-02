@@ -66,6 +66,7 @@ class Show extends Component
         return view('livewire.event.show', [
             'sectors' => $sectors,
             'sectorByCode' => $sectorByCode,
+            'resolved' => $this->event->resolvedSeatMap(),
             'listings' => $listings,
             // Cheapest shown listing → "best offer" badge (no invented urgency).
             'cheapestId' => $listings->first()?->id,

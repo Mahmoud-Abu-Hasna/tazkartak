@@ -156,11 +156,43 @@ html[dir='rtl'] body {
     display: none !important;
 }
 
+/* Top "line loader" shown during wire:navigate page changes AND in-page
+   Livewire AJAX actions (driven from resources/js/app.js). Branded orange,
+   identical on the public site and the admin panel. Grows from the start edge
+   (logical inset-inline-start), so it flows right-to-left under dir="rtl". */
+#app-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 100000;
+    height: 3px;
+    width: 0;
+    background: var(--color-secondary-container);
+    box-shadow: 0 0 10px -1px var(--color-secondary-container);
+    opacity: 0;
+    pointer-events: none;
+    transition: width 0.2s ease, opacity 0.3s ease;
+}
+
+#app-progress.is-active {
+    opacity: 1;
+}
+
+#app-progress.is-done {
+    opacity: 0;
+}
+
 /* Keyboard-only focus ring (brand-tinted), for links/buttons without their own ring */
 :where(a, button, [role='button'], summary):focus-visible {
     outline: 2px solid var(--color-primary-container);
     outline-offset: 2px;
     border-radius: var(--radius-element, 0.5rem);
+}
+
+/* Interactive elements use a pointer cursor (Tailwind v4 Preflight defaults
+   buttons to the arrow; this keeps links, buttons and menu items consistent). */
+:where(a[href], button, [role='button'], [role='menuitem'], summary, label[for], select):not(:disabled) {
+    cursor: pointer;
 }
 
 /* Respect reduced-motion: neutralise transitions/animations/smooth-scroll */

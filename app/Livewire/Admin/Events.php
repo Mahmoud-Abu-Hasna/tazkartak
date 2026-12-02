@@ -2,18 +2,43 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\City;
+use App\Models\Country;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\EventSector;
 use App\Models\Venue;
+use App\Support\SeatMap\SeatMapResolver;
+use App\Support\SeatMap\TemplateRegistry;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('components.layouts.admin')]
 class Events extends Component
 {
+    use WithPagination;
+    use Concerns\RequiresAdmin;
+
+    private const FILTER_PROPS = [
+        'filterSearch', 'filterCountry', 'filterCity', 'filterVenue', 'filterCategory',
+        'filterStatus', 'filterFeatured', 'filterDateFrom', 'filterDateTo',
+    ];
+
+    // List filters (distinct from the form's country_id/city_id/venue_id)
+    public string $filterSearch = '';
+    public ?int $filterCountry = null;
+    public ?int $filterCity = null;
+    public ?int $filterVenue = null;
+    public ?int $filterCategory = null;
+    public string $filterStatus = '';
+    public string $filterFeatured = '';
+    public string $filterDateFrom = '';
+    public string $filterDateTo = '';
+
     /** null = list, 0 = new, >0 = editing that event. */
     public ?int $editingId = null;
 
@@ -21,10 +46,17 @@ class Events extends Component
     public string $title_ar = '';
     public string $title_en = '';
     public ?int $event_category_id = null;
+    public ?int $country_id = null; // UI helper only (cascade)
+    public ?int $city_id = null;    // UI helper only (cascade)
     public ?int $venue_id = null;
     public string $starts_at = '';
     public string $status = 'draft';
     public bool $is_featured = false;
+    public ?string $layout_key = null;
+
+    /** Inline sector edit state (see startEditSector()). */
+    public ?int $editingSectorId = null;
+    public array $editSector = [];
 
     // New-sector form
     public array $newSector = ['code' => '', 'name_ar' => '', 'name_en' => '', 'color' => '#241442', 'base_price' => null, 'capacity' => 500];
@@ -37,8 +69,10 @@ class Events extends Component
 
     public function edit(int $id): void
     {
-        $e = Event::findOrFail($id);
+        $e = Event::with('venue.city')->findOrFail($id);
         $this->editingId = $id;
+        $this->city_id = $e->venue?->city_id;
+        $this->country_id = $e->venue?->city?->country_id;
         $this->title_ar = $e->title_ar;
         $this->title_en = $e->title_en;
         $this->event_category_id = $e->event_category_id;
@@ -46,6 +80,8 @@ class Events extends Component
         $this->starts_at = $e->starts_at?->format('Y-m-d\TH:i') ?? '';
         $this->status = $e->status;
         $this->is_featured = (bool) $e->is_featured;
+        $this->layout_key = $e->layout_key;
+        $this->cancelEditSector();
     }
 
     public function cancel(): void
@@ -56,7 +92,7 @@ class Events extends Component
 
     protected function resetForm(): void
     {
-        $this->reset(['title_ar', 'title_en', 'event_category_id', 'venue_id', 'starts_at', 'status', 'is_featured', 'newSector']);
+        $this->reset(['title_ar', 'title_en', 'event_category_id', 'country_id', 'city_id', 'venue_id', 'starts_at', 'status', 'is_featured', 'layout_key', 'editingSectorId', 'editSector', 'newSector']);
         $this->status = 'draft';
         $this->newSector = ['code' => '', 'name_ar' => '', 'name_en' => '', 'color' => '#241442', 'base_price' => null, 'capacity' => 500];
     }
@@ -65,11 +101,14 @@ class Events extends Component
     {
         $data = $this->validate([
             'title_ar' => ['required', 'string', 'max:255'],
-            'title_en' => ['required', 'string', 'max:255'],
+            'title_en' => ['required', 'string', 'max:255', 'regex:/^[\x20-\x7E]+$/'],
             'event_category_id' => ['required', 'exists:event_categories,id'],
             'venue_id' => ['required', 'exists:venues,id'],
             'starts_at' => ['required', 'date'],
             'status' => ['required', Rule::in(['draft', 'published'])],
+            'layout_key' => ['nullable', Rule::in(array_keys(TemplateRegistry::all()))],
+        ], [
+            'title_en.regex' => __('admin.events.title_en_latin'),
         ]);
 
         // Country follows the venue's city, keeping event ↔ venue ↔ country consistent.
@@ -85,7 +124,11 @@ class Events extends Component
             'starts_at' => $data['starts_at'],
             'status' => $data['status'],
             'is_featured' => $this->is_featured,
+            'layout_key' => $data['layout_key'] ?: null,
         ];
+
+        // Persisted layout before this write, to detect a template switch.
+        $priorLayout = $this->editingId ? Event::whereKey($this->editingId)->value('layout_key') : null;
 
         if ($this->editingId) {
             Event::whereKey($this->editingId)->update($payload);
@@ -93,6 +136,22 @@ class Events extends Component
             $payload['slug'] = Str::slug($data['title_en']).'-'.Str::lower(Str::random(4));
             $event = Event::create($payload);
             $this->editingId = $event->id; // stay on the event to add sectors
+        }
+
+        $event = Event::with('venue')->findOrFail($this->editingId);
+        $effectiveKey = $event->effectiveLayoutKey(); // own layout_key, else venue default
+
+        // Instantiate the template's slots when the layout was just set or switched, or when
+        // a template event has no sectors yet (merge-by-code; preserves existing pricing).
+        if ($this->layout_key && TemplateRegistry::has($this->layout_key)
+            && ($this->layout_key !== $priorLayout || ! $event->sectors()->exists())) {
+            $this->applyLayout();
+        }
+
+        // No template applies (own or venue default): give any shapeless sectors bowl
+        // geometry so the map never falls back to a blank/template-less state.
+        if (! $effectiveKey && $event->sectors()->whereNull('shape')->exists()) {
+            $this->relayoutSectors($event);
         }
 
         session()->flash('admin_status', __('admin.saved'));
@@ -106,9 +165,9 @@ class Events extends Component
             'newSector.code' => ['required', 'string', 'max:8', Rule::unique('event_sectors', 'code')->where('event_id', $this->editingId)],
             'newSector.name_ar' => ['required', 'string', 'max:255'],
             'newSector.name_en' => ['required', 'string', 'max:255'],
-            'newSector.color' => ['required', 'string', 'max:9'],
-            'newSector.base_price' => ['required', 'numeric', 'min:0'],
-            'newSector.capacity' => ['required', 'integer', 'min:1'],
+            'newSector.color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/'],
+            'newSector.base_price' => ['required', 'numeric', 'min:0', 'max:100000000'],
+            'newSector.capacity' => ['required', 'integer', 'min:1', 'max:1000000'],
         ])['newSector'];
 
         $event = Event::with('country')->findOrFail($this->editingId);
@@ -132,27 +191,200 @@ class Events extends Component
 
     public function deleteSector(int $sectorId): void
     {
+        abort_unless($this->editingId, 403);
+
         $event = Event::findOrFail($this->editingId);
-        $event->sectors()->whereKey($sectorId)->delete();
+        $sector = $event->sectors()->whereKey($sectorId)->firstOrFail();
+
+        // listings.event_sector_id is ON DELETE RESTRICT: any listing (any status) blocks deletion.
+        if ($sector->listings()->exists()) {
+            session()->flash('admin_error', __('admin.events.sector_delete_blocked'));
+
+            return;
+        }
+
+        $sector->delete();
         $this->relayoutSectors($event);
         session()->flash('admin_status', __('admin.deleted'));
+    }
+
+    /**
+     * Instantiate the selected layout template's slots into event_sectors (merge by code).
+     * Price/capacity are only set when a row is created, so re-applying keeps admin pricing.
+     */
+    public function applyLayout(): void
+    {
+        abort_unless($this->editingId, 403);
+
+        $event = Event::findOrFail($this->editingId);
+        $key = $this->layout_key;
+
+        if (! $key || ! TemplateRegistry::has($key)) {
+            return;
+        }
+
+        // Persist the layout so the public resolver picks the template even when
+        // Apply is clicked before the event form itself is saved.
+        if ($event->layout_key !== $key) {
+            $event->update(['layout_key' => $key]);
+        }
+
+        DB::transaction(function () use ($event, $key) {
+            foreach (TemplateRegistry::get($key)->slots as $i => $slot) {
+                $sector = EventSector::firstOrNew(['event_id' => $event->id, 'code' => $slot['code']]);
+                $sector->fill([
+                    'name_ar' => __($slot['nameKey'], [], 'ar'),
+                    'name_en' => __($slot['nameKey'], [], 'en'),
+                    'color' => $slot['color'],
+                    'sort_order' => $i,
+                    'shape' => null,
+                ]);
+                // base_price_minor / capacity stay null on create; untouched on re-apply.
+                $sector->save();
+            }
+        });
+
+        session()->flash('admin_status', __('admin.events.layout_applied'));
+    }
+
+    /**
+     * Inline sector edit. Frontend contract:
+     *  - startEditSector($id) hydrates $editingSectorId + $editSector
+     *    (keys: name_ar, name_en, color, base_price [major units|null], capacity [int|null]);
+     *  - bind inputs to editSector.<key>; call saveSector($id); cancelEditSector() aborts.
+     */
+    public function startEditSector(int $id): void
+    {
+        abort_unless($this->editingId, 403);
+
+        $event = Event::with('country')->findOrFail($this->editingId);
+        $s = $event->sectors()->whereKey($id)->firstOrFail();
+        $exp = (int) ($event->country?->currency_exponent ?? 2);
+
+        $this->editingSectorId = $s->id;
+        $this->editSector = [
+            'name_ar' => $s->name_ar,
+            'name_en' => $s->name_en,
+            'color' => $s->color,
+            'base_price' => $s->base_price_minor === null ? null : $s->base_price_minor / (10 ** $exp),
+            'capacity' => $s->capacity,
+        ];
+    }
+
+    public function cancelEditSector(): void
+    {
+        $this->reset(['editingSectorId', 'editSector']);
+        $this->resetErrorBag();
+    }
+
+    public function saveSector(int $id): void
+    {
+        abort_unless($this->editingId, 403);
+        abort_unless($id === $this->editingSectorId, 422); // only the row being edited
+
+        $data = $this->validate([
+            'editSector.name_ar' => ['required', 'string', 'max:255'],
+            'editSector.name_en' => ['required', 'string', 'max:255'],
+            'editSector.color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/'],
+            'editSector.base_price' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
+            'editSector.capacity' => ['nullable', 'integer', 'min:1', 'max:1000000'],
+        ])['editSector'];
+
+        $event = Event::with('country')->findOrFail($this->editingId);
+        $sector = $event->sectors()->whereKey($id)->firstOrFail(); // must belong to this event
+        $exp = (int) ($event->country?->currency_exponent ?? 2);
+
+        $sector->update([
+            'name_ar' => $data['name_ar'],
+            'name_en' => $data['name_en'],
+            'color' => $data['color'],
+            'base_price_minor' => ($data['base_price'] ?? null) === null || $data['base_price'] === ''
+                ? null : (int) round($data['base_price'] * (10 ** $exp)),
+            'capacity' => ($data['capacity'] ?? null) === null || $data['capacity'] === '' ? null : (int) $data['capacity'],
+        ]);
+
+        $this->cancelEditSector();
+        session()->flash('admin_status', __('admin.saved'));
     }
 
     /** Re-flow the stadium-bowl geometry after the sector set changes. */
     protected function relayoutSectors(Event $event): void
     {
+        // Template events (own layout_key OR inherited venue default) keep shape = null;
+        // the template owns the geometry, so never overwrite it with bowl shapes.
+        if ($event->effectiveLayoutKey()) {
+            return;
+        }
+
         $sectors = $event->sectors()->orderBy('sort_order')->get();
         $count = $sectors->count();
         $sectors->values()->each(fn ($s, $i) => $s->forceFill(['shape' => EventSector::bowlShape($i, $count)])->save());
     }
 
+    public function updated($name): void
+    {
+        if (in_array($name, self::FILTER_PROPS, true)) {
+            $this->resetPage();
+        }
+    }
+
+    public function updatedFilterCountry(): void
+    {
+        $this->filterCity = null;
+        $this->filterVenue = null;
+        $this->resetPage();
+    }
+
+    public function updatedFilterCity(): void
+    {
+        $this->filterVenue = null;
+        $this->resetPage();
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(self::FILTER_PROPS);
+        $this->resetPage();
+    }
+
+    protected function filteredEvents()
+    {
+        $term = '%'.addcslashes(trim($this->filterSearch), '%_\\').'%';
+
+        return Event::with(['category', 'venue.city', 'country'])
+            ->when(trim($this->filterSearch) !== '', fn ($q) => $q->where(
+                fn ($s) => $s->where('title_ar', 'like', $term)->orWhere('title_en', 'like', $term)
+            ))
+            ->when($this->filterCountry, fn ($q) => $q->where('country_id', $this->filterCountry))
+            ->when($this->filterCity, fn ($q) => $q->whereHas('venue', fn ($v) => $v->where('city_id', $this->filterCity)))
+            ->when($this->filterVenue, fn ($q) => $q->where('venue_id', $this->filterVenue))
+            ->when($this->filterCategory, fn ($q) => $q->where('event_category_id', $this->filterCategory))
+            ->when($this->filterStatus !== '', fn ($q) => $q->where('status', $this->filterStatus))
+            ->when($this->filterFeatured === '1', fn ($q) => $q->where('is_featured', true))
+            ->when($this->filterDateFrom !== '', fn ($q) => $q->whereDate('starts_at', '>=', $this->filterDateFrom))
+            ->when($this->filterDateTo !== '', fn ($q) => $q->whereDate('starts_at', '<=', $this->filterDateTo))
+            ->latest()
+            ->paginate(20);
+    }
+
     public function render()
     {
+        $event = $this->editingId ? Event::with(['sectors', 'venue'])->find($this->editingId) : null;
+
         return view('livewire.admin.events', [
-            'events' => Event::with(['category', 'venue.city', 'country'])->latest()->get(),
+            'events' => $this->editingId !== null
+                ? Event::whereRaw('1=0')->paginate(20)
+                : $this->filteredEvents(),
             'categories' => EventCategory::orderBy('sort_order')->get(),
-            'venues' => Venue::with('city.country')->get(),
-            'event' => $this->editingId ? Event::with('sectors')->find($this->editingId) : null,
+            'countries' => Country::orderBy('id')->get()
+                ->map(fn ($c) => ['value' => $c->id, 'label' => trim(($c->flag ? $c->flag.' ' : '').($c->name ?: $c->code))])->all(),
+            'cities' => City::all()->sortBy('name')
+                ->map(fn ($c) => ['value' => $c->id, 'label' => $c->name, 'parent' => $c->country_id])->values()->all(),
+            'venues' => Venue::all()->sortBy('name')
+                ->map(fn ($v) => ['value' => $v->id, 'label' => $v->name, 'parent' => $v->city_id])->values()->all(),
+            'event' => $event,
+            'seatMap' => $event ? SeatMapResolver::resolve($event) : null,
+            'sectorByCode' => $event ? $event->sectors->keyBy('code') : collect(),
         ])->title(__('admin.events.title'));
     }
 }

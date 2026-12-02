@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Livewire\Admin\Concerns\WithLocationFilters;
 use App\Models\Order;
 use App\Models\Transaction;
 use Livewire\Attributes\Layout;
@@ -10,6 +11,16 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class Disputes extends Component
 {
+    use WithLocationFilters;
+
+    public string $reasonFilter = '';
+    public string $penaltyState = '';
+
+    protected function filterProps(): array
+    {
+        return ['search', 'country_id', 'city_id', 'venue_id', 'dateFrom', 'dateTo', 'reasonFilter', 'penaltyState'];
+    }
+
     /** Mark a penalty as collected (pending → released). */
     public function markCollected(int $orderId): void
     {
@@ -25,11 +36,27 @@ class Disputes extends Component
 
     public function render()
     {
+        $query = Order::where('status', Order::STATUS_DISPUTED)
+            ->with(['items.listing.event', 'items.seller', 'transactions'])
+            ->when($this->reasonFilter !== '', fn ($q) => $q->whereHas('transactions', fn ($t) => $t
+                ->where('type', Transaction::TYPE_PENALTY)
+                ->where('meta->reason', $this->reasonFilter)))
+            ->when($this->penaltyState !== '', fn ($q) => $q->whereHas('transactions', fn ($t) => $t
+                ->where('type', Transaction::TYPE_PENALTY)
+                ->where('status', $this->penaltyState === 'collected' ? Transaction::STATUS_RELEASED : Transaction::STATUS_PENDING)))
+            ->when(trim($this->search) !== '', function ($q) {
+                $like = $this->likeTerm();
+                $q->where(fn ($w) => $w
+                    ->where('order_number', 'like', $like)
+                    ->orWhereHas('items.seller', fn ($s) => $s->where('name', 'like', $like))
+                    ->orWhereHas('items.listing.event', fn ($e) => $e->where('title_ar', 'like', $like)->orWhere('title_en', 'like', $like)));
+            });
+
+        $this->applyLocationFilters($query, 'items.listing.event');
+        $this->applyDateFilters($query);
+
         return view('livewire.admin.disputes', [
-            'orders' => Order::where('status', Order::STATUS_DISPUTED)
-                ->with(['items.listing.event', 'items.seller', 'transactions'])
-                ->latest()
-                ->get(),
-        ])->title(__('admin.disputes.title'));
+            'orders' => $query->latest()->paginate(20),
+        ] + $this->locationOptions())->title(__('admin.disputes.title'));
     }
 }

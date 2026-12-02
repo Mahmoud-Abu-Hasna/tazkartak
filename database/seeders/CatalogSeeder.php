@@ -10,6 +10,7 @@ use App\Models\EventSector;
 use App\Models\Listing;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\SeatMap\TemplateRegistry;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -58,7 +59,7 @@ class CatalogSeeder extends Seeder
                 'description_ar' => 'ليلة أسطورية تعانق أصالة النغم الشرقي بمشاركة كبار عازفي الأوركسترا الملكية في حفل استثنائي مكتمل الأركان وبمقاعد حصرية.',
                 'description_en' => 'A legendary night blending authentic Eastern melody with the royal orchestra\'s finest players in an exceptional, fully-fledged concert with exclusive seating.',
                 'poster' => 'images/events/hero-orchestra.jpg',
-                'days' => 2, 'prices' => [120000, 80000, 50000, 25000], 'featured' => true,
+                'days' => 2, 'prices' => [120000, 80000, 50000, 25000], 'featured' => true, 'layout_key' => 'concert_stage',
             ],
             // Spotlight: derby match (second-soonest featured → spotlight slot).
             [
@@ -68,7 +69,7 @@ class CatalogSeeder extends Seeder
                 'team_a_ar' => 'النصر', 'team_a_en' => 'Al Nassr',
                 'team_b_ar' => 'الشباب', 'team_b_en' => 'Al Shabab',
                 'poster' => 'images/events/event-nassr-shabab.jpg',
-                'days' => 4, 'prices' => [50000, 30000, 18000, 9500], 'featured' => true,
+                'days' => 4, 'prices' => [50000, 30000, 18000, 9500], 'featured' => true, 'layout_key' => 'football_stadium',
                 'derby' => true,
             ],
             // Top-selling grid (featured) ──────────────────────────────────────
@@ -177,12 +178,27 @@ class CatalogSeeder extends Seeder
                 'days' => -21, 'prices' => [48000, 28000, 16000, 8500], 'featured' => false,
                 'result' => [2, 0],
             ],
+            // Template demos: athletics track + tennis court (Level-2 layout templates).
+            [
+                'country' => 'SA', 'city_en' => 'Jeddah', 'category' => $sports,
+                'venue' => ['name_ar' => 'مدينة الملك عبدالله الرياضية (الجوهرة)', 'name_en' => 'King Abdullah Sports City'],
+                'title_ar' => 'ملتقى جدة لألعاب القوى', 'title_en' => 'Jeddah Athletics Meet',
+                'days' => 21, 'prices' => [30000, 18000, 10000, 5000], 'featured' => false,
+                'layout_key' => 'athletics_track',
+            ],
+            [
+                'country' => 'SA', 'city_en' => 'Riyadh', 'category' => $sports,
+                'venue' => ['name_ar' => 'مركز الرياض للتنس', 'name_en' => 'Riyadh Tennis Center'],
+                'title_ar' => 'بطولة الرياض المفتوحة للتنس', 'title_en' => 'Riyadh Open Tennis',
+                'days' => 25, 'prices' => [45000, 28000, 16000, 8000], 'featured' => false,
+                'layout_key' => 'tennis_court',
+            ],
             // UAE (AED, exp 2)
             [
                 'country' => 'AE', 'city_en' => 'Dubai', 'category' => $concerts,
                 'venue' => ['name_ar' => 'كوكا كولا أرينا', 'name_en' => 'Coca-Cola Arena'],
                 'title_ar' => 'ليلة دبي الموسيقية', 'title_en' => 'Dubai Music Night',
-                'days' => 28, 'prices' => [55000, 38000, 26000, 11000], 'featured' => true,
+                'days' => 28, 'prices' => [55000, 38000, 26000, 11000], 'featured' => true, 'layout_key' => 'arena_center',
             ],
             // Kuwait (KWD, exp 3)
             [
@@ -217,6 +233,12 @@ class CatalogSeeder extends Seeder
                 $data['venue'] + ['is_active' => true],
             );
 
+            // Venue-default precedence demo: events here without their own layout_key
+            // inherit the football stadium template.
+            if ($data['venue']['name_en'] === 'Al-Awwal Park') {
+                $venue->update(['default_layout_key' => 'football_stadium']);
+            }
+
             if ($data['venue']['name_en'] === 'Kingdom Arena') {
                 $venue->update(['map_svg' => $kingdomArenaMap]);
             }
@@ -243,27 +265,54 @@ class CatalogSeeder extends Seeder
                     'is_derby' => $data['derby'] ?? false,
                     'result_a' => $data['result'][0] ?? null,
                     'result_b' => $data['result'][1] ?? null,
+                    'layout_key' => $data['layout_key'] ?? null,
                 ],
             );
 
             [$r1, $g, $b, $a] = $data['prices'];
-            $sectors = $sectorTemplate($r1, $g, $b, $a);
-            $sectorCount = count($sectors);
+
+            // Effective layout: own key, else the venue default (no map_svg/bowl then).
+            $effectiveKey = $data['layout_key'] ?? $venue->fresh()->default_layout_key;
+            if ($effectiveKey && TemplateRegistry::has($effectiveKey)) {
+                // Instantiate the template's slots (codes single-sourced from the registry).
+                // Tiered demo pricing: slots run premium -> cheapest across the 4 price tiers.
+                $slots = TemplateRegistry::get($effectiveKey)->slots;
+                $slotCount = count($slots);
+                $tiers = [$r1, $g, $b, $a];
+                $sectors = [];
+                foreach ($slots as $i => $slot) {
+                    $sectors[] = [
+                        'code' => $slot['code'],
+                        'name_ar' => __($slot['nameKey'], [], 'ar'),
+                        'name_en' => __($slot['nameKey'], [], 'en'),
+                        'color' => $slot['color'],
+                        'base_price_minor' => $tiers[min(3, intdiv($i * 4, $slotCount))],
+                        'shape' => null,
+                    ];
+                }
+            } else {
+                $sectors = $sectorTemplate($r1, $g, $b, $a);
+                $count = count($sectors);
+                foreach ($sectors as $i => &$sector) {
+                    $sector['shape'] = EventSector::bowlShape($i, $count);
+                }
+                unset($sector);
+            }
+
             foreach ($sectors as $i => $sector) {
                 $created = EventSector::updateOrCreate(
                     ['event_id' => $event->id, 'code' => $sector['code']],
                     $sector + [
                         'capacity' => 500,
                         'sort_order' => $i,
-                        'shape' => EventSector::bowlShape($i, $sectorCount),
                     ],
                 );
 
                 // Past events are shown with their final score, not sold — no listings.
                 $isUpcoming = $data['days'] > 0;
 
-                // A couple of demo accepted listings per sector's top tiers.
-                if ($isUpcoming && $seller && in_array($sector['code'], ['R1', 'G1'], true)) {
+                // Demo accepted listings on the event's first two actual sectors (works for any layout).
+                if ($isUpcoming && $seller && $i < 2) {
                     Listing::updateOrCreate(
                         [
                             'event_id' => $event->id,
@@ -271,8 +320,8 @@ class CatalogSeeder extends Seeder
                             'seller_id' => $seller->id,
                         ],
                         [
-                            'quantity' => $sector['code'] === 'R1' ? 2 : 1,
-                            'is_adjacent' => $sector['code'] === 'R1',
+                            'quantity' => $i === 0 ? 2 : 1,
+                            'is_adjacent' => $i === 0,
                             'price_minor' => (int) round($sector['base_price_minor'] * 1.1),
                             'currency' => $country->currency_code,
                             'status' => Listing::STATUS_ACCEPTED,
