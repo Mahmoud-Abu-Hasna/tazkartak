@@ -367,6 +367,49 @@ class EscrowService
         });
     }
 
+    /**
+     * System fallback for a buyer who never confirms: once the event started more than
+     * `app.auto_attendance_after_event_hours` business hours ago, move paid → attended and start
+     * the payout window exactly like confirmAttendance(). Idempotent no-op for any non-paid order
+     * (so disputed/cancelled/refunded/attended/released are never touched); throws DomainException
+     * if the fallback window has not elapsed. Returns true only when it actually transitioned.
+     */
+    public function autoConfirmAttendance(Order $order): bool
+    {
+        return DB::transaction(function () use ($order): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->status !== Order::STATUS_PAID) {
+                return false;
+            }
+
+            $fallbackHours = (int) config('app.auto_attendance_after_event_hours', 72);
+            $items = $order->items()->with('listing.event')->get();
+            $eligible = $items->isNotEmpty() && $items->every(function ($it) use ($fallbackHours) {
+                $start = $it->listing?->event?->starts_at;
+
+                return $start && BusinessHours::add($start, $fallbackHours)->lte(now());
+            });
+            if (! $eligible) {
+                throw new \DomainException('The attendance fallback window has not elapsed yet.');
+            }
+
+            $availableAt = BusinessHours::add(now(), (int) config('app.payout_window_hours', 48));
+
+            $order->forceFill([
+                'status' => Order::STATUS_ATTENDED,
+                'attended_confirmed_at' => now(),
+            ])->save();
+
+            $order->transactions()
+                ->where('type', Transaction::TYPE_ESCROW_HOLD)
+                ->where('status', Transaction::STATUS_PENDING)
+                ->update(['available_at' => $availableAt]);
+
+            return true;
+        });
+    }
+
     /** Release the held funds to the seller — only after attendance and the window. */
     public function releasePayout(Order $order): void
     {

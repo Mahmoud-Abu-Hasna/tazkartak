@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('payments:expire-manual')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('escrow:release-due')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('escrow:auto-attend')->everyFifteenMinutes()->withoutOverlapping();
