@@ -21,6 +21,7 @@ return [
     'manual_payment_hold_hours' => (int) env('APP_MANUAL_PAYMENT_HOLD_HOURS', 48), // seat hold while an offline payment awaits admin confirmation
     'manual_payment_max_pending' => (int) env('APP_MANUAL_PAYMENT_MAX_PENDING', 3), // concurrent manual submissions awaiting review, per buyer
     'manual_payment_expiry_grace_minutes' => (int) env('APP_MANUAL_PAYMENT_EXPIRY_GRACE_MINUTES', 60), // grace after the hold lapses before auto-expiry
+    'checkout_event_grace_hours' => (int) env('APP_CHECKOUT_EVENT_GRACE_HOURS', 3), // hours after event start during which a purchase is still allowed
     'payout_window_hours' => (int) env('APP_PAYOUT_WINDOW_HOURS', 48), // business hours after attendance
     'auto_attendance_after_event_hours' => (int) env('APP_AUTO_ATTENDANCE_AFTER_EVENT_HOURS', 72), // business hours after event start before a paid order auto-attends
     'double_use_penalty_bps' => (int) env('APP_DOUBLE_USE_PENALTY_BPS', 12000), // 120% of ticket value

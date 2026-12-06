@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Coupon;
+use App\Models\Event;
 use App\Models\Listing;
 use App\Models\Order;
 use App\Models\Payment;
@@ -49,8 +50,8 @@ class Checkout extends Component
 
         try {
             $this->order = $orders->reserve($listingModel, Auth::user());
-        } catch (\DomainException) {
-            session()->flash('checkout_error', __('checkout.unavailable'));
+        } catch (\DomainException $e) {
+            session()->flash('checkout_error', __($e->getMessage() === OrderService::EVENT_PASSED ? 'checkout.event_passed' : 'checkout.unavailable'));
             $this->redirectRoute('events.show', ['slug' => $listingModel->event->slug], navigate: true);
 
             return;
@@ -219,6 +220,10 @@ class Checkout extends Component
                     throw new \DomainException('expired');
                 }
 
+                if (Listing::with('event')->find($listingId)?->event?->checkoutWindowClosed()) {
+                    throw new \DomainException(OrderService::EVENT_PASSED);
+                }
+
                 if ($order->payments()->where('status', Payment::STATUS_PENDING_REVIEW)->exists()) {
                     throw new \DomainException('already_pending');
                 }
@@ -259,6 +264,7 @@ class Checkout extends Component
 
             $key = $e instanceof \DomainException ? match ($e->getMessage()) {
                 'expired' => 'checkout.expired',
+                OrderService::EVENT_PASSED => 'checkout.event_passed',
                 'cap' => 'checkout.manual_cap',
                 'already_pending' => 'checkout.manual_already_pending',
                 'online_in_flight' => 'checkout.online_in_flight',
@@ -288,6 +294,14 @@ class Checkout extends Component
         if ($this->order->status !== Order::STATUS_PENDING || $this->order->reserved_until->isPast()
             || $this->order->payments()->where('status', Payment::STATUS_PENDING_REVIEW)->exists()) {
             session()->flash('checkout_error', __('checkout.expired'));
+
+            return $this->redirectRoute('dashboard', ['tab' => 'orders'], navigate: true);
+        }
+
+        // Stale page guard: refuse to charge once the event is past its grace window.
+        $eventId = $this->order->items()->first()?->listing?->event_id;
+        if (Event::find($eventId)?->checkoutWindowClosed()) {
+            session()->flash('checkout_error', __('checkout.event_passed'));
 
             return $this->redirectRoute('dashboard', ['tab' => 'orders'], navigate: true);
         }

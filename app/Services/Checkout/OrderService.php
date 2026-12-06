@@ -15,6 +15,9 @@ class OrderService
     /** How long a seat hold lasts before the pending order expires. */
     public const RESERVATION_MINUTES = 10;
 
+    /** DomainException message when the event is past its checkout grace window. */
+    public const EVENT_PASSED = 'event_passed';
+
     /**
      * Server-side price breakdown for a listing line — the single source of truth for
      * what a buyer pays. Ticket subtotal − coupon discount + platform service fee + VAT
@@ -74,6 +77,12 @@ class OrderService
     {
         if ($listing->status !== Listing::STATUS_ACCEPTED) {
             throw new \DomainException('This listing is not available for sale.');
+        }
+
+        // No new purchase once the event is past its in-progress grace window.
+        $listing->loadMissing('event');
+        if ($listing->event?->checkoutWindowClosed()) {
+            throw new \DomainException(self::EVENT_PASSED);
         }
 
         if ((int) $listing->seller_id === (int) $buyer->id) {

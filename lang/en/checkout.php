@@ -18,6 +18,7 @@ return [
     'failed' => 'We could not confirm the payment. You have not been charged. Please try again.',
     'unfulfilled' => 'The ticket was no longer available, so your payment is being refunded in full.',
     'unavailable' => 'This ticket is not available for purchase right now.',
+    'event_passed' => 'This event has already taken place, so tickets can no longer be purchased.',
 
     // Stepper
     'step1' => 'Select tickets',

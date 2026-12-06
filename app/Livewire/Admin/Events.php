@@ -229,6 +229,19 @@ class Events extends Component
         $venue = Venue::with('city')->findOrFail($this->venue_id);
         $countryId = $venue->city?->country_id;
 
+        // Once listings exist (any status) their currency/VAT context is the event's country,
+        // so the venue may not move the event to another country.
+        if ($this->editingId) {
+            $current = Event::with('venue.city')->findOrFail($this->editingId);
+            $currentCountryId = $current->country_id ?? $current->venue?->city?->country_id;
+
+            if ((int) $countryId !== (int) $currentCountryId && $current->listings()->exists()) {
+                $this->addError('venue_id', __('admin.events.venue_country_locked'));
+
+                return;
+            }
+        }
+
         $payload = [
             'title_ar' => $data['title_ar'],
             'title_en' => $data['title_en'],
@@ -507,6 +520,7 @@ class Events extends Component
             'venues' => Venue::all()->sortBy('name')
                 ->map(fn ($v) => ['value' => $v->id, 'label' => $v->name, 'parent' => $v->city_id])->values()->all(),
             'event' => $event,
+            'venueLocked' => $event ? $event->listings()->exists() : false,
             'seatMap' => $event ? SeatMapResolver::resolve($event) : null,
             'sectorByCode' => $event ? $event->sectors->keyBy('code') : collect(),
         ])->title(__('admin.events.title'));

@@ -141,6 +141,9 @@
                 <div class="flex flex-col gap-space-xs">
                     <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.venue') }}</label>
                     <x-form.searchable-select wire:model="venue_id" icon="stadium" :options="$venues" parent-model="city_id" :placeholder="__('admin.events.select_venue')" :error="$errors->has('venue_id')" />
+                    @if ($venueLocked)
+                        <p class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.events.venue_locked_note') }}</p>
+                    @endif
                     @error('venue_id') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex flex-col gap-space-xs">

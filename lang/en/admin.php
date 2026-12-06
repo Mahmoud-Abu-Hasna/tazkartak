@@ -310,6 +310,8 @@ return [
         'cancel_done' => 'Event cancelled: :refunded order(s) refunded, :unpaid unpaid order(s) cancelled, :listings listing(s) withdrawn. Need manual handling: :released released order(s), :disputed disputed order(s).',
         'cancel_partial' => 'Cancellation incomplete: :failed item(s) failed (storefront is already closed). Run it again to finish. Need manual handling: :released released order(s), :disputed disputed order(s).',
         'sector_delete_blocked' => 'Cannot delete a sector that has pending, accepted or sold listings.',
+        'venue_country_locked' => 'An event that has listings cannot be moved to a venue in another country.',
+        'venue_locked_note' => 'This event has listings, so only venues in the same country can be chosen.',
         'edit_sector' => 'Edit sector',
         'save_sector' => 'Save sector',
         'map_title' => 'Place map',

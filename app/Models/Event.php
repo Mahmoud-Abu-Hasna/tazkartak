@@ -172,6 +172,16 @@ class Event extends Model
     }
 
     /**
+     * True once the event has started AND the configured in-progress grace window has elapsed,
+     * after which no new purchase may be made for it.
+     */
+    public function checkoutWindowClosed(): bool
+    {
+        return $this->starts_at !== null
+            && now()->greaterThan($this->starts_at->copy()->addHours((int) config('app.checkout_event_grace_hours', 3)));
+    }
+
+    /**
      * Cheapest entry price for the event: the lowest accepted resale listing,
      * falling back to the lowest sector base price. Null when nothing is priced.
      */
