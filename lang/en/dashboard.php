@@ -43,7 +43,7 @@ return [
         'report_not_allowed' => 'You can only report a problem on a paid order.',
         'report_open' => 'Problem reported — under review',
         'cancel' => 'Cancel this order',
-        'cancel_confirm' => 'Cancel this unpaid order? The seat hold is released and nothing is charged.',
+        'cancel_confirm' => 'Cancel this pending order? The seat hold is released right away. If you have already made a manual payment, our team will arrange your refund.',
         'cancel_yes' => 'Yes, cancel order',
         'cancel_keep' => 'Keep it',
         'cancel_success' => 'Your pending order was cancelled. Nothing was charged.',
