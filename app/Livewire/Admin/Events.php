@@ -288,6 +288,10 @@ class Events extends Component
     {
         abort_unless($this->editingId, 403);
 
+        // Codes are stored uppercase, so normalise before validating — otherwise "r1" passes the
+        // unique rule against an existing "R1" and then hits the DB unique constraint (500).
+        $this->newSector['code'] = strtoupper(trim((string) ($this->newSector['code'] ?? '')));
+
         $data = $this->validate([
             'newSector.code' => ['required', 'string', 'max:8', Rule::unique('event_sectors', 'code')->where('event_id', $this->editingId)],
             'newSector.name_ar' => ['required', 'string', 'max:255'],

@@ -84,6 +84,23 @@ class AdminEventSectorsTest extends TestCase
         $this->assertTrue($event->sectors()->where('code', 'ZZ9')->exists());
     }
 
+    public function test_duplicate_sector_code_in_a_different_case_is_rejected_cleanly(): void
+    {
+        $event = $this->event();
+        $count = $event->sectors()->count();
+
+        // "r1" collides with the existing "R1": it must fail validation (codes are normalised to
+        // uppercase first), not pass the unique rule and 500 at the DB constraint.
+        $this->editing($event)
+            ->set('newSector.code', 'r1')
+            ->set('newSector.name_ar', 'س')->set('newSector.name_en', 'Lower')
+            ->set('newSector.color', '#112233')->set('newSector.base_price', 10)->set('newSector.capacity', 10)
+            ->call('addSector')
+            ->assertHasErrors('newSector.code');
+
+        $this->assertSame($count, $event->sectors()->count());
+    }
+
     public function test_sector_code_may_repeat_across_different_events(): void
     {
         $other = Event::where('id', '!=', $this->event()->id)->firstOrFail();
