@@ -189,6 +189,7 @@ return [
             'unfulfilled_listing' => 'Unfulfilled listing',
             'duplicate_payment' => 'Duplicate payment',
             'event_cancelled' => 'Event cancelled',
+            'buyer_cancelled' => 'Buyer cancelled (manual payment)',
         ],
         'mark_refunded' => 'Mark refunded',
         'mark_refunded_help' => 'Records that the buyer has been refunded.',

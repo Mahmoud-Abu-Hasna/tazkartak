@@ -189,6 +189,7 @@ return [
             'unfulfilled_listing' => 'عرض غير مُنفَّذ',
             'duplicate_payment' => 'دفعة مكررة',
             'event_cancelled' => 'إلغاء الفعالية',
+            'buyer_cancelled' => 'ألغاها المشتري (دفع يدوي)',
         ],
         'mark_refunded' => 'تم الاسترداد',
         'mark_refunded_help' => 'يسجّل أنه تم رد المبلغ للمشتري.',
