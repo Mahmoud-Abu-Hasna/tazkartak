@@ -57,7 +57,7 @@ class Show extends Component
             ->when($this->sector, fn ($q) => $q->whereHas('sector', fn ($s) => $s->where('code', $this->sector)))
             ->when($this->minQty > 1, fn ($q) => $q->where('quantity', '>=', $this->minQty))
             ->when($this->adjacentOnly, fn ($q) => $q->where('is_adjacent', true))
-            ->when($this->maxPrice, fn ($q) => $q->where('price_minor', '<=', $this->maxPrice * (10 ** (int) ($this->event->country?->currency_exponent ?? 2))))
+            ->when($this->maxPrice, fn ($q) => $q->where('price_minor', '<=', (int) round($this->maxPrice * (10 ** (int) ($this->event->country?->currency_exponent ?? 2)))))
             ->orderBy('price_minor');
 
         $listings = $query->get();

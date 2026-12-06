@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\Transaction;
 use App\Services\Checkout\OrderService;
 use App\Services\Escrow\EscrowService;
+use App\Services\Payments\PaymentResult;
 use App\Livewire\Sell\Wizard;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -229,7 +230,7 @@ class StorefrontIntegrityTest extends TestCase
         $this->assertCount(2, $c->viewData('orders')->items());
     }
 
-    public function test_buyer_cancels_own_pending_order_with_no_money_movement_and_seat_freed(): void
+    public function test_buyer_cancels_own_pending_order_with_manual_payment_records_refund_and_frees_seat(): void
     {
         $buyer = User::factory()->create();
         $order = $this->pendingOrderFor($buyer);
@@ -239,14 +240,18 @@ class StorefrontIntegrityTest extends TestCase
             'amount_minor' => $order->total_minor, 'currency' => $order->currency,
             'status' => Payment::STATUS_PENDING_REVIEW,
         ]);
-        $txBefore = Transaction::count();
 
         Livewire::actingAs($buyer)->test(DashboardIndex::class)
             ->call('cancelPendingOrder', $order->id);
 
         $this->assertSame(Order::STATUS_CANCELLED, $order->fresh()->status);
         $this->assertSame(Payment::STATUS_FAILED, $payment->fresh()->status);
-        $this->assertSame($txBefore, Transaction::count()); // no ledger movement
+        $refund = Transaction::where('order_id', $order->id)->sole(); // tracked, not untracked money
+        $this->assertSame(Transaction::TYPE_REFUND, $refund->type);
+        $this->assertSame(Transaction::STATUS_PENDING, $refund->status);
+        $this->assertSame($order->total_minor, $refund->amount_minor);
+        $this->assertSame($buyer->id, $refund->user_id);
+        $this->assertSame('buyer_cancelled', $refund->meta['reason']);
         $this->assertSame(Listing::STATUS_ACCEPTED, Listing::find($listingId)->status); // never sold
 
         // Seat freed: another buyer can now reserve the same listing.
@@ -295,5 +300,61 @@ class StorefrontIntegrityTest extends TestCase
 
         $this->assertFalse(app(EscrowService::class)->cancelPendingByBuyer($order));
         $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+    }
+
+    public function test_buyer_cancelling_a_pending_order_with_no_payment_writes_no_refund_row(): void
+    {
+        $buyer = User::factory()->create();
+        $order = $this->pendingOrderFor($buyer);
+
+        $this->assertTrue(app(EscrowService::class)->cancelPendingByBuyer($order));
+
+        $this->assertSame(Order::STATUS_CANCELLED, $order->fresh()->status);
+        $this->assertSame(0, Transaction::where('order_id', $order->id)->count());
+    }
+
+    public function test_initiated_online_order_is_not_cancellable_and_late_capture_after_a_cancel_records_a_refund(): void
+    {
+        $buyer = User::factory()->create();
+        $escrow = app(EscrowService::class);
+
+        // In-flight gateway charge: refused, no refund row, order stays pending.
+        $inflight = $this->pendingOrderFor($buyer);
+        Payment::create([
+            'order_id' => $inflight->id, 'gateway' => 'myfatoorah', 'amount_minor' => $inflight->total_minor,
+            'currency' => $inflight->currency, 'status' => Payment::STATUS_INITIATED,
+        ]);
+        $this->assertFalse($escrow->cancelPendingByBuyer($inflight));
+        $this->assertSame(0, Transaction::where('order_id', $inflight->id)->count());
+
+        // Abandoned (no payment) order cancelled by the buyer, then a gateway capture lands late.
+        $other = Listing::where('status', Listing::STATUS_ACCEPTED)->where('id', '!=', $inflight->items()->value('listing_id'))->firstOrFail();
+        $order = app(OrderService::class)->reserve($other, $buyer);
+        $this->assertTrue($escrow->cancelPendingByBuyer($order));
+        $result = new PaymentResult(true, 'LATE-1', $order->total_minor, $order->currency, []);
+
+        try {
+            $escrow->holdOnPayment($order, $result, 'fake');
+            $this->fail('holdOnPayment must refuse a cancelled order');
+        } catch (\DomainException) {
+            $escrow->refundUnfulfilled($order, $result, 'fake'); // what the callback's catch does
+        }
+
+        $refund = Transaction::where('order_id', $order->id)->where('type', Transaction::TYPE_REFUND)->sole();
+        $this->assertSame(Transaction::STATUS_PENDING, $refund->status);
+        $this->assertSame($order->total_minor, $refund->amount_minor);
+        $this->assertSame(0, Transaction::where('order_id', $order->id)->where('type', Transaction::TYPE_ESCROW_HOLD)->count());
+        $this->assertSame(Order::STATUS_CANCELLED, $order->fresh()->status);
+    }
+
+    public function test_category_band_falls_back_to_exponent_two_without_an_active_country(): void
+    {
+        Country::query()->update(['is_active' => false]);
+        $this->assertNull(app(CountryContext::class)->current());
+
+        $c = Livewire::test(Category::class, ['slug' => 'sports'])->set('band', 'mid');
+        $bounds = (new \ReflectionMethod(Category::class, 'bandRange'))->invoke($c->instance());
+
+        $this->assertSame([20001, 50000], $bounds); // 200/500 major x 10^2
     }
 }

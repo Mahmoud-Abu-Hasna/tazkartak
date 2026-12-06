@@ -235,7 +235,10 @@ class EscrowService
 
     /**
      * Buyer abandons their own PENDING order (e.g. a manual-payment hold they no longer want).
-     * No money moved: nothing was ever paid or held, so there is no ledger row to write. Under a
+     * A pure abandoned reservation moves no money (no ledger row). If a manual payment is under
+     * review the buyer has already asserted a bank transfer, so a pending REFUND ledger row is
+     * written (same transaction, before the payment is failed) for ops to reconcile: admin
+     * confirms the transfer arrived (markRefunded) or handles it if it never did. Under a
      * row lock it only acts on a still-`pending` order that has NO paid/initiated/refunded payment
      * (a gateway charge in flight must resolve via its webhook, never be orphaned here): a
      * pending_review manual payment is failed, the order is cancelled and the seat hold released
@@ -259,7 +262,22 @@ class EscrowService
                 return false;
             }
 
-            foreach ($payments->where('status', Payment::STATUS_PENDING_REVIEW) as $payment) {
+            $underReview = $payments->where('status', Payment::STATUS_PENDING_REVIEW);
+
+            // The buyer asserted a transfer: keep it tracked (admin Refunds queue), never untracked.
+            if ($underReview->isNotEmpty()) {
+                Transaction::create([
+                    'order_id' => $order->id,
+                    'user_id' => $order->buyer_id,
+                    'type' => Transaction::TYPE_REFUND,
+                    'amount_minor' => $order->total_minor,
+                    'currency' => $order->currency,
+                    'status' => Transaction::STATUS_PENDING,
+                    'meta' => ['reason' => 'buyer_cancelled', 'manual' => true],
+                ]);
+            }
+
+            foreach ($underReview as $payment) {
                 $payment->forceFill([
                     'status' => Payment::STATUS_FAILED,
                     'raw_response' => array_merge((array) $payment->raw_response, [
