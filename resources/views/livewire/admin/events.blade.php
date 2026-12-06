@@ -17,13 +17,13 @@
 
     <div class="flex flex-col gap-space-md">
     @if (session('admin_status'))
-        <div class="flex items-center gap-2 rounded-xl border border-on-tertiary-container/30 bg-tertiary-fixed/30 px-space-md py-space-sm text-label-md font-label-md text-on-tertiary-fixed-variant" role="status">
-            <span class="material-symbols-outlined text-[18px]">check_circle</span>{{ session('admin_status') }}
+        <div class="flex items-start gap-2 rounded-xl border border-on-tertiary-container/30 bg-tertiary-fixed/30 px-space-md py-space-sm text-label-md font-label-md leading-relaxed text-on-tertiary-fixed-variant" role="status">
+            <span class="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">check_circle</span><span class="min-w-0">{{ session('admin_status') }}</span>
         </div>
     @endif
     @if (session('admin_error'))
-        <div class="flex items-center gap-2 rounded-xl border border-error/30 bg-error-container/40 px-space-md py-space-sm text-label-md font-label-md text-on-error-container" role="alert">
-            <span class="material-symbols-outlined text-[18px]">error</span>{{ session('admin_error') }}
+        <div class="flex items-start gap-2 rounded-xl border border-error/30 bg-error-container/40 px-space-md py-space-sm text-label-md font-label-md leading-relaxed text-on-error-container" role="alert">
+            <span class="material-symbols-outlined shrink-0 text-[18px]" aria-hidden="true">error</span><span class="min-w-0">{{ session('admin_error') }}</span>
         </div>
     @endif
 
@@ -74,17 +74,21 @@
                                     <td class="px-space-md py-3 text-label-sm font-label-sm text-on-surface-variant">{{ $ev->starts_at?->isoFormat('D MMM YYYY') }}</td>
                                     <td class="px-space-md py-3">
                                         @if ($ev->isCancelled())
-                                            <x-admin.pill tone="error">{{ __('admin.events.cancelled') }}</x-admin.pill>
+                                            <x-admin.pill tone="error" icon="event_busy">{{ __('admin.events.cancelled') }}</x-admin.pill>
                                         @else
                                             <x-admin.pill :tone="$ev->status === 'published' ? 'success' : 'warn'">{{ __('admin.events.'.$ev->status) }}</x-admin.pill>
                                         @endif
                                     </td>
                                     <td class="px-space-md py-3 text-end">
-                                        @unless ($ev->isCancelled())
-                                            <button wire:click="confirmCancelEvent({{ $ev->id }})" class="me-1 inline-flex items-center gap-1 rounded-lg bg-error-container/60 px-3 py-1.5 text-label-md font-label-md font-bold text-on-error-container hover:bg-error-container">
-                                                <span class="material-symbols-outlined text-[18px]">event_busy</span>{{ __('admin.events.cancel_event') }}
+                                        @if ($ev->isCancelled())
+                                            <button wire:click="confirmCancelEvent({{ $ev->id }})" title="{{ __('admin.events.cancel_rerun_help') }}" class="me-1 inline-flex items-center gap-1 rounded-lg border border-secondary-container/50 bg-secondary-fixed/40 px-3 py-1.5 text-label-md font-label-md font-bold text-on-secondary-fixed hover:bg-secondary-fixed">
+                                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>{{ __('admin.events.cancel_rerun') }}
                                             </button>
-                                        @endunless
+                                        @else
+                                            <button wire:click="confirmCancelEvent({{ $ev->id }})" class="me-1 inline-flex items-center gap-1 rounded-lg bg-error-container/60 px-3 py-1.5 text-label-md font-label-md font-bold text-on-error-container hover:bg-error-container">
+                                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_busy</span>{{ __('admin.events.cancel_event') }}
+                                            </button>
+                                        @endif
                                         <button wire:click="edit({{ $ev->id }})" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-3 py-1.5 text-label-md font-label-md font-bold text-primary hover:bg-surface-container-highest">
                                             <span class="material-symbols-outlined text-[18px]">edit</span>{{ __('admin.events.edit') }}
                                         </button>
@@ -343,13 +347,35 @@
 
     {{-- Cancel-event confirmation modal --}}
     @if ($cancellingEventId)
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-primary/50 p-margin-mobile" wire:key="cancel-event-modal" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-primary/50 p-margin-mobile" wire:key="cancel-event-modal"
+             role="dialog" aria-modal="true" aria-labelledby="cancel-event-title" aria-describedby="cancel-event-body"
+             x-data x-on:keydown.escape.window="$wire.dismissCancelEvent()">
             <div class="w-full max-w-md rounded-2xl bg-surface-container-lowest p-space-lg shadow-ambient-lg">
-                <h3 class="mb-space-sm text-title-md font-title-md font-bold text-on-surface">{{ __('admin.events.cancel_title') }}</h3>
-                <p class="text-body-md font-body-md text-on-surface-variant">{{ __('admin.events.cancel_body') }}</p>
-                <div class="mt-space-md flex items-center justify-end gap-space-sm">
-                    <button wire:click="dismissCancelEvent" class="rounded-xl bg-surface-container px-space-md py-2 text-label-md font-label-md font-bold text-on-surface hover:bg-surface-container-high">{{ __('admin.events.cancel_keep') }}</button>
-                    <button wire:click="cancelEvent" wire:loading.attr="disabled" class="rounded-xl bg-error px-space-md py-2 text-label-md font-label-md font-bold text-on-error hover:brightness-110">{{ __('admin.events.cancel_confirm') }}</button>
+                <div class="mb-space-sm flex items-center gap-space-sm">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-error-container text-on-error-container" aria-hidden="true">
+                        <span class="material-symbols-outlined text-[22px]">event_busy</span>
+                    </span>
+                    <h3 id="cancel-event-title" class="text-title-md font-title-md font-bold text-on-surface">{{ __('admin.events.cancel_title') }}</h3>
+                </div>
+                <p id="cancel-event-body" class="sr-only">{{ __('admin.events.cancel_body') }}</p>
+                <div class="rounded-xl bg-surface-container-low p-space-sm">
+                    <p class="mb-space-xs text-label-md font-label-md font-bold text-on-surface">{{ __('admin.events.cancel_effects_title') }}</p>
+                    <ul class="flex flex-col gap-1.5 text-label-md font-label-md text-on-surface-variant">
+                        @foreach (['refund' => 'payments', 'unpaid' => 'receipt_long', 'listings' => 'inventory_2', 'close' => 'storefront'] as $k => $ic)
+                            <li class="flex items-start gap-2">
+                                <span class="material-symbols-outlined mt-px text-[18px] text-on-surface-variant" aria-hidden="true">{{ $ic }}</span>{{ __('admin.events.cancel_effect_'.$k) }}
+                            </li>
+                        @endforeach
+                        <li class="flex items-start gap-2 font-semibold text-on-secondary-fixed">
+                            <span class="material-symbols-outlined mt-px text-[18px] text-secondary-container" aria-hidden="true">warning</span>{{ __('admin.events.cancel_effect_manual') }}
+                        </li>
+                    </ul>
+                </div>
+                <div class="mt-space-md flex flex-col-reverse gap-space-sm sm:flex-row sm:items-center sm:justify-end">
+                    <button wire:click="dismissCancelEvent" x-init="$el.focus()" class="rounded-xl bg-surface-container px-space-md py-2 text-label-md font-label-md font-bold text-on-surface hover:bg-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary-container">{{ __('admin.events.cancel_keep') }}</button>
+                    <button wire:click="cancelEvent" wire:loading.attr="disabled" class="inline-flex items-center justify-center gap-1 rounded-xl bg-error px-space-md py-2 text-label-md font-label-md font-bold text-on-error hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-error/50 disabled:opacity-60">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_busy</span>{{ __('admin.events.cancel_confirm') }}
+                    </button>
                 </div>
             </div>
         </div>
