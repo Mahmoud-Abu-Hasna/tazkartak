@@ -26,6 +26,7 @@ return [
         'download' => 'تحميل التذكرة',
         'confirm_attendance' => 'تأكيد حضوري للفعالية',
         'attendance_done' => 'تم تأكيد الحضور. سيُحوَّل المبلغ للبائع خلال 48 ساعة عمل.',
+        'attendance_too_early' => 'لا يمكنك تأكيد الحضور إلا بعد بدء الفعالية.',
         'awaiting_confirmation' => 'بانتظار تأكيد الدفع',
         'awaiting_payout' =>'بانتظار تحويل المبلغ للبائع',
         'payout_released' => 'تم تحويل المبلغ للبائع',

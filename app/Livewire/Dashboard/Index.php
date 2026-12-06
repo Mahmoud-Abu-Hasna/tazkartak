@@ -96,7 +96,14 @@ class Index extends Component
         $order = Auth::user()->orders()->whereKey($orderId)->firstOrFail();
 
         if ($order->status === \App\Models\Order::STATUS_PAID) {
-            $escrow->confirmAttendance($order);
+            try {
+                $escrow->confirmAttendance($order);
+            } catch (\DomainException) {
+                session()->flash('order_error', __('dashboard.orders.attendance_too_early'));
+
+                return;
+            }
+
             session()->flash('order_status', __('dashboard.orders.attendance_done'));
         }
     }
