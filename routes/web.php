@@ -222,5 +222,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/geography', \App\Livewire\Admin\Geography::class)->name('geography');
     Route::get('/geography/{country}/cities', \App\Livewire\Admin\GeographyCities::class)->name('geography.cities');
     Route::get('/places', \App\Livewire\Admin\Places::class)->name('places');
+    Route::get('/coupons', \App\Livewire\Admin\Coupons::class)->name('coupons');
     Route::get('/users', \App\Livewire\Admin\Users::class)->name('users');
 });

@@ -41,6 +41,7 @@
                     ['admin.refunds', 'currency_exchange', 'nav_refunds'],
                     ['admin.payment-methods', 'payments', 'nav_payment_methods'],
                     ['admin.manual-payments', 'price_check', 'nav_manual_payments'],
+                    ['admin.coupons', 'sell', 'nav_coupons'],
                 ],
                 'nav_group_catalog' => [
                     ['admin.events', 'confirmation_number', 'nav_events'],
