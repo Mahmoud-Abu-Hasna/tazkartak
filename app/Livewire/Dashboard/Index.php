@@ -167,6 +167,11 @@ class Index extends Component
             if ($locked->hasOpenIssue()) {
                 return 'report_already';
             }
+            // One report per order, ever (product choice): a dismissed report is not re-fileable,
+            // so it can't re-freeze payout or overwrite the note. A genuine new issue goes via support.
+            if ($locked->issue_reported_at !== null) {
+                return 'report_closed';
+            }
 
             $locked->forceFill([
                 'issue_reported_at' => now(),
@@ -204,20 +209,27 @@ class Index extends Component
         $listing = Auth::user()->listings()->whereKey($listingId)->firstOrFail();
         $this->confirmingWithdrawId = null;
 
-        $hasActiveOrder = OrderItem::where('listing_id', $listing->id)
-            ->whereHas('order', fn ($q) => $q->whereIn('status', Order::ACTIVE_STATUSES))
-            ->exists();
+        try {
+            // Lock the listing row, then check for live orders and transition in ONE transaction.
+            $blocked = DB::transaction(function () use ($listing): bool {
+                Listing::whereKey($listing->id)->lockForUpdate()->value('status');
 
-        if ($hasActiveOrder) {
-            session()->flash('listing_error', __('dashboard.listings.withdraw_has_order'));
+                if ($this->liveOrderQuery([$listing->id])->exists()) {
+                    return true;
+                }
+
+                $listing->withdraw(); // guarded transition; re-reads status under lock
+
+                return false;
+            });
+        } catch (\DomainException) {
+            session()->flash('listing_error', __('dashboard.listings.withdraw_not_allowed'));
 
             return;
         }
 
-        try {
-            $listing->withdraw(); // guarded transition; re-reads status under lock
-        } catch (\DomainException) {
-            session()->flash('listing_error', __('dashboard.listings.withdraw_not_allowed'));
+        if ($blocked) {
+            session()->flash('listing_error', __('dashboard.listings.withdraw_has_order'));
 
             return;
         }
@@ -230,7 +242,8 @@ class Index extends Component
      * order subtotal). Status is derived from the hold row + its order, never stored:
      *  voided     hold void (double-use / event cancel / refund)
      *  released   hold released (a payout row exists)
-     *  releasable hold pending, order attended, available_at <= now, no open buyer issue
+     *  releasable hold pending, order attended, available_at <= now, no open buyer issue,
+     *             and no cancelled event (releasePayout would refuse it)
      *  held       anything else still pending
      * Totals are grouped by currency (never summed across currencies).
      *
@@ -247,11 +260,13 @@ class Index extends Component
         $totals = [];
         $rows = $holds->map(function (Transaction $hold) use (&$totals) {
             $order = $hold->order;
+            $eventCancelled = (bool) $order?->items->contains(fn ($it) => $it->listing?->event?->isCancelled());
             $status = match (true) {
                 $hold->status === Transaction::STATUS_VOID => 'voided',
                 $hold->status === Transaction::STATUS_RELEASED => 'released',
                 $order?->status === Order::STATUS_ATTENDED
                     && ! $order->hasOpenIssue()
+                    && ! $eventCancelled
                     && $hold->available_at !== null
                     && $hold->available_at->lte(now()) => 'releasable',
                 default => 'held',
@@ -292,6 +307,22 @@ class Index extends Component
         }
     }
 
+    /**
+     * Order items on these listings whose order is still live. A pending order whose reservation
+     * has lapsed (and has no manual payment awaiting review) is abandoned, so it does not block.
+     */
+    protected function liveOrderQuery(array $listingIds)
+    {
+        return OrderItem::whereIn('listing_id', $listingIds)->whereHas('order', function ($q) {
+            $q->whereIn('status', Order::ACTIVE_STATUSES)
+                ->where(function ($q) {
+                    $q->where('status', '!=', Order::STATUS_PENDING)
+                        ->orWhere('reserved_until', '>', now())
+                        ->orWhereHas('payments', fn ($p) => $p->where('status', \App\Models\Payment::STATUS_PENDING_REVIEW));
+                });
+        });
+    }
+
     /** Listing ids the seller may withdraw right now (pending/accepted with no active order). One query. */
     protected function withdrawableIds($listings): array
     {
@@ -300,9 +331,7 @@ class Index extends Component
             return [];
         }
 
-        $blocked = OrderItem::whereIn('listing_id', $candidates)
-            ->whereHas('order', fn ($q) => $q->whereIn('status', Order::ACTIVE_STATUSES))
-            ->pluck('listing_id');
+        $blocked = $this->liveOrderQuery($candidates->all())->pluck('listing_id');
 
         return $candidates->diff($blocked)->values()->all();
     }
