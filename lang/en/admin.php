@@ -164,6 +164,12 @@ return [
         'collected' => 'Collected',
         'state_pending' => 'Pending',
         'collected_msg' => 'Penalty marked as collected.',
+        'reported_badge' => 'Buyer-reported problem',
+        'reported_at' => 'Reported',
+        'reported_note' => 'Buyer note',
+        'reported_resolve' => 'Dismiss report',
+        'reported_resolve_help' => 'Marks the report as handled and lets the payout resume. Moves no money.',
+        'reported_resolved_msg' => 'Report dismissed. The order can proceed normally.',
     ],
 
     'refunds' => [

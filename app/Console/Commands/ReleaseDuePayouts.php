@@ -23,6 +23,7 @@ class ReleaseDuePayouts extends Command
         $released = 0;
 
         Order::where('status', Order::STATUS_ATTENDED)
+            ->withoutOpenIssue() // a buyer-reported issue pauses payout until an admin resolves it
             ->whereHas('transactions', fn ($q) => $q
                 ->where('type', Transaction::TYPE_ESCROW_HOLD)
                 ->where('status', Transaction::STATUS_PENDING)

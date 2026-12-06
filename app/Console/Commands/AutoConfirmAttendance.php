@@ -26,6 +26,7 @@ class AutoConfirmAttendance extends Command
         $confirmed = 0;
 
         Order::where('status', Order::STATUS_PAID)
+            ->withoutOpenIssue() // a buyer-reported issue pauses auto-attend until an admin resolves it
             ->whereHas('items.listing.event', fn ($q) => $q->where('starts_at', '<=', $cutoff))
             ->chunkById(100, function ($orders) use ($escrow, &$confirmed) {
                 foreach ($orders as $order) {

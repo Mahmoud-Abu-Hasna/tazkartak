@@ -17,6 +17,11 @@ class Order extends Model
     public const STATUS_REFUNDED = 'refunded';
     public const STATUS_DISPUTED = 'disputed';
 
+    /** Non-terminal states: the order can still move money or change the listing's fate. */
+    public const ACTIVE_STATUSES = [
+        self::STATUS_PENDING, self::STATUS_PAID, self::STATUS_ATTENDED, self::STATUS_DISPUTED,
+    ];
+
     protected $fillable = [
         'order_number', 'buyer_id', 'country_id', 'currency', 'payment_method_code', 'coupon_code',
         'subtotal_minor', 'discount_minor', 'vat_minor', 'service_fee_minor', 'total_minor',
@@ -33,6 +38,8 @@ class Order extends Model
         'paid_at' => 'datetime',
         'attended_confirmed_at' => 'datetime',
         'payout_released_at' => 'datetime',
+        'issue_reported_at' => 'datetime',
+        'issue_resolved_at' => 'datetime',
     ];
 
     public function discount(): Money
@@ -80,6 +87,24 @@ class Order extends Model
     {
         return $this->status === self::STATUS_PENDING
             && $this->payments->contains(fn ($p) => $p->status === Payment::STATUS_PENDING_REVIEW);
+    }
+
+    /** A buyer reported a problem that no admin has resolved yet (pauses scheduled auto-payout). */
+    public function hasOpenIssue(): bool
+    {
+        return $this->issue_reported_at !== null && $this->issue_resolved_at === null;
+    }
+
+    /** Orders with no open buyer-reported issue. */
+    public function scopeWithoutOpenIssue($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull('issue_reported_at')->orWhereNotNull('issue_resolved_at'));
+    }
+
+    /** Orders with an open buyer-reported issue. */
+    public function scopeWithOpenIssue($query)
+    {
+        return $query->whereNotNull('issue_reported_at')->whereNull('issue_resolved_at');
     }
 
     public function transactions(): HasMany

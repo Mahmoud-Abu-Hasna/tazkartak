@@ -164,6 +164,12 @@ return [
         'collected' => 'تم التحصيل',
         'state_pending' => 'قيد الانتظار',
         'collected_msg' => 'تم وضع علامة تحصيل الغرامة.',
+        'reported_badge' => 'مشكلة أبلغ عنها المشتري',
+        'reported_at' => 'تاريخ البلاغ',
+        'reported_note' => 'ملاحظة المشتري',
+        'reported_resolve' => 'إغلاق البلاغ',
+        'reported_resolve_help' => 'يُعلّم البلاغ كمعالَج ويسمح باستئناف التحويل. لا يحرّك أي مبلغ.',
+        'reported_resolved_msg' => 'تم إغلاق البلاغ. يمكن للطلب المتابعة بشكل طبيعي.',
     ],
 
     'refunds' => [

@@ -33,6 +33,14 @@ final class Money implements Stringable
         return new self(0, strtoupper($currency));
     }
 
+    /** Never combine amounts of different currencies. */
+    private function assertSameCurrency(Money $other): void
+    {
+        if ($this->currency !== $other->currency) {
+            throw new \InvalidArgumentException("Currency mismatch: {$this->currency} vs {$other->currency}.");
+        }
+    }
+
     public function plus(Money $other): self
     {
         $this->assertSameCurrency($other);

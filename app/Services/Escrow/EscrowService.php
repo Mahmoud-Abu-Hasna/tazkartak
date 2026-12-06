@@ -399,6 +399,10 @@ class EscrowService
                 return false;
             }
 
+            if ($order->hasOpenIssue()) {
+                return false; // buyer reported a problem: an admin must look before any auto-attend/payout
+            }
+
             $fallbackHours = (int) config('app.auto_attendance_after_event_hours', 72);
             $items = $order->items()->with('listing.event')->get();
             if ($items->contains(fn ($it) => $it->listing?->event?->isCancelled())) {
@@ -437,6 +441,10 @@ class EscrowService
 
             if ($order->status !== Order::STATUS_ATTENDED) {
                 throw new \DomainException('Payout requires confirmed attendance.');
+            }
+
+            if ($order->hasOpenIssue()) {
+                throw new \DomainException('No payout while a buyer-reported issue is open.');
             }
 
             if ($order->items()->with('listing.event')->get()->contains(fn ($it) => $it->listing?->event?->isCancelled())) {
@@ -485,6 +493,8 @@ class EscrowService
             // Idempotent: one penalty per order (checked before the state guard so a
             // repeat call on an already-disputed order is a no-op, not an error).
             if ($existing = $order->transactions()->where('type', Transaction::TYPE_PENALTY)->first()) {
+                $this->resolveOpenIssue($order);
+
                 return $existing;
             }
 
@@ -512,8 +522,31 @@ class EscrowService
             ]);
 
             $order->forceFill(['status' => Order::STATUS_DISPUTED])->save();
+            $this->resolveOpenIssue($order); // the report has been acted on: leaves the open-issue set
 
             return $penalty;
+        });
+    }
+
+    /** Stamp a buyer-reported issue as handled. Moves no money; caller holds the order lock. */
+    private function resolveOpenIssue(Order $order): void
+    {
+        if ($order->hasOpenIssue()) {
+            $order->forceFill(['issue_resolved_at' => now()])->save();
+        }
+    }
+
+    /** Admin dismisses/handles a buyer-reported issue without any money movement. Idempotent. */
+    public function resolveIssue(Order $order): bool
+    {
+        return DB::transaction(function () use ($order): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (! $order->hasOpenIssue()) {
+                return false;
+            }
+            $this->resolveOpenIssue($order);
+
+            return true;
         });
     }
 

@@ -31,20 +31,40 @@
             <div class="flex flex-col gap-space-sm lg:flex-row lg:items-start lg:justify-between">
                 <div class="flex flex-col gap-1">
                     <div class="flex items-center gap-space-xs">
-                        <x-admin.pill tone="error" icon="gavel">{{ __('dashboard.status.disputed') }}</x-admin.pill>
+                        @if ($order->status === 'disputed')
+                            <x-admin.pill tone="error" icon="gavel">{{ __('dashboard.status.disputed') }}</x-admin.pill>
+                        @endif
+                        @if ($order->hasOpenIssue())
+                            <x-admin.pill tone="error" icon="report">{{ __('admin.disputes.reported_badge') }}</x-admin.pill>
+                        @endif
                         <span class="font-mono text-label-sm font-label-sm text-outline" dir="ltr">{{ $order->order_number }}</span>
                     </div>
                     <span class="text-body-md font-body-md font-semibold text-on-surface">{{ $order->items->first()?->listing?->event?->matchTitle }}</span>
                     <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.disputes.seller') }}: {{ $order->items->first()?->seller?->name }}</span>
-                    <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.disputes.reason') }}: {{ $reasonText }}</span>
+                    @if ($penalty)
+                        <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.disputes.reason') }}: {{ $reasonText }}</span>
+                    @endif
+                    @if ($order->issue_reported_at)
+                        <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.disputes.reported_at') }}: {{ $order->issue_reported_at->locale($locale)->isoFormat('D MMM YYYY HH:mm') }}</span>
+                        <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.disputes.reported_note') }}: {{ $order->issue_note }}</span>
+                    @endif
                 </div>
 
                 <div class="flex flex-col items-start gap-space-xs lg:items-end">
                     <div class="flex items-baseline gap-space-md">
                         <span class="text-label-sm font-label-sm text-outline">{{ __('admin.disputes.ticket_value') }}: {{ $order->subtotal()->format($locale) }}</span>
+                        @if ($penalty)
                         <span class="text-title-md font-title-md font-bold text-error">{{ __('admin.disputes.penalty') }}: {{ $penalty?->amount()->format($locale) }}</span>
+                        @endif
                     </div>
-                    @if ($penalty && $penalty->status === 'pending')
+                    @if ($order->hasOpenIssue())
+                        <button wire:click="resolveIssue({{ $order->id }})" title="{{ __('admin.disputes.reported_resolve_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-3 py-2 text-label-md font-label-md font-bold text-primary hover:bg-surface-container-highest">
+                            <span class="material-symbols-outlined text-[18px]">task_alt</span>{{ __('admin.disputes.reported_resolve') }}
+                        </button>
+                    @endif
+                    @if (! $penalty)
+                        {{-- reported only: no penalty yet --}}
+                    @elseif ($penalty->status === 'pending')
                         <button wire:click="markCollected({{ $order->id }})" title="{{ __('admin.disputes.mark_collected_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-3 py-2 text-label-md font-label-md font-bold text-on-primary hover:bg-primary">
                             <span class="material-symbols-outlined text-[18px]">request_quote</span>{{ __('admin.disputes.mark_collected') }}
                         </button>
