@@ -9,9 +9,12 @@ use App\Models\Country;
 use App\Models\Event;
 use App\Models\Listing;
 use App\Models\Order;
+use App\Models\PaymentMethod;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Venue;
 use App\Services\Checkout\OrderService;
+use App\Services\Payments\PaymentGateway;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -96,6 +99,81 @@ class IntegrityHardeningTest extends TestCase
         $this->assertSame(__('checkout.event_passed'), session('checkout_error'));
         $order = Order::where('buyer_id', $buyer->id)->firstOrFail();
         $this->assertSame(0, $order->payments()->count());
+    }
+
+    public function test_stale_checkout_page_online_pay_makes_no_charge_after_event_passes(): void
+    {
+        $listing = $this->startEventAt(now()->addDay(), $this->listing());
+        $buyer = $this->buyer();
+        $online = $listing->event->country->activePaymentMethods()->where('is_manual', false)->firstOrFail();
+
+        $c = Livewire::actingAs($buyer)->test(Checkout::class, ['listing' => $listing->id])
+            ->set('name', 'Test Buyer')
+            ->set('email', 'buyer@example.test')
+            ->set('methodCode', $online->code);
+
+        $this->startEventAt(now()->subDay(), $listing);
+
+        $this->mock(PaymentGateway::class)->shouldReceive('initiate')->never();
+
+        $c->call('pay')->assertRedirect();
+
+        $this->assertSame(__('checkout.event_passed'), session('checkout_error'));
+        $order = Order::where('buyer_id', $buyer->id)->firstOrFail();
+        $this->assertSame(0, $order->payments()->count());
+    }
+
+    public function test_submit_manual_refused_for_past_grace_event_and_creates_no_hold(): void
+    {
+        $listing = $this->startEventAt(now()->addDay(), $this->listing());
+        $buyer = $this->buyer();
+        $listing->event->country->paymentMethods()->syncWithoutDetaching([
+            PaymentMethod::where('code', 'whatsapp')->value('id') => [
+                'is_active' => true, 'sort_order' => 9,
+                'config' => json_encode(['whatsapp_number' => '+966500000000']),
+            ],
+        ]);
+
+        $c = Livewire::actingAs($buyer)->test(Checkout::class, ['listing' => $listing->id])
+            ->set('methodCode', 'whatsapp')
+            ->set('whatsappConfirmed', true);
+
+        $this->startEventAt(now()->subDay(), $listing);
+        $transactions = Transaction::count();
+
+        // pay() would refuse first; call the protected manual path directly to hit its locked re-check.
+        $component = $c->instance();
+        $method = new \ReflectionMethod($component, 'submitManual');
+        $method->setAccessible(true);
+        $method->invoke($component, PaymentMethod::where('code', 'whatsapp')->firstOrFail());
+
+        $this->assertSame(__('checkout.event_passed'), session('checkout_error'));
+        $order = Order::where('buyer_id', $buyer->id)->firstOrFail();
+        $this->assertSame(Order::STATUS_PENDING, $order->status);
+        $this->assertSame(0, $order->payments()->count());
+        $this->assertSame($transactions, Transaction::count());
+    }
+
+    public function test_checkout_window_boundary_is_exact_to_the_second(): void
+    {
+        $grace = (int) config('app.checkout_event_grace_hours');
+        $this->travelTo(now()->startOfSecond());
+        $listing = $this->listing();
+
+        $this->startEventAt(now()->subHours($grace), $listing);
+        $this->assertFalse($listing->fresh('event')->event->checkoutWindowClosed());
+
+        $this->startEventAt(now()->subHours($grace)->subSecond(), $listing);
+        $this->assertTrue($listing->fresh('event')->event->checkoutWindowClosed());
+
+        // And the reserve guard agrees at both edges.
+        $this->startEventAt(now()->subHours($grace), $listing);
+        $this->assertSame(Order::STATUS_PENDING, app(OrderService::class)->reserve($listing->fresh('event.country'), $this->buyer())->status);
+
+        Order::query()->update(['reserved_until' => now()->subMinute()]);
+        $listing = $this->startEventAt(now()->subHours($grace)->subSecond(), $listing);
+        $this->expectException(\DomainException::class);
+        app(OrderService::class)->reserve($listing, $this->buyer());
     }
 
     // ---- 3.2 -------------------------------------------------------------

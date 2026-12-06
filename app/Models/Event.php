@@ -156,6 +156,9 @@ class Event extends Model
         }
     }
 
+    // Deliberate asymmetry: the sell wizard/search use strict upcoming() (starts_at >= now), while
+    // checkout allows app.checkout_event_grace_hours of grace via checkoutWindowClosed(), so an
+    // in-progress event is no longer listable/searchable but is still purchasable during the grace.
     public function scopeUpcoming(Builder $query): Builder
     {
         return $query->where('starts_at', '>=', now());

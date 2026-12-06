@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Models\Coupon;
-use App\Models\Event;
 use App\Models\Listing;
 use App\Models\Order;
 use App\Models\Payment;
@@ -220,6 +219,7 @@ class Checkout extends Component
                     throw new \DomainException('expired');
                 }
 
+                // Intentional atomic re-check under the lock (pay() also checks, but before the lock).
                 if (Listing::with('event')->find($listingId)?->event?->checkoutWindowClosed()) {
                     throw new \DomainException(OrderService::EVENT_PASSED);
                 }
@@ -298,9 +298,10 @@ class Checkout extends Component
             return $this->redirectRoute('dashboard', ['tab' => 'orders'], navigate: true);
         }
 
-        // Stale page guard: refuse to charge once the event is past its grace window.
-        $eventId = $this->order->items()->first()?->listing?->event_id;
-        if (Event::find($eventId)?->checkoutWindowClosed()) {
+        // Stale page guard: refuse to charge once the event is past its grace window. A gateway
+        // payment initiated within the grace may still settle via the callback after it closes —
+        // intentional (refusing at settlement would force a refund).
+        if ($this->order->items()->with('listing.event')->first()?->listing?->event?->checkoutWindowClosed()) {
             session()->flash('checkout_error', __('checkout.event_passed'));
 
             return $this->redirectRoute('dashboard', ['tab' => 'orders'], navigate: true);
