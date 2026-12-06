@@ -83,13 +83,21 @@ class Category extends Component
             || $this->band !== 'all' || $this->derby || $this->instant || $this->adjacent || $this->discount;
     }
 
-    /** Price-band bounds in minor units, or [null, null] for "all". */
+    /**
+     * Price-band bounds in minor units of the ACTIVE country's currency, or [null, null] for "all".
+     * Thresholds are 200 / 500 major units scaled by the currency exponent (never assume 2 decimals).
+     */
     protected function bandRange(): array
     {
+        $exp = (int) (app(CountryContext::class)->current()?->currency_exponent ?? 2);
+        $scale = 10 ** $exp;
+        $low = 200 * $scale;
+        $high = 500 * $scale;
+
         return match ($this->band) {
-            'value' => [null, 20000],
-            'mid' => [20001, 50000],
-            'premium' => [50001, null],
+            'value' => [null, $low],
+            'mid' => [$low + 1, $high],
+            'premium' => [$high + 1, null],
             default => [null, null],
         };
     }
