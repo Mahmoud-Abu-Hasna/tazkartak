@@ -67,4 +67,32 @@ class EventShowTest extends TestCase
             ->assertSee($r1)
             ->assertDontSee($g1);
     }
+
+    public function test_max_price_filter_uses_the_event_currency_exponent_kwd(): void
+    {
+        $event = Event::where('title_en', 'The Big Family Show')->with('country')->firstOrFail();
+        $this->assertSame(3, (int) $event->country->currency_exponent);
+        $prices = $event->listings()->where('status', 'accepted')->pluck('price_minor')->all();
+        $this->assertContains(44000, $prices); // 44 KWD offer
+
+        $ids = fn ($c) => $c->viewData('listings')->pluck('price_minor')->all();
+
+        $c = Livewire::test(Show::class, ['slug' => $event->slug])->set('maxPrice', 50);
+        $this->assertContains(44000, $ids($c));
+        $this->assertSame([], array_filter($ids($c), fn ($p) => $p > 50000));
+
+        $c->set('maxPrice', 43); // 43 KWD = 43000 minor: the 44 KWD offer is excluded
+        $this->assertNotContains(44000, $ids($c));
+    }
+
+    public function test_max_price_filter_still_works_for_sar_two_decimals(): void
+    {
+        $c = Livewire::test(Show::class, ['slug' => $this->slug()])->set('maxPrice', 500);
+        $prices = $c->viewData('listings')->pluck('price_minor')->all();
+        $this->assertContains(44000, $prices);  // 440 SAR
+        $this->assertNotContains(66000, $prices); // 660 SAR > 500
+
+        $c->set('maxPrice', 440);
+        $this->assertContains(44000, $c->viewData('listings')->pluck('price_minor')->all());
+    }
 }
