@@ -55,7 +55,10 @@ class Dashboard extends Component
             ->groupBy('currency')
             ->map(fn ($rows) => (int) $rows->sum($col));
 
-        $fees = $tx(Transaction::TYPE_FEE, null);
+        $fees = $txSums
+            ->filter(fn ($r) => $r->type === Transaction::TYPE_FEE && $r->status !== Transaction::STATUS_VOID)
+            ->groupBy('currency')
+            ->map(fn ($rows) => (int) $rows->sum('total'));
         $held = $tx(Transaction::TYPE_ESCROW_HOLD, Transaction::STATUS_PENDING);
         $releasable = $tx(Transaction::TYPE_ESCROW_HOLD, Transaction::STATUS_PENDING, 'releasable');
         $paidOut = $tx(Transaction::TYPE_PAYOUT, Transaction::STATUS_RELEASED);
@@ -132,6 +135,7 @@ class Dashboard extends Component
 
         $feeWin = Transaction::query()
             ->where('type', Transaction::TYPE_FEE)
+            ->where('status', '!=', Transaction::STATUS_VOID)
             ->where('created_at', '>=', $prevStart)
             ->selectRaw('currency')
             ->selectRaw('SUM(CASE WHEN created_at >= ? THEN amount_minor ELSE 0 END) as cur', [$start])

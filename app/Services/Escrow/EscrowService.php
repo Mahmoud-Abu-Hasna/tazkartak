@@ -32,6 +32,11 @@ class EscrowService
         DB::transaction(function () use ($order, $result, $gateway) {
             // Re-read + lock inside the transaction so two callbacks can't both settle.
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (in_array($order->status, [Order::STATUS_CANCELLED, Order::STATUS_REFUNDED], true)) {
+                // The order was closed (e.g. event cancelled) after the callback checked it but
+                // before settlement: the buyer WAS charged, so the caller must record a refund.
+                throw new \DomainException("Cannot hold funds on a {$order->status} order.");
+            }
             if ($order->status !== Order::STATUS_PENDING) {
                 return; // idempotent: already settled
             }
@@ -308,6 +313,11 @@ class EscrowService
         DB::transaction(function () use ($order, $result, $gateway) {
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             if ($order->status !== Order::STATUS_PENDING) {
+                // Order already closed (cancelled/refunded) but the gateway captured funds:
+                // record the charge as a pending refund instead of dropping it. No-op for
+                // settled orders (the same reference is already a paid Payment).
+                $this->refundDuplicateCapture($order, $result, $gateway);
+
                 return;
             }
 
@@ -344,6 +354,12 @@ class EscrowService
 
             if ($order->status !== Order::STATUS_PAID) {
                 throw new \DomainException("Cannot confirm attendance from {$order->status}.");
+            }
+
+            $cancelled = $order->items()->with('listing.event')->get()
+                ->contains(fn ($it) => $it->listing?->event?->isCancelled());
+            if ($cancelled) {
+                throw new \DomainException('The event was cancelled.');
             }
 
             // The event must actually have started before attendance can be confirmed.
@@ -385,6 +401,9 @@ class EscrowService
 
             $fallbackHours = (int) config('app.auto_attendance_after_event_hours', 72);
             $items = $order->items()->with('listing.event')->get();
+            if ($items->contains(fn ($it) => $it->listing?->event?->isCancelled())) {
+                return false; // cancelled event: left to the cancel/refund flow, never auto-attended
+            }
             $eligible = $items->isNotEmpty() && $items->every(function ($it) use ($fallbackHours) {
                 $start = $it->listing?->event?->starts_at;
 
@@ -418,6 +437,10 @@ class EscrowService
 
             if ($order->status !== Order::STATUS_ATTENDED) {
                 throw new \DomainException('Payout requires confirmed attendance.');
+            }
+
+            if ($order->items()->with('listing.event')->get()->contains(fn ($it) => $it->listing?->event?->isCancelled())) {
+                throw new \DomainException('No payout for a cancelled event.');
             }
 
             $hold = $order->transactions()
@@ -519,6 +542,12 @@ class EscrowService
                 ->where('status', Transaction::STATUS_PENDING)
                 ->update(['status' => Transaction::STATUS_VOID]);
 
+            // The buyer gets the full total back, so the platform fee + VAT is no longer revenue.
+            $order->transactions()
+                ->where('type', Transaction::TYPE_FEE)
+                ->where('status', '!=', Transaction::STATUS_VOID)
+                ->update(['status' => Transaction::STATUS_VOID]);
+
             $order->payments()
                 ->where('status', Payment::STATUS_PAID)
                 ->update(['status' => Payment::STATUS_REFUNDED]);
@@ -541,7 +570,8 @@ class EscrowService
 
     /**
      * Cancel an UNPAID (pending) order whose event was cancelled. Nothing was charged/held, so no
-     * refund row is written: any in-review manual payment is failed and the order → cancelled.
+     * refund row is written, EXCEPT when a manual payment is under review (money may have been
+     * sent): that gets a pending refund row, the payment is failed and the order → cancelled.
      * Any other order state is a no-op (returns false). Idempotent; re-checks state under lock.
      */
     public function cancelUnpaidForCancelledEvent(Order $order): bool
@@ -553,9 +583,23 @@ class EscrowService
                 return false;
             }
 
-            $order->payments()
-                ->where('status', Payment::STATUS_PENDING_REVIEW)
-                ->update(['status' => Payment::STATUS_FAILED]);
+            // A manual payment under review means the buyer may already have transferred money:
+            // leave a pending refund row so it surfaces on the Refunds page, not untracked.
+            if ($order->payments()->where('status', Payment::STATUS_PENDING_REVIEW)->exists()) {
+                Transaction::create([
+                    'order_id' => $order->id,
+                    'user_id' => $order->buyer_id,
+                    'type' => Transaction::TYPE_REFUND,
+                    'amount_minor' => $order->total_minor,
+                    'currency' => $order->currency,
+                    'status' => Transaction::STATUS_PENDING,
+                    'meta' => ['reason' => 'event_cancelled', 'manual' => true],
+                ]);
+
+                $order->payments()
+                    ->where('status', Payment::STATUS_PENDING_REVIEW)
+                    ->update(['status' => Payment::STATUS_FAILED]);
+            }
 
             $order->forceFill(['status' => Order::STATUS_CANCELLED])->save();
 
