@@ -301,6 +301,7 @@ class EscrowService
             ]);
 
             $order->forceFill(['status' => Order::STATUS_REFUNDED])->save();
+            $this->resolveOpenIssue($order); // same transaction: a voided order leaves the open-issue set
         });
     }
 
@@ -343,6 +344,7 @@ class EscrowService
             ]);
 
             $order->forceFill(['status' => Order::STATUS_REFUNDED])->save();
+            $this->resolveOpenIssue($order); // same transaction: a voided order leaves the open-issue set
         });
     }
 
@@ -596,6 +598,7 @@ class EscrowService
             ]);
 
             $order->forceFill(['status' => Order::STATUS_REFUNDED])->save();
+            $this->resolveOpenIssue($order); // same transaction: a voided order leaves the open-issue set
 
             return true;
         });
@@ -635,6 +638,7 @@ class EscrowService
             }
 
             $order->forceFill(['status' => Order::STATUS_CANCELLED])->save();
+            $this->resolveOpenIssue($order); // same transaction: a voided order leaves the open-issue set
 
             return true;
         });

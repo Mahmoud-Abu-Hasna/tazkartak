@@ -247,6 +247,90 @@ class UserTrustActionsTest extends TestCase
         $this->assertSame(Listing::STATUS_ACCEPTED, $listing->fresh()->status);
     }
 
+    // ---- review fixes ----
+
+    public function test_dismissed_report_cannot_be_refiled_and_payout_is_not_refrozen(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-01 10:00:00'));
+        $order = $this->paidOrder();
+        $this->startEvent($order, now()->subDays(10));
+
+        Livewire::actingAs($order->buyer)->test(Dashboard::class)->call('reportIssue', $order->id, 'First report here');
+        Livewire::actingAs($this->admin())->test(AdminDisputes::class)->call('resolveIssue', $order->id);
+        $before = $order->fresh();
+        $resolvedAt = $before->issue_resolved_at;
+        $this->assertNotNull($resolvedAt);
+
+        Carbon::setTestNow(Carbon::parse('2026-11-02 10:00:00'));
+        Livewire::actingAs($order->buyer)->test(Dashboard::class)
+            ->call('reportIssue', $order->id, 'Griefing second report');
+
+        $after = $order->fresh();
+        $this->assertSame('First report here', $after->issue_note);
+        $this->assertTrue($resolvedAt->equalTo($after->issue_resolved_at));
+        $this->assertFalse($after->hasOpenIssue());
+
+        $this->assertTrue(app(EscrowService::class)->autoConfirmAttendance($after));
+        Carbon::setTestNow(Carbon::parse('2026-11-20 10:00:00'));
+        app(EscrowService::class)->releasePayout($after->fresh());
+        $this->assertSame(Order::STATUS_RELEASED, $order->fresh()->status);
+    }
+
+    public function test_cancelling_event_resolves_open_issue_and_leaves_disputes_queue(): void
+    {
+        $order = $this->paidOrder();
+        Livewire::actingAs($order->buyer)->test(Dashboard::class)->call('reportIssue', $order->id, 'Event had a problem');
+        $this->assertTrue($order->fresh()->hasOpenIssue());
+        $this->assertTrue(Order::withOpenIssue()->whereKey($order->id)->exists());
+
+        Event::whereKey($order->items()->first()->listing->event_id)->update(['cancelled_at' => now()]);
+        $this->assertTrue(app(EscrowService::class)->refundForCancelledEvent($order));
+
+        $order->refresh();
+        $this->assertSame(Order::STATUS_REFUNDED, $order->status);
+        $this->assertNotNull($order->issue_resolved_at);
+        $this->assertFalse(Order::withOpenIssue()->whereKey($order->id)->exists());
+    }
+
+    public function test_attended_order_on_cancelled_event_shows_held_not_releasable(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-01 10:00:00'));
+        $order = $this->paidOrder();
+        $seller = $order->items()->first()->seller;
+        $this->startEvent($order, now()->subDay());
+        app(EscrowService::class)->confirmAttendance($order);
+        Event::whereKey($order->items()->first()->listing->event_id)->update(['cancelled_at' => now()]);
+
+        Carbon::setTestNow(Carbon::parse('2026-11-20 10:00:00'));
+        Livewire::actingAs($seller)->test(Dashboard::class, ['tab' => 'earnings'])
+            ->assertSeeHtml('data-earning-status="held"')
+            ->assertDontSeeHtml('data-earning-status="releasable"');
+    }
+
+    public function test_cannot_withdraw_listing_with_live_paid_order(): void
+    {
+        $order = $this->paidOrder();
+        $listing = $order->items()->first()->listing;
+        $listing->forceFill(['status' => Listing::STATUS_ACCEPTED])->save();
+
+        Livewire::actingAs($listing->seller)->test(Dashboard::class)->call('withdraw', $listing->id);
+        $this->assertSame(Listing::STATUS_ACCEPTED, $listing->fresh()->status);
+    }
+
+    public function test_expired_pending_reservation_does_not_block_withdraw_but_live_one_does(): void
+    {
+        $buyer = User::factory()->create(['is_buyer' => true]);
+        $listing = Listing::where('status', Listing::STATUS_ACCEPTED)->first();
+        $order = app(OrderService::class)->reserve($listing, $buyer);
+
+        Livewire::actingAs($listing->seller)->test(Dashboard::class)->call('withdraw', $listing->id);
+        $this->assertSame(Listing::STATUS_ACCEPTED, $listing->fresh()->status); // live reservation blocks
+
+        $order->forceFill(['reserved_until' => now()->subMinute()])->save();
+        Livewire::actingAs($listing->seller)->test(Dashboard::class)->call('withdraw', $listing->id);
+        $this->assertSame(Listing::STATUS_WITHDRAWN, $listing->fresh()->status);
+    }
+
     // ---- earnings ----
 
     public function test_seller_earnings_held_then_released_and_totals_per_currency(): void

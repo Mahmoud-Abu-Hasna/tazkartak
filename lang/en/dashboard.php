@@ -39,6 +39,7 @@ return [
         'report_cancel' => 'Cancel',
         'report_success' => 'Your report was sent. Our team will review it and the seller payout is on hold meanwhile.',
         'report_already' => 'A report is already open for this order.',
+        'report_closed' => 'The report on this order was already reviewed. If you have a new issue, please contact support.',
         'report_not_allowed' => 'You can only report a problem on a paid order.',
         'report_open' => 'Problem reported — under review',
     ],
@@ -59,10 +60,6 @@ return [
     'earnings' => [
         'heading' => 'My earnings',
         'empty' => 'No sales yet. Your sold tickets and payouts will appear here.',
-        'event' => 'Event',
-        'order' => 'Order',
-        'amount' => 'Your earnings',
-        'status' => 'Payout status',
         'available_at' => 'Available on',
         'released_at' => 'Paid on',
         'total_held' => 'Pending payout',
