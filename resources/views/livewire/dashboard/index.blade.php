@@ -126,6 +126,11 @@
                     <span class="material-symbols-outlined text-[18px]">check_circle</span>{{ session('order_status') }}
                 </div>
             @endif
+            @if (session('order_error'))
+                <div class="flex items-center gap-2 rounded-xl border border-error/30 bg-error-container/40 px-space-md py-space-sm text-label-md font-label-md text-on-error-container" role="alert">
+                    <span class="material-symbols-outlined text-[18px]">error</span>{{ session('order_error') }}
+                </div>
+            @endif
             @forelse ($orders as $order)
                 @php($paid = in_array($order->status, ['paid', 'attended', 'released'], true))
                 <div class="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-lg shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)]">
@@ -163,11 +168,15 @@
                     @endforeach
 
                     @if ($order->status === 'paid')
+                        {{-- Confirm-attendance is only offered once the event has started (server also guards). --}}
+                        @php($eventStarted = $order->items->contains(fn ($i) => $i->listing?->event?->starts_at?->isPast()))
                         <div class="flex items-center justify-between gap-space-sm border-t border-surface-variant/40 pt-space-sm">
                             <span class="flex items-center gap-1 text-label-md font-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">schedule</span>{{ __('dashboard.orders.awaiting_payout') }}</span>
-                            <button wire:click="confirmAttendance({{ $order->id }})" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-space-md py-2 text-label-md font-label-md font-bold text-on-primary transition-colors hover:bg-primary">
-                                <span class="material-symbols-outlined text-[18px]">how_to_reg</span>{{ __('dashboard.orders.confirm_attendance') }}
-                            </button>
+                            @if ($eventStarted)
+                                <button wire:click="confirmAttendance({{ $order->id }})" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-space-md py-2 text-label-md font-label-md font-bold text-on-primary transition-colors hover:bg-primary">
+                                    <span class="material-symbols-outlined text-[18px]">how_to_reg</span>{{ __('dashboard.orders.confirm_attendance') }}
+                                </button>
+                            @endif
                         </div>
                     @elseif ($order->status === 'released')
                         <div class="flex items-center gap-1 border-t border-surface-variant/40 pt-space-sm text-label-md font-label-md text-on-tertiary-fixed-variant">

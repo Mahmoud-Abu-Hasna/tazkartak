@@ -6,15 +6,15 @@
     $ev = $item?->listing?->event;
     $sector = $item?->listing?->sector;
     $fee = \App\Support\Money::of($o->service_fee_minor, $o->currency);
-    $secondsLeft = max(0, now()->diffInSeconds($o->reserved_until, false));
+    $secondsLeft = (int) max(0, now()->diffInSeconds($o->reserved_until, false));
     $steps = [1 => 'step1', 2 => 'step2', 3 => 'step3'];
     $activeStep = 2;
 @endphp
 
 <div class="flex w-full flex-col gap-space-lg py-space-md" dir="{{ $isRtl ? 'rtl' : 'ltr' }}"
      x-data="{ left: {{ $secondsLeft }}, tick: null,
-               get mm(){ return String(Math.floor(this.left/60)).padStart(2,'0') },
-               get ss(){ return String(this.left%60).padStart(2,'0') } }"
+               get mm(){ return String(Math.floor(this.left / 60)).padStart(2,'0') },
+               get ss(){ return String(Math.floor(this.left) % 60).padStart(2,'0') } }"
      x-init="tick = setInterval(() => { if (left > 0) left--; }, 1000)">
 
     {{-- Stepper + back --}}
