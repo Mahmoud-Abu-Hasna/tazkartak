@@ -88,6 +88,8 @@ return [
         'attention_sub' => 'أعمال بانتظار الفريق',
         'attention_listings' => 'عروض بانتظار المراجعة',
         'attention_disputes' => 'نزاعات مفتوحة',
+        'attention_manual' => 'مدفوعات يدوية بانتظار التأكيد',
+        'attention_refunds' => 'مبالغ استرداد معلّقة',
         'attention_releasable' => 'مبالغ جاهزة للتحرير',
         'attention_review' => 'مراجعة',
         'attention_urgent' => 'عاجل',

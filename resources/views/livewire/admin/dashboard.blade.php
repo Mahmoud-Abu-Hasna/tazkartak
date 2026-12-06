@@ -26,6 +26,7 @@
 
     // Releasable escrow: list each currency that has a non-zero releasable balance.
     $releasable = collect($money['escrow_releasable'] ?? [])->filter(fn ($m) => ! $m->isZero());
+    $refundsOutstanding = collect($money['refunds_outstanding'] ?? [])->filter(fn ($m) => ! $m->isZero());
     $releasableLabel = $releasable->map(fn ($m) => $m->format())->implode(' · ');
 
     $attention = array_values(array_filter([
@@ -40,6 +41,14 @@
         $releasable->isNotEmpty() ? [
             'icon' => 'account_balance_wallet', 'label' => 'attention_releasable', 'value' => $releasableLabel,
             'tone' => 'success', 'pill' => 'attention_ready', 'route' => 'admin.orders',
+        ] : null,
+        ($pendingManualPayments ?? 0) > 0 ? [
+            'icon' => 'price_check', 'label' => 'attention_manual', 'value' => (string) $pendingManualPayments,
+            'tone' => 'warn', 'pill' => 'attention_pending', 'route' => 'admin.manual-payments',
+        ] : null,
+        $refundsOutstanding->isNotEmpty() ? [
+            'icon' => 'currency_exchange', 'label' => 'attention_refunds', 'value' => $refundsOutstanding->map(fn ($m) => $m->format())->implode(' · '),
+            'tone' => 'error', 'pill' => 'attention_urgent', 'route' => 'admin.refunds',
         ] : null,
     ]));
 

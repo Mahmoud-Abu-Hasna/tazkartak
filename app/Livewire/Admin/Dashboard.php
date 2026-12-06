@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Listing;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Money;
@@ -205,6 +206,7 @@ class Dashboard extends Component
         return view('livewire.admin.dashboard', [
             // Used by the "needs attention" queue in the view.
             'pendingListings' => (int) ($listingCounts[Listing::STATUS_PENDING] ?? 0),
+            'pendingManualPayments' => Payment::where('status', Payment::STATUS_PENDING_REVIEW)->count(),
             'openDisputes' => (int) ($orderCounts[Order::STATUS_DISPUTED] ?? 0),
 
             'primaryCurrency' => $primaryCurrency, // string|null

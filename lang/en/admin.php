@@ -88,6 +88,8 @@ return [
         'attention_sub' => 'Work waiting on the team',
         'attention_listings' => 'Listings awaiting review',
         'attention_disputes' => 'Open disputes',
+        'attention_manual' => 'Manual payments awaiting confirmation',
+        'attention_refunds' => 'Refunds awaiting payout',
         'attention_releasable' => 'Escrow ready to release',
         'attention_review' => 'Review',
         'attention_urgent' => 'Urgent',
