@@ -8,6 +8,7 @@ return [
     'nav_listings' => 'Listing review',
     'nav_orders' => 'Orders & escrow',
     'nav_disputes' => 'Disputes',
+    'nav_refunds' => 'Refunds',
     'nav_events' => 'Events',
     'nav_payment_methods' => 'Payment Methods',
     'nav_manual_payments' => 'Payment confirmations',
@@ -163,6 +164,25 @@ return [
         'collected' => 'Collected',
         'state_pending' => 'Pending',
         'collected_msg' => 'Penalty marked as collected.',
+    ],
+
+    'refunds' => [
+        'title' => 'Outstanding refunds',
+        'subtitle' => 'Buyer refunds waiting to be paid back through the payment channel.',
+        'hint' => 'Refund the buyer through the gateway or bank, then press "Mark refunded" to close the entry.',
+        'empty' => 'No outstanding refunds.',
+        'buyer' => 'Buyer',
+        'reason' => 'Reason',
+        'created' => 'Created',
+        'reasons' => [
+            'unfulfilled_listing' => 'Unfulfilled listing',
+            'duplicate_payment' => 'Duplicate payment',
+            'event_cancelled' => 'Event cancelled',
+        ],
+        'mark_refunded' => 'Mark refunded',
+        'mark_refunded_help' => 'Records that the buyer has been refunded.',
+        'refunded_msg' => 'Refund marked as completed.',
+        'not_pending' => 'This refund is not pending.',
     ],
 
     'filters' => [

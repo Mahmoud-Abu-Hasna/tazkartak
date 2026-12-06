@@ -38,6 +38,7 @@
                     ['admin.listings', 'fact_check', 'nav_listings'],
                     ['admin.orders', 'receipt_long', 'nav_orders'],
                     ['admin.disputes', 'gavel', 'nav_disputes'],
+                    ['admin.refunds', 'currency_exchange', 'nav_refunds'],
                     ['admin.payment-methods', 'payments', 'nav_payment_methods'],
                     ['admin.manual-payments', 'price_check', 'nav_manual_payments'],
                 ],

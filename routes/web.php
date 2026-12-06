@@ -215,7 +215,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/listings', \App\Livewire\Admin\Listings::class)->name('listings');
     Route::get('/orders', \App\Livewire\Admin\Orders::class)->name('orders');
     Route::get('/disputes', \App\Livewire\Admin\Disputes::class)->name('disputes');
-    Route::get('/events', \App\Livewire\Admin\Events::class)->name('events');
+    Route::get('/refunds', \App\Livewire\Admin\Refunds::class)->name('refunds');
+    Route::get('/events',\App\Livewire\Admin\Events::class)->name('events');
     Route::get('/payment-methods', \App\Livewire\Admin\PaymentMethods::class)->name('payment-methods');
     Route::get('/manual-payments', \App\Livewire\Admin\ManualPayments::class)->name('manual-payments');
     Route::get('/geography', \App\Livewire\Admin\Geography::class)->name('geography');
