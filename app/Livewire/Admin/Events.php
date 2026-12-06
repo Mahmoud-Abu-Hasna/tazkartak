@@ -485,10 +485,20 @@ class Events extends Component
     {
         $event = $this->editingId ? Event::with(['sectors', 'venue'])->find($this->editingId) : null;
 
+        $events = $this->editingId !== null
+            ? Event::whereRaw('1=0')->paginate(20)
+            : $this->filteredEvents();
+
+        // Of the cancelled events on this page, which still have unsettled work (partial failure →
+        // re-run needed). Only cancelled rows are probed, so this is a handful of exists() checks.
+        $outstandingCancellationIds = collect($events->items())
+            ->filter(fn (Event $e) => $e->isCancelled() && $this->hasOutstandingCancellation($e))
+            ->pluck('id')
+            ->all();
+
         return view('livewire.admin.events', [
-            'events' => $this->editingId !== null
-                ? Event::whereRaw('1=0')->paginate(20)
-                : $this->filteredEvents(),
+            'events' => $events,
+            'outstandingCancellationIds' => $outstandingCancellationIds,
             'categories' => EventCategory::orderBy('sort_order')->get(),
             'countries' => Country::orderBy('id')->get()
                 ->map(fn ($c) => ['value' => $c->id, 'label' => trim(($c->flag ? $c->flag.' ' : '').($c->name ?: $c->code))])->all(),

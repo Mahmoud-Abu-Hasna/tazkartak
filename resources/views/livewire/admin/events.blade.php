@@ -72,19 +72,24 @@
                                     <td class="px-space-md py-3 font-semibold text-on-surface">{{ $ev->title }}</td>
                                     <td class="px-space-md py-3 text-on-surface-variant">{{ $ev->country?->flag }} {{ $ev->country?->code }}</td>
                                     <td class="px-space-md py-3 text-label-sm font-label-sm text-on-surface-variant">{{ $ev->starts_at?->isoFormat('D MMM YYYY') }}</td>
+                                    @php
+                                        $cancelIncomplete = in_array($ev->id, $outstandingCancellationIds, true);
+                                    @endphp
                                     <td class="px-space-md py-3">
-                                        @if ($ev->isCancelled())
+                                        @if ($ev->isCancelled() && $cancelIncomplete)
+                                            <x-admin.pill tone="warn" icon="hourglass_top">{{ __('admin.events.cancel_incomplete') }}</x-admin.pill>
+                                        @elseif ($ev->isCancelled())
                                             <x-admin.pill tone="error" icon="event_busy">{{ __('admin.events.cancelled') }}</x-admin.pill>
                                         @else
                                             <x-admin.pill :tone="$ev->status === 'published' ? 'success' : 'warn'">{{ __('admin.events.'.$ev->status) }}</x-admin.pill>
                                         @endif
                                     </td>
                                     <td class="px-space-md py-3 text-end">
-                                        @if ($ev->isCancelled())
+                                        @if ($ev->isCancelled() && $cancelIncomplete)
                                             <button wire:click="confirmCancelEvent({{ $ev->id }})" title="{{ __('admin.events.cancel_rerun_help') }}" class="me-1 inline-flex items-center gap-1 rounded-lg border border-secondary-container/50 bg-secondary-fixed/40 px-3 py-1.5 text-label-md font-label-md font-bold text-on-secondary-fixed hover:bg-secondary-fixed">
                                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>{{ __('admin.events.cancel_rerun') }}
                                             </button>
-                                        @else
+                                        @elseif (! $ev->isCancelled())
                                             <button wire:click="confirmCancelEvent({{ $ev->id }})" class="me-1 inline-flex items-center gap-1 rounded-lg bg-error-container/60 px-3 py-1.5 text-label-md font-label-md font-bold text-on-error-container hover:bg-error-container">
                                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_busy</span>{{ __('admin.events.cancel_event') }}
                                             </button>

@@ -281,6 +281,7 @@ return [
         'sector_extra' => 'Not in this layout',
         'cancel_event' => 'Cancel event',
         'cancelled' => 'Cancelled',
+        'cancel_incomplete' => 'Cancellation incomplete',
         'cancel_title' => 'Cancel this event?',
         'cancel_body' => 'All paid orders will be refunded to buyers (pending refund entries), unpaid orders cancelled and unsold listings withdrawn. Payouts already released to sellers and disputed orders are not touched. This cannot be undone.',
         'cancel_effects_title' => 'What happens',
