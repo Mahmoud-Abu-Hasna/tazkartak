@@ -7,6 +7,13 @@
         'released' => 'bg-primary-container text-on-primary',
         'cancelled' => 'bg-error-container text-on-error-container',
         'refunded' => 'bg-surface-container-high text-on-surface-variant',
+        'disputed' => 'bg-error-container text-on-error-container',
+    ];
+    $earningStatus = [
+        'held' => ['bg-secondary-fixed text-on-secondary-fixed', 'lock_clock'],
+        'releasable' => ['bg-primary-fixed text-on-primary-fixed-variant', 'hourglass_top'],
+        'released' => ['bg-tertiary-fixed text-on-tertiary-fixed-variant', 'check_circle'],
+        'voided' => ['bg-surface-container-high text-on-surface-variant line-through decoration-outline/50', 'block'],
     ];
     $listingStatus = [
         'pending_review' => 'bg-secondary-fixed text-on-secondary-fixed',
@@ -173,22 +180,33 @@
                     @if (in_array($order->status, ['paid', 'attended'], true))
                         <div class="flex flex-col gap-space-sm border-t border-surface-variant/40 pt-space-sm">
                             @if ($order->hasOpenIssue())
-                                <span class="flex items-center gap-1 text-label-md font-label-md text-secondary"><span class="material-symbols-outlined text-[18px]">report</span>{{ __('dashboard.orders.report_open') }}</span>
+                                <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-secondary-fixed px-3 py-1.5 text-label-md font-label-md font-bold text-on-secondary-fixed" role="status">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true" style="font-variation-settings:'FILL' 1;">flag</span>{{ __('dashboard.orders.report_open') }}
+                                </span>
                             @elseif ($reportingOrderId === $order->id)
-                                <form wire:submit="reportIssue({{ $order->id }}, $wire.reportReason)" class="flex flex-col gap-space-xs rounded-xl bg-surface-container-low p-space-md">
-                                    <h4 class="text-title-md font-title-md text-on-surface">{{ __('dashboard.orders.report_heading') }}</h4>
-                                    <p class="text-label-md font-label-md text-on-surface-variant">{{ __('dashboard.orders.report_help') }}</p>
-                                    <label class="text-label-md font-label-md font-semibold text-on-surface" for="report-{{ $order->id }}">{{ __('dashboard.orders.report_reason_label') }}</label>
-                                    <textarea wire:model="reportReason" id="report-{{ $order->id }}" rows="3" maxlength="1000" class="w-full rounded-xl bg-surface-container-lowest px-4 py-3 text-body-md font-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:outline-none @error('reportReason') ring-2 ring-error @enderror"></textarea>
-                                    @error('reportReason') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
-                                    <div class="flex items-center gap-space-sm">
-                                        <button type="submit" class="rounded-lg bg-error px-space-md py-2 text-label-md font-label-md font-bold text-on-error">{{ __('dashboard.orders.report_submit') }}</button>
-                                        <button type="button" wire:click="closeReport" class="rounded-lg bg-surface-container-high px-space-md py-2 text-label-md font-label-md font-bold text-primary">{{ __('dashboard.orders.report_cancel') }}</button>
+                                <form wire:submit="reportIssue({{ $order->id }}, $wire.reportReason)" class="flex flex-col gap-space-sm rounded-xl border border-outline-variant/40 bg-surface-container-low p-space-md" aria-labelledby="report-h-{{ $order->id }}">
+                                    <div class="flex flex-col gap-space-xs">
+                                        <h4 id="report-h-{{ $order->id }}" class="flex items-center gap-space-xs text-title-md font-title-md text-on-surface">
+                                            <span class="material-symbols-outlined text-[22px] text-secondary" aria-hidden="true">flag</span>{{ __('dashboard.orders.report_heading') }}
+                                        </h4>
+                                        <x-guarantee-badge size="sm" />
+                                        <p class="text-label-md font-label-md text-on-surface-variant">{{ __('dashboard.orders.report_help') }}</p>
+                                    </div>
+                                    <div class="flex flex-col gap-space-xs">
+                                        <label class="text-label-md font-label-md font-semibold text-on-surface" for="report-{{ $order->id }}">{{ __('dashboard.orders.report_reason_label') }}</label>
+                                        <textarea wire:model="reportReason" id="report-{{ $order->id }}" rows="4" maxlength="1000" @error('reportReason') aria-invalid="true" aria-describedby="report-err-{{ $order->id }}" @enderror class="w-full resize-y rounded-xl bg-surface-container-lowest px-4 py-3 text-body-md font-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:outline-none @error('reportReason') ring-2 ring-error @enderror"></textarea>
+                                        @error('reportReason') <p id="report-err-{{ $order->id }}" class="flex items-center gap-1 text-label-sm font-label-sm text-error" role="alert"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>{{ $message }}</p> @enderror
+                                    </div>
+                                    <div class="flex flex-col-reverse gap-space-sm sm:flex-row sm:items-center">
+                                        <button type="submit" wire:loading.attr="disabled" wire:target="reportIssue" class="inline-flex h-11 items-center justify-center gap-1 rounded-xl bg-error px-space-lg text-label-md font-label-md font-bold text-on-error transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 disabled:opacity-60">
+                                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>{{ __('dashboard.orders.report_submit') }}
+                                        </button>
+                                        <button type="button" wire:click="closeReport" class="inline-flex h-11 items-center justify-center rounded-xl bg-surface-container-high px-space-lg text-label-md font-label-md font-bold text-primary transition-colors hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">{{ __('dashboard.orders.report_cancel') }}</button>
                                     </div>
                                 </form>
                             @else
-                                <button type="button" wire:click="openReport({{ $order->id }})" class="inline-flex items-center gap-1 self-start rounded-lg bg-surface-container-high px-space-md py-2 text-label-md font-label-md font-bold text-error transition-colors hover:bg-surface-container-highest">
-                                    <span class="material-symbols-outlined text-[18px]">report</span>{{ __('dashboard.orders.report') }}
+                                <button type="button" wire:click="openReport({{ $order->id }})" class="inline-flex min-h-[40px] items-center gap-1 self-start rounded-lg px-space-sm py-2 text-label-md font-label-md font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span>{{ __('dashboard.orders.report') }}
                                 </button>
                             @endif
                         </div>
@@ -256,16 +274,18 @@
                     </div>
                     @if (in_array($listing->id, $withdrawableIds, true))
                         @if ($confirmingWithdrawId === $listing->id)
-                            <div class="flex flex-col gap-space-xs rounded-xl bg-error-container/30 p-space-sm" role="alertdialog">
-                                <p class="text-label-md font-label-md text-on-surface">{{ __('dashboard.listings.withdraw_confirm') }}</p>
-                                <div class="flex items-center gap-space-sm">
-                                    <button type="button" wire:click="withdraw({{ $listing->id }})" class="rounded-lg bg-error px-space-md py-2 text-label-md font-label-md font-bold text-on-error">{{ __('dashboard.listings.withdraw_yes') }}</button>
-                                    <button type="button" wire:click="cancelWithdraw" class="rounded-lg bg-surface-container-high px-space-md py-2 text-label-md font-label-md font-bold text-primary">{{ __('dashboard.listings.withdraw_cancel') }}</button>
+                            <div class="flex flex-col gap-space-sm rounded-xl border border-secondary-container/30 bg-secondary-fixed/40 p-space-md" role="alertdialog" aria-labelledby="wd-{{ $listing->id }}">
+                                <p id="wd-{{ $listing->id }}" class="flex items-start gap-space-xs text-label-md font-label-md text-on-secondary-fixed">
+                                    <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">undo</span>{{ __('dashboard.listings.withdraw_confirm') }}
+                                </p>
+                                <div class="flex flex-col-reverse gap-space-sm sm:flex-row sm:items-center">
+                                    <button type="button" wire:click="withdraw({{ $listing->id }})" wire:loading.attr="disabled" wire:target="withdraw" class="inline-flex h-11 items-center justify-center rounded-xl bg-primary-container px-space-lg text-label-md font-label-md font-bold text-on-primary transition-colors hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2 disabled:opacity-60">{{ __('dashboard.listings.withdraw_yes') }}</button>
+                                    <button type="button" wire:click="cancelWithdraw" class="inline-flex h-11 items-center justify-center rounded-xl bg-surface-container-lowest px-space-lg text-label-md font-label-md font-bold text-primary transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">{{ __('dashboard.listings.withdraw_cancel') }}</button>
                                 </div>
                             </div>
                         @else
-                            <button type="button" wire:click="askWithdraw({{ $listing->id }})" class="inline-flex items-center gap-1 self-start rounded-lg bg-surface-container-high px-space-md py-2 text-label-md font-label-md font-bold text-error hover:bg-surface-container-highest">
-                                <span class="material-symbols-outlined text-[18px]">undo</span>{{ __('dashboard.listings.withdraw') }}
+                            <button type="button" wire:click="askWithdraw({{ $listing->id }})" class="inline-flex min-h-[40px] items-center gap-1 self-start rounded-lg bg-surface-container-high px-space-md py-2 text-label-md font-label-md font-bold text-primary transition-colors hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">undo</span>{{ __('dashboard.listings.withdraw') }}
                             </button>
                         @endif
                     @endif
@@ -290,40 +310,60 @@
             @if ($earnings['totals'])
                 <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($earnings['totals'] as $cur => $t)
-                        <div class="flex flex-col gap-1 rounded-2xl bg-surface-container-lowest p-space-md shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)]">
-                            <span class="text-label-sm font-label-sm text-outline" dir="ltr">{{ $cur }}</span>
-                            <span class="text-label-md font-label-md text-on-surface-variant">{{ __('dashboard.earnings.total_held') }}</span>
-                            <span class="text-headline-sm font-headline-sm text-secondary-container">{{ $t['held']->format($locale) }}</span>
-                            <span class="text-label-md font-label-md text-on-surface-variant">{{ __('dashboard.earnings.total_released') }}</span>
-                            <span class="text-headline-sm font-headline-sm text-primary-container">{{ $t['released']->format($locale) }}</span>
+                        <div class="flex flex-col gap-space-sm rounded-2xl bg-surface-container-lowest p-space-md shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)]">
+                            <div class="flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1 text-label-md font-label-md font-bold text-primary-container">
+                                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+                                    <span dir="ltr">{{ $cur }}</span>
+                                </span>
+                            </div>
+                            <div class="flex flex-col rounded-xl bg-secondary-fixed/40 p-space-sm">
+                                <span class="flex items-center gap-1 text-label-sm font-label-sm text-on-secondary-fixed"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock_clock</span>{{ __('dashboard.earnings.total_held') }}</span>
+                                <span class="text-headline-sm font-headline-sm text-on-secondary-fixed">{{ $t['held']->format($locale) }}</span>
+                            </div>
+                            <div class="flex flex-col rounded-xl bg-tertiary-fixed/40 p-space-sm">
+                                <span class="flex items-center gap-1 text-label-sm font-label-sm text-on-tertiary-fixed-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>{{ __('dashboard.earnings.total_released') }}</span>
+                                <span class="text-headline-sm font-headline-sm text-on-tertiary-fixed-variant">{{ $t['released']->format($locale) }}</span>
+                            </div>
                         </div>
                     @endforeach
                 </div>
             @endif
 
+            @if (count($earnings['rows']) > 0)
+                <h2 class="text-title-md font-title-md text-primary-container">{{ __('dashboard.earnings.heading') }}</h2>
+            @endif
             @forelse ($earnings['rows'] as $row)
+                @php($pillSet = $earningStatus[$row->status] ?? ['bg-surface-container-high text-on-surface-variant', 'info'])
+                @php($pill = $pillSet[0])
+                @php($pillIcon = $pillSet[1])
                 <div class="flex flex-col gap-space-sm rounded-2xl bg-surface-container-lowest p-space-lg shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)] sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex flex-col gap-1">
+                    <div class="flex min-w-0 flex-col gap-1">
                         <span class="text-body-md font-body-md font-semibold text-on-surface">{{ $row->listing?->event?->matchTitle ?? '—' }}</span>
                         <span class="font-mono text-label-sm font-label-sm text-outline" dir="ltr">{{ $row->order?->order_number }}</span>
                         @if ($row->status === 'released' && $row->released_at)
-                            <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('dashboard.earnings.released_at') }}: {{ $row->released_at->locale($locale)->isoFormat('D MMM YYYY') }}</span>
+                            <span class="flex items-center gap-1 text-label-sm font-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">event_available</span>{{ __('dashboard.earnings.released_at') }}: {{ $row->released_at->locale($locale)->isoFormat('D MMM YYYY') }}</span>
                         @elseif (in_array($row->status, ['held', 'releasable'], true) && $row->available_at)
-                            <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('dashboard.earnings.available_at') }}: {{ $row->available_at->locale($locale)->isoFormat('D MMM YYYY') }}</span>
+                            <span class="flex items-center gap-1 text-label-sm font-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>{{ __('dashboard.earnings.available_at') }}: {{ $row->available_at->locale($locale)->isoFormat('D MMM YYYY') }}</span>
                         @endif
                         @if ($row->issue_open)
-                            <span class="text-label-sm font-label-sm text-secondary">{{ __('dashboard.earnings.issue_open') }}</span>
+                            <span class="inline-flex w-fit items-center gap-1 rounded-full bg-error-container/60 px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-error-container"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">flag</span>{{ __('dashboard.earnings.issue_open') }}</span>
                         @endif
                     </div>
-                    <div class="flex flex-col items-start gap-1 sm:items-end">
+                    <div class="flex flex-row items-center justify-between gap-1 sm:flex-col sm:items-end sm:justify-start">
                         <span class="text-title-md font-title-md font-bold text-primary-container">{{ $row->amount->format($locale) }}</span>
-                        <span class="rounded-full bg-surface-container-high px-2.5 py-0.5 text-label-md font-label-md text-on-surface-variant" data-earning-status="{{ $row->status }}">{{ __('dashboard.earnings.statuses.'.$row->status) }}</span>
+                        <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-label-md font-label-md font-semibold {{ $pill }}" data-earning-status="{{ $row->status }}"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">{{ $pillIcon }}</span>{{ __('dashboard.earnings.statuses.'.$row->status) }}</span>
                     </div>
                 </div>
             @empty
                 <div class="flex flex-col items-center gap-space-md rounded-2xl bg-surface-container-lowest p-space-xl text-center shadow-[0_4px_20px_-2px_rgba(36,20,66,0.05)]">
-                    <span class="material-symbols-outlined text-[32px] text-on-surface-variant">payments</span>
+                    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[32px]" aria-hidden="true">payments</span>
+                    </div>
                     <p class="max-w-md text-body-md font-body-md text-on-surface-variant">{{ __('dashboard.earnings.empty') }}</p>
+                    <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary transition-colors hover:bg-secondary">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>{{ __('dashboard.listings.new') }}
+                    </a>
                 </div>
             @endforelse
         </div>
