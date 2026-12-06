@@ -6,6 +6,8 @@ use App\Models\Event;
 use App\Models\Listing;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -50,7 +52,8 @@ class Wizard extends Component
         return match ($step) {
             1 => ['event_id' => ['required', 'exists:events,id']],
             2 => [
-                'event_sector_id' => ['required', 'exists:event_sectors,id'],
+                // The sector must belong to the chosen event (single-source sector codes).
+                'event_sector_id' => ['required', Rule::exists('event_sectors', 'id')->where('event_id', $this->event_id)],
                 'price' => ['required', 'numeric', 'min:1'],
                 'quantity' => ['required', 'integer', 'min:1', 'max:10'],
                 'is_adjacent' => ['boolean'],
@@ -86,7 +89,7 @@ class Wizard extends Component
         $this->validate($this->rulesForStep(2) + $this->rulesForStep(3));
 
         $event = $this->selectedEvent();
-        abort_unless($event && Event::published()->whereKey($event->id)->exists(), 404);
+        abort_unless($event && Event::published()->upcoming()->whereKey($event->id)->exists(), 404);
 
         $exponent = (int) ($event->country?->currency_exponent ?? 2);
         $priceMinor = (int) round($this->price * (10 ** $exponent));
@@ -95,30 +98,44 @@ class Wizard extends Component
         $perListingQty = $this->is_adjacent ? $this->quantity : 1;
         $seatAr = $this->seat_info ?: null;
 
-        DB::transaction(function () use ($event, $count, $perListingQty, $priceMinor, $currency, $seatAr) {
-            for ($i = 0; $i < $count; $i++) {
-                $path = $this->pdfs[$i]->store("event-{$event->id}", 'tickets');
+        // PDFs are written inside the transaction; track them so a rollback never leaves orphans.
+        $storedPaths = [];
 
-                Listing::create([
-                    'event_id' => $event->id,
-                    'event_sector_id' => $this->event_sector_id,
-                    'seller_id' => Auth::id(),
-                    'quantity' => $perListingQty,
-                    'is_adjacent' => $perListingQty > 1 && $this->is_adjacent,
-                    'price_minor' => $priceMinor,
-                    'currency' => $currency,
-                    'seat_info_ar' => $seatAr,
-                    'seat_info_en' => $seatAr,
-                    'pdf_path' => $path,
-                    'status' => Listing::STATUS_PENDING,
-                ]);
+        try {
+            DB::transaction(function () use ($event, $count, $perListingQty, $priceMinor, $currency, $seatAr, &$storedPaths) {
+                for ($i = 0; $i < $count; $i++) {
+                    $path = $this->pdfs[$i]->store("event-{$event->id}", 'tickets');
+                    $storedPaths[] = $path;
+
+                    Listing::create([
+                        'event_id' => $event->id,
+                        'event_sector_id' => $this->event_sector_id,
+                        'seller_id' => Auth::id(),
+                        'quantity' => $perListingQty,
+                        'is_adjacent' => $perListingQty > 1 && $this->is_adjacent,
+                        'price_minor' => $priceMinor,
+                        'currency' => $currency,
+                        // seat_info is ONE free-text field (user-entered, not translatable): both
+                        // locale columns receive the same text on purpose.
+                        'seat_info_ar' => $seatAr,
+                        'seat_info_en' => $seatAr,
+                        'pdf_path' => $path,
+                        'status' => Listing::STATUS_PENDING,
+                    ]);
+                }
+
+                // Becoming a seller the first time you list.
+                if (! Auth::user()->is_seller) {
+                    Auth::user()->forceFill(['is_seller' => true])->save();
+                }
+            });
+        } catch (\Throwable $e) {
+            if ($storedPaths) {
+                Storage::disk('tickets')->delete($storedPaths);
             }
 
-            // Becoming a seller the first time you list.
-            if (! Auth::user()->is_seller) {
-                Auth::user()->forceFill(['is_seller' => true])->save();
-            }
-        });
+            throw $e;
+        }
 
         $this->done = true;
     }

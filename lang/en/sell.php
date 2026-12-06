@@ -22,7 +22,7 @@ return [
     'quantity' => 'Number of tickets',
     'adjacent_q' => 'Seats are adjacent',
     'adjacent_hint' => 'Adjacent seats are listed as one order; separate seats are listed one ticket per listing.',
-    'seat_info' => 'Seat details (optional)',
+    'seat_info' => 'Seat details (optional, free text)',
     'seat_info_ph' => 'e.g. Row 6, seats 14 & 15',
 
     'step3_title' => 'Upload the original ticket file',
