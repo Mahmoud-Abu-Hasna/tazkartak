@@ -42,6 +42,12 @@ return [
         'report_closed' => 'The report on this order was already reviewed. If you have a new issue, please contact support.',
         'report_not_allowed' => 'You can only report a problem on a paid order.',
         'report_open' => 'Problem reported — under review',
+        'cancel' => 'Cancel this order',
+        'cancel_confirm' => 'Cancel this unpaid order? The seat hold is released and nothing is charged.',
+        'cancel_yes' => 'Yes, cancel order',
+        'cancel_keep' => 'Keep it',
+        'cancel_success' => 'Your pending order was cancelled. Nothing was charged.',
+        'cancel_not_allowed' => 'This order can no longer be cancelled here.',
     ],
 
     'listings' => [

@@ -3,6 +3,13 @@
 namespace Tests\Feature;
 
 use App\Livewire\Category;
+use App\Livewire\Dashboard\Index as DashboardIndex;
+use App\Models\Country;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Transaction;
+use App\Services\Checkout\OrderService;
+use App\Services\Escrow\EscrowService;
 use App\Livewire\Sell\Wizard;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -181,5 +188,112 @@ class StorefrontIntegrityTest extends TestCase
 
         $this->assertSame($before, Listing::count()); // rolled back
         $this->assertSame([], Storage::disk('tickets')->allFiles()); // PDF from listing #1 cleaned up
+    }
+
+    // ---- 5.5 U9 dashboard pagination / U10 buyer cancels a pending order -----------------
+
+    protected function pendingOrderFor(User $buyer): Order
+    {
+        $listing = Listing::where('status', Listing::STATUS_ACCEPTED)->firstOrFail();
+
+        return app(OrderService::class)->reserve($listing, $buyer);
+    }
+
+    public function test_dashboard_paginates_orders_and_listings(): void
+    {
+        $user = User::factory()->create(['is_seller' => true]);
+        $country = Country::firstOrFail();
+        foreach (range(1, 12) as $i) {
+            Order::create([
+                'order_number' => 'TK-T-'.$i, 'buyer_id' => $user->id, 'country_id' => $country->id,
+                'currency' => $country->currency_code, 'status' => Order::STATUS_PENDING,
+            ]);
+        }
+        $event = Event::firstOrFail();
+        foreach (range(1, 11) as $i) {
+            Listing::create([
+                'event_id' => $event->id, 'event_sector_id' => $event->sectors()->firstOrFail()->id,
+                'seller_id' => $user->id, 'quantity' => 1, 'price_minor' => 1000,
+                'currency' => $country->currency_code, 'status' => Listing::STATUS_PENDING,
+            ]);
+        }
+
+        $c = Livewire::actingAs($user)->test(DashboardIndex::class);
+        $this->assertCount(10, $c->viewData('orders')->items());
+        $this->assertTrue($c->viewData('orders')->hasPages());
+        $this->assertSame(12, $c->viewData('ordersTotal'));
+        $this->assertCount(10, $c->viewData('listings')->items());
+        $this->assertSame(11, $c->viewData('listingsTotal'));
+
+        $c->set('paginators.ordersPage', 2);
+        $this->assertCount(2, $c->viewData('orders')->items());
+    }
+
+    public function test_buyer_cancels_own_pending_order_with_no_money_movement_and_seat_freed(): void
+    {
+        $buyer = User::factory()->create();
+        $order = $this->pendingOrderFor($buyer);
+        $listingId = $order->items()->value('listing_id');
+        $payment = Payment::create([
+            'order_id' => $order->id, 'gateway' => 'manual_bank', 'method_code' => 'bank_transfer',
+            'amount_minor' => $order->total_minor, 'currency' => $order->currency,
+            'status' => Payment::STATUS_PENDING_REVIEW,
+        ]);
+        $txBefore = Transaction::count();
+
+        Livewire::actingAs($buyer)->test(DashboardIndex::class)
+            ->call('cancelPendingOrder', $order->id);
+
+        $this->assertSame(Order::STATUS_CANCELLED, $order->fresh()->status);
+        $this->assertSame(Payment::STATUS_FAILED, $payment->fresh()->status);
+        $this->assertSame($txBefore, Transaction::count()); // no ledger movement
+        $this->assertSame(Listing::STATUS_ACCEPTED, Listing::find($listingId)->status); // never sold
+
+        // Seat freed: another buyer can now reserve the same listing.
+        $other = User::factory()->create();
+        $again = app(OrderService::class)->reserve(Listing::find($listingId), $other);
+        $this->assertSame(Order::STATUS_PENDING, $again->status);
+    }
+
+    public function test_non_owner_cannot_cancel_a_pending_order(): void
+    {
+        $order = $this->pendingOrderFor(User::factory()->create());
+        $intruder = User::factory()->create();
+
+        Livewire::actingAs($intruder)->test(DashboardIndex::class)
+            ->call('cancelPendingOrder', $order->id)
+            ->assertStatus(404);
+
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
+    }
+
+    public function test_paid_and_attended_orders_are_not_cancellable_by_the_buyer(): void
+    {
+        $buyer = User::factory()->create();
+        $escrow = app(EscrowService::class);
+
+        foreach ([Order::STATUS_PAID, Order::STATUS_ATTENDED] as $status) {
+            $order = $this->pendingOrderFor($buyer);
+            $order->forceFill(['status' => $status])->save();
+
+            $this->assertFalse($escrow->cancelPendingByBuyer($order));
+            Livewire::actingAs($buyer)->test(DashboardIndex::class)->call('cancelPendingOrder', $order->id);
+            $this->assertSame($status, $order->fresh()->status);
+
+            $order->forceFill(['status' => Order::STATUS_CANCELLED])->save(); // free the listing for next loop
+        }
+    }
+
+    public function test_pending_order_with_a_paid_or_initiated_payment_is_not_cancelled(): void
+    {
+        $buyer = User::factory()->create();
+        $order = $this->pendingOrderFor($buyer);
+        Payment::create([
+            'order_id' => $order->id, 'gateway' => 'myfatoorah', 'amount_minor' => $order->total_minor,
+            'currency' => $order->currency, 'status' => Payment::STATUS_INITIATED,
+        ]);
+
+        $this->assertFalse(app(EscrowService::class)->cancelPendingByBuyer($order));
+        $this->assertSame(Order::STATUS_PENDING, $order->fresh()->status);
     }
 }

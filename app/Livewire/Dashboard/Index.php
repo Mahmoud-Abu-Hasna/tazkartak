@@ -16,10 +16,13 @@ use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
 class Index extends Component
 {
+    use WithPagination;
+
     /** Active tab — bound to the URL so tabs are shareable/back-button friendly. */
     #[Url]
     public string $tab = 'orders';
@@ -38,6 +41,9 @@ class Index extends Component
     // Buyer "report a problem" modal state
     public ?int $reportingOrderId = null;
     public string $reportReason = '';
+
+    // Buyer "cancel pending order" inline-confirm state
+    public ?int $confirmingCancelOrderId = null;
 
     // Seller "withdraw listing" inline-confirm state
     public ?int $confirmingWithdrawId = null;
@@ -127,6 +133,33 @@ class Index extends Component
 
             session()->flash('order_status', __('dashboard.orders.attendance_done'));
         }
+    }
+
+    /** Buyer asks to cancel an abandoned pending order (inline confirm, owner-only). */
+    public function askCancelOrder(int $orderId): void
+    {
+        $this->confirmingCancelOrderId = Auth::user()->orders()
+            ->where('status', Order::STATUS_PENDING)->whereKey($orderId)->firstOrFail()->id;
+    }
+
+    public function keepOrder(): void
+    {
+        $this->confirmingCancelOrderId = null;
+    }
+
+    /** Buyer cancels their own PENDING order (no money moved — state change lives in EscrowService). */
+    public function cancelPendingOrder(int $orderId, \App\Services\Escrow\EscrowService $escrow): void
+    {
+        $order = Auth::user()->orders()->whereKey($orderId)->firstOrFail(); // owner scope
+        $this->confirmingCancelOrderId = null;
+
+        if ($escrow->cancelPendingByBuyer($order)) {
+            session()->flash('order_status', __('dashboard.orders.cancel_success'));
+
+            return;
+        }
+
+        session()->flash('order_error', __('dashboard.orders.cancel_not_allowed'));
     }
 
     public function openReport(int $orderId): void
@@ -342,9 +375,16 @@ class Index extends Component
 
         return view('livewire.dashboard.index', [
             'user' => $user,
-            'orders' => $user->orders()->with(['items.listing.event.venue.city', 'items.listing.sector', 'payments'])->latest()->get(),
-            'listings' => $listings = $user->listings()->with('event')->latest()->get(),
-            'withdrawableIds' => $this->withdrawableIds($listings),
+            // Distinct page names so the two paginators never collide.
+            'orders' => $user->orders()->with(['items.listing.event.venue.city', 'items.listing.sector', 'payments'])
+                ->latest()->paginate(10, ['*'], 'ordersPage'),
+            'listings' => $listings = $user->listings()->with('event')->latest()->paginate(10, ['*'], 'listingsPage'),
+            // Whole-account counts for the tab badges / stat cards (the paginators only hold one page).
+            'ordersTotal' => $user->orders()->count(),
+            'listingsTotal' => $user->listings()->count(),
+            'upcomingCount' => $user->orders()->whereIn('status', [Order::STATUS_PAID, Order::STATUS_ATTENDED])->count(),
+            'activeListingsCount' => $user->listings()->whereIn('status', [Listing::STATUS_PENDING, Listing::STATUS_ACCEPTED])->count(),
+            'withdrawableIds' => $this->withdrawableIds($listings->getCollection()),
             'earnings' => ($user->is_seller && $this->tab === 'earnings') ? $this->earnings($user) : null,
             'countries' => Country::where('is_active', true)->orderBy('sort_order')->get(),
             'cities' => $this->country_id

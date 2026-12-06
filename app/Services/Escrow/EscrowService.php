@@ -234,6 +234,51 @@ class EscrowService
     }
 
     /**
+     * Buyer abandons their own PENDING order (e.g. a manual-payment hold they no longer want).
+     * No money moved: nothing was ever paid or held, so there is no ledger row to write. Under a
+     * row lock it only acts on a still-`pending` order that has NO paid/initiated/refunded payment
+     * (a gateway charge in flight must resolve via its webhook, never be orphaned here): a
+     * pending_review manual payment is failed, the order is cancelled and the seat hold released
+     * (reserved_until = now) so the listing returns to the market. Paid/attended/held orders are
+     * never touched. Returns false (no-op) when the order is not cancellable. Ownership is the
+     * caller's job (scope via the buyer's own orders()).
+     */
+    public function cancelPendingByBuyer(Order $order): bool
+    {
+        return DB::transaction(function () use ($order): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->status !== Order::STATUS_PENDING) {
+                return false;
+            }
+
+            $payments = Payment::where('order_id', $order->id)->lockForUpdate()->get();
+
+            $blocking = [Payment::STATUS_PAID, Payment::STATUS_INITIATED, Payment::STATUS_REFUNDED];
+            if ($payments->contains(fn (Payment $p) => in_array($p->status, $blocking, true))) {
+                return false;
+            }
+
+            foreach ($payments->where('status', Payment::STATUS_PENDING_REVIEW) as $payment) {
+                $payment->forceFill([
+                    'status' => Payment::STATUS_FAILED,
+                    'raw_response' => array_merge((array) $payment->raw_response, [
+                        'cancelled_by_buyer_at' => now()->toIso8601String(),
+                        'note' => 'cancelled_by_buyer',
+                    ]),
+                ])->save();
+            }
+
+            $order->forceFill([
+                'status' => Order::STATUS_CANCELLED,
+                'reserved_until' => now(), // free the seat immediately
+            ])->save();
+
+            return true;
+        });
+    }
+
+    /**
      * Admin rejects a manual payment (not received / invalid proof). No money moved: the
      * payment fails and the order is cancelled; the listing was never sold so it simply
      * returns to the market once the hold is dropped. Idempotent.

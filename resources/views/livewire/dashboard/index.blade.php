@@ -23,8 +23,8 @@
         'withdrawn' => 'bg-surface-container-high text-on-surface-variant',
     ];
     $tabs = [
-        'orders' => ['receipt_long', $orders->count()],
-        'listings' => ['sell', $listings->count()],
+        'orders' => ['receipt_long', $ordersTotal],
+        'listings' => ['sell', $listingsTotal],
         'profile' => ['manage_accounts', null],
         'rewards' => ['loyalty', null],
     ];
@@ -92,8 +92,8 @@
     {{-- Quick stats --}}
     <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
         @php
-            $upcoming = $orders->whereIn('status', ['paid', 'attended'])->count();
-            $activeListings = $listings->whereIn('status', ['pending_review', 'accepted'])->count();
+            $upcoming = $upcomingCount;
+            $activeListings = $activeListingsCount;
             $cards = [
                 ['confirmation_number', $upcoming, __('dashboard.tabs.orders')],
                 ['storefront', $activeListings, __('dashboard.listings.heading')],
@@ -212,6 +212,25 @@
                         </div>
                     @endif
 
+                    @if ($order->status === 'pending')
+                        {{-- Buyer may abandon a pending order (no money moved; server re-checks ownership + state). --}}
+                        <div class="flex flex-col gap-space-sm border-t border-surface-variant/40 pt-space-sm">
+                            @if ($confirmingCancelOrderId === $order->id)
+                                <div class="flex flex-col gap-space-sm rounded-xl border border-secondary-container/30 bg-secondary-fixed/40 p-space-md" role="alertdialog" aria-labelledby="co-{{ $order->id }}">
+                                    <p id="co-{{ $order->id }}" class="text-label-md font-label-md text-on-secondary-fixed">{{ __('dashboard.orders.cancel_confirm') }}</p>
+                                    <div class="flex flex-col-reverse gap-space-sm sm:flex-row sm:items-center">
+                                        <button type="button" wire:click="cancelPendingOrder({{ $order->id }})" wire:loading.attr="disabled" wire:target="cancelPendingOrder" class="inline-flex h-11 items-center justify-center rounded-xl bg-primary-container px-space-lg text-label-md font-label-md font-bold text-on-primary transition-colors hover:bg-primary disabled:opacity-60">{{ __('dashboard.orders.cancel_yes') }}</button>
+                                        <button type="button" wire:click="keepOrder" class="inline-flex h-11 items-center justify-center rounded-xl bg-surface-container-lowest px-space-lg text-label-md font-label-md font-bold text-primary transition-colors hover:bg-surface-container-high">{{ __('dashboard.orders.cancel_keep') }}</button>
+                                    </div>
+                                </div>
+                            @else
+                                <button type="button" wire:click="askCancelOrder({{ $order->id }})" class="inline-flex min-h-[40px] items-center gap-1 self-start rounded-lg px-space-sm py-2 text-label-md font-label-md font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-error">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>{{ __('dashboard.orders.cancel') }}
+                                </button>
+                            @endif
+                        </div>
+                    @endif
+
                     @if ($order->status === 'paid')
                         {{-- Confirm-attendance is only offered once the event has started (server also guards). --}}
                         @php($eventStarted = $order->items->contains(fn ($i) => $i->listing?->event?->starts_at?->isPast()))
@@ -240,6 +259,9 @@
                     </a>
                 </div>
             @endforelse
+            @if ($orders->hasPages())
+                <div class="mt-space-sm">{{ $orders->links() }}</div>
+            @endif
         </div>
     @endif
 
