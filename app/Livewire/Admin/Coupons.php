@@ -114,7 +114,7 @@ class Coupons extends Component
         }
         if ($this->min_subtotal !== '') {
             $minMinor = self::majorToMinor($this->min_subtotal, $currency);
-            if ($minMinor === null) {
+            if ($minMinor === null || $minMinor > 4294967295) {
                 $this->addError('min_subtotal', __('admin.coupons.invalid_amount'));
 
                 return;

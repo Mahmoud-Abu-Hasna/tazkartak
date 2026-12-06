@@ -50,6 +50,28 @@ class AdminContactMessagesTest extends TestCase
             ->set('filter', 'handled')->assertSee($msg->reference);
     }
 
+    public function test_mark_handled_syncs_status_and_is_idempotent(): void
+    {
+        $msg = ContactMessage::create([
+            'name' => 'A', 'email' => 'a@example.com', 'subject' => 'other',
+            'message' => 'Hello there, this is a test message.', 'reference' => 'TZ-TEST-1',
+            'status' => ContactMessage::STATUS_NEW,
+        ]);
+        $admin = User::where('is_admin', true)->firstOrFail();
+        $other = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($admin)->test(ContactMessages::class)->call('markHandled', $msg->id);
+        $first = $msg->fresh();
+        $this->assertTrue($first->is_handled);
+        $this->assertSame(ContactMessage::STATUS_HANDLED, $first->status);
+
+        $this->travel(2)->hours();
+        Livewire::actingAs($other)->test(ContactMessages::class)->call('markHandled', $msg->id);
+        $second = $msg->fresh();
+        $this->assertEquals($first->handled_at, $second->handled_at);
+        $this->assertSame($admin->id, $second->handled_by);
+    }
+
     public function test_inbox_is_admin_only(): void
     {
         $this->actingAs(User::factory()->create())->get(route('admin.contact-messages'))->assertForbidden();

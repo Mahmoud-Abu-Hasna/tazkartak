@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ContactMessage extends Model
 {
     public const STATUS_NEW = 'new';
+    public const STATUS_HANDLED = 'handled';
 
     protected $fillable = [
         'user_id', 'country_id', 'name', 'email', 'phone',

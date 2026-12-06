@@ -42,6 +42,25 @@ class AdminOrdersReleasableFilterTest extends TestCase
         return $order->fresh();
     }
 
+    public function test_open_issue_order_is_listed_as_releasable_but_not_auto_released(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-01 10:00:00'));
+        $order = $this->paidOrder(Listing::where('status', Listing::STATUS_ACCEPTED)->firstOrFail());
+        Event::whereKey($order->items()->first()->listing->event_id)->update(['starts_at' => now()->subDay()]);
+        app(EscrowService::class)->confirmAttendance($order);
+        $order->forceFill(['issue_reported_at' => now(), 'issue_resolved_at' => null, 'issue_note' => 'x'])->save();
+
+        Carbon::setTestNow(Carbon::parse('2026-11-20 10:00:00'));
+        $admin = User::where('is_admin', true)->firstOrFail();
+        $ids = Livewire::actingAs($admin)->test(AdminOrders::class)
+            ->set('statusFilter', 'releasable')->viewData('orders')->pluck('id')->all();
+        $this->assertContains($order->id, $ids);
+
+        $this->artisan('escrow:release-due')->assertSuccessful();
+        $this->assertNotSame(Order::STATUS_RELEASED, $order->fresh()->status);
+        $this->assertSame(0, $order->transactions()->where('type', 'payout')->count());
+    }
+
     public function test_releasable_filter_returns_exactly_attended_orders_with_a_due_hold(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-11-01 10:00:00'));

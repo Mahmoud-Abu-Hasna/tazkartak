@@ -12,7 +12,7 @@ class Coupon extends Model
 
     protected $fillable = [
         'code', 'type', 'value', 'currency', 'min_subtotal_minor',
-        'starts_at', 'expires_at', 'max_redemptions', 'redeemed_count', 'is_active',
+        'starts_at', 'expires_at', 'max_redemptions', 'is_active',
     ];
 
     protected $casts = [

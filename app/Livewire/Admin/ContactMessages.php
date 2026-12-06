@@ -41,6 +41,7 @@ class ContactMessages extends Component
 
         if (! $msg->is_handled) {
             $msg->forceFill([
+                'status' => ContactMessage::STATUS_HANDLED,
                 'is_handled' => true,
                 'handled_at' => now(),
                 'handled_by' => Auth::id(),

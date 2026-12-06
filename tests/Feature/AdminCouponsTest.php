@@ -105,6 +105,38 @@ class AdminCouponsTest extends TestCase
         $this->assertSame(50, $fresh->max_redemptions);
     }
 
+    public function test_over_cap_min_subtotal_is_rejected_not_stored(): void
+    {
+        Livewire::actingAs($this->admin())->test(AdminCoupons::class)->call('create')
+            ->set('code', 'HUGEMIN')->set('type', 'percent')->set('value', '10')
+            ->set('currency', 'SAR')->set('min_subtotal', '99999999999999999999')
+            ->call('save')->assertHasErrors(['min_subtotal']);
+        $this->assertNull(Coupon::findByCode('HUGEMIN'));
+
+        // 42949672.96 SAR = 4294967296 minor, one over the cap.
+        Livewire::actingAs($this->admin())->test(AdminCoupons::class)->call('create')
+            ->set('code', 'HUGEMIN')->set('type', 'percent')->set('value', '10')
+            ->set('currency', 'SAR')->set('min_subtotal', '42949672.96')
+            ->call('save')->assertHasErrors(['min_subtotal']);
+        $this->assertNull(Coupon::findByCode('HUGEMIN'));
+    }
+
+    public function test_fixed_value_just_over_cap_is_rejected(): void
+    {
+        Livewire::actingAs($this->admin())->test(AdminCoupons::class)->call('create')
+            ->set('code', 'HUGEFIX')->set('type', 'fixed')->set('currency', 'SAR')
+            ->set('value', '42949672.96')
+            ->call('save')->assertHasErrors(['value']);
+        $this->assertNull(Coupon::findByCode('HUGEFIX'));
+    }
+
+    public function test_redeemed_count_is_not_mass_assignable(): void
+    {
+        $this->assertNotContains('redeemed_count', (new Coupon)->getFillable());
+        $c = Coupon::create(['code' => 'MASS1', 'type' => 'percent', 'value' => 5, 'redeemed_count' => 9]);
+        $this->assertSame(0, (int) $c->fresh()->redeemed_count);
+    }
+
     public function test_major_minor_conversion_respects_currency_exponent(): void
     {
         $this->assertSame(1250, AdminCoupons::majorToMinor('12.5', 'SAR'));
