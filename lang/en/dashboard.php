@@ -9,6 +9,7 @@ return [
         'listings' => 'My Listings',
         'profile' => 'My Profile',
         'rewards' => 'Rewards',
+        'earnings' => 'My Earnings',
     ],
 
     'verify_banner' => [
@@ -30,12 +31,49 @@ return [
         'awaiting_confirmation' => 'Awaiting payment confirmation',
         'awaiting_payout' =>'Awaiting payout to seller',
         'payout_released' => 'Paid out to seller',
+        'report' => 'Report a problem',
+        'report_heading' => 'Report a problem with this order',
+        'report_help' => 'Tell us what went wrong (for example the ticket was rejected at the gate). Our team will review it; the seller payout is paused until then.',
+        'report_reason_label' => 'What went wrong?',
+        'report_submit' => 'Send report',
+        'report_cancel' => 'Cancel',
+        'report_success' => 'Your report was sent. Our team will review it and the seller payout is on hold meanwhile.',
+        'report_already' => 'A report is already open for this order.',
+        'report_not_allowed' => 'You can only report a problem on a paid order.',
+        'report_open' => 'Problem reported — under review',
     ],
 
     'listings' => [
         'heading' => 'My Listings',
         'empty' => "You haven't listed any tickets for sale yet.",
         'new' => 'List a ticket',
+        'withdraw' => 'Withdraw listing',
+        'withdraw_confirm' => 'Withdraw this listing? It will no longer be offered for sale.',
+        'withdraw_yes' => 'Yes, withdraw',
+        'withdraw_cancel' => 'Keep it',
+        'withdraw_success' => 'Your listing has been withdrawn.',
+        'withdraw_not_allowed' => 'This listing can no longer be withdrawn.',
+        'withdraw_has_order' => 'This listing has an order in progress and cannot be withdrawn.',
+    ],
+
+    'earnings' => [
+        'heading' => 'My earnings',
+        'empty' => 'No sales yet. Your sold tickets and payouts will appear here.',
+        'event' => 'Event',
+        'order' => 'Order',
+        'amount' => 'Your earnings',
+        'status' => 'Payout status',
+        'available_at' => 'Available on',
+        'released_at' => 'Paid on',
+        'total_held' => 'Pending payout',
+        'total_released' => 'Paid out',
+        'issue_open' => 'Buyer reported a problem — under review',
+        'statuses' => [
+            'held' => 'Held in escrow',
+            'releasable' => 'Ready for release',
+            'released' => 'Released',
+            'voided' => 'Voided',
+        ],
     ],
 
     'profile' => [
