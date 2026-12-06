@@ -5,6 +5,7 @@ namespace App\Livewire\Admin;
 use App\Livewire\Admin\Concerns\WithLocationFilters;
 use App\Models\Order;
 use App\Services\Escrow\EscrowService;
+use Illuminate\Support\Facades\Log;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -28,8 +29,29 @@ class Orders extends Component
             $escrow->{$method}($order);
             session()->flash('admin_status', __("admin.orders.$successKey"));
         } catch (\DomainException $e) {
-            session()->flash('admin_error', __('admin.orders.action_failed', ['reason' => $e->getMessage()]));
+            // Log the real (English, internal) reason; only ever show a translated, operator-safe message.
+            Log::warning('Admin order action refused', ['order_id' => $order->id, 'action' => $method, 'reason' => $e->getMessage()]);
+            session()->flash('admin_error', __('admin.orders.'.$this->errorKey($e)));
         }
+    }
+
+    /** Map an EscrowService guard exception to a stable translated key (never echo the message). */
+    protected function errorKey(\DomainException $e): string
+    {
+        $m = $e->getMessage();
+
+        return match (true) {
+            $m === 'Payout requires confirmed attendance.' => 'payout_needs_attendance',
+            $m === 'No payout while a buyer-reported issue is open.' => 'payout_blocked_issue',
+            $m === 'No payout for a cancelled event.',
+            $m === 'The event was cancelled.' => 'event_cancelled',
+            $m === 'Payout window has not elapsed yet.' => 'payout_not_due',
+            $m === 'The attendance fallback window has not elapsed yet.' => 'attendance_not_due',
+            $m === 'The event has not started yet.' => 'event_not_started',
+            str_starts_with($m, 'Cannot confirm attendance from'),
+            str_starts_with($m, 'Cannot flag double-use from') => 'attendance_bad_state',
+            default => 'action_failed',
+        };
     }
 
     public function confirmAttendance(int $id, EscrowService $escrow): void

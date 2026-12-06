@@ -148,7 +148,14 @@ return [
         'flagged_msg' => 'Double-use recorded and the penalty applied.',
         'payout_available' => 'Ready to release',
         'payout_window' => 'Releasable after :date',
-        'action_failed' => 'Action failed: :reason',
+        'action_failed' => 'The action could not be completed.',
+        'payout_needs_attendance' => 'Payout is blocked until attendance is confirmed.',
+        'payout_blocked_issue' => 'Payout is blocked while a buyer-reported issue is open.',
+        'event_cancelled' => 'This event was cancelled; the action is not allowed.',
+        'payout_not_due' => 'The payout window has not elapsed yet.',
+        'attendance_not_due' => 'The attendance fallback window has not elapsed yet.',
+        'event_not_started' => 'The event has not started yet.',
+        'attendance_bad_state' => 'This order is not in a state that allows this action.',
     ],
 
     'disputes' => [

@@ -67,6 +67,30 @@ class AdminEscrowTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_refused_admin_actions_flash_translated_messages_not_raw_exception_text(): void
+    {
+        $order = $this->paidOrder();
+
+        foreach (['en', 'ar'] as $locale) {
+            $this->app->setLocale($locale);
+
+            // Paid but attendance not confirmed -> payout refused.
+            Livewire::actingAs($this->admin())->test(AdminOrders::class)
+                ->call('releasePayout', $order->id)
+                ->assertSee(__('admin.orders.payout_needs_attendance'))
+                ->assertDontSee('Payout requires')
+                ->assertDontSee('DomainException');
+        }
+
+        // Wrong-state guard -> translated, no English exception text.
+        $this->app->setLocale('en');
+        $order->update(['status' => Order::STATUS_RELEASED]);
+        Livewire::actingAs($this->admin())->test(AdminOrders::class)
+            ->call('flagDoubleUse', $order->id)
+            ->assertSee(__('admin.orders.attendance_bad_state'))
+            ->assertDontSee('Cannot flag');
+    }
+
     public function test_admin_flags_double_use_and_collects_the_penalty(): void
     {
         $order = $this->paidOrder();

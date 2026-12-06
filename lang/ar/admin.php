@@ -148,7 +148,14 @@ return [
         'flagged_msg' => 'تم تسجيل مخالفة الاستخدام المزدوج وتطبيق الغرامة.',
         'payout_available' => 'جاهز للتحرير',
         'payout_window' => 'التحرير متاح بعد :date',
-        'action_failed' => 'تعذّر تنفيذ الإجراء: :reason',
+        'action_failed' => 'تعذّر تنفيذ الإجراء.',
+        'payout_needs_attendance' => 'لا يمكن تحرير المبلغ قبل تأكيد الحضور.',
+        'payout_blocked_issue' => 'لا يمكن تحرير المبلغ أثناء وجود بلاغ مفتوح من المشتري.',
+        'event_cancelled' => 'تم إلغاء هذه الفعالية؛ الإجراء غير مسموح.',
+        'payout_not_due' => 'لم تنتهِ نافذة التحويل بعد.',
+        'attendance_not_due' => 'لم تنتهِ مهلة التأكيد التلقائي للحضور بعد.',
+        'event_not_started' => 'لم تبدأ الفعالية بعد.',
+        'attendance_bad_state' => 'حالة الطلب لا تسمح بهذا الإجراء.',
     ],
 
     'disputes' => [
