@@ -122,6 +122,7 @@ return [
     ],
 
     'orders' => [
+        'filter_releasable' => 'Releasable now',
         'hint' => 'Confirm attendance starts the 48 business-hour payout window. Release pays the seller once it ends. Flag double-use records a violation and applies a 120% penalty. Amounts are never combined across currencies.',
         'confirm_help' => 'Confirms the buyer attended and starts the 48 business-hour payout window.',
         'release_help' => 'Pays the seller from escrow once the payout window has ended.',

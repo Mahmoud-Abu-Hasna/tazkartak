@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
-use App\Models\Transaction;
 use App\Services\Escrow\EscrowService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -22,13 +21,8 @@ class ReleaseDuePayouts extends Command
     {
         $released = 0;
 
-        Order::where('status', Order::STATUS_ATTENDED)
+        Order::releasable() // attended + due escrow hold (shared with the admin filter)
             ->withoutOpenIssue() // a buyer-reported issue pauses payout until an admin resolves it
-            ->whereHas('transactions', fn ($q) => $q
-                ->where('type', Transaction::TYPE_ESCROW_HOLD)
-                ->where('status', Transaction::STATUS_PENDING)
-                ->whereNotNull('available_at')
-                ->where('available_at', '<=', now()))
             ->chunkById(100, function ($orders) use ($escrow, &$released) {
                 foreach ($orders as $order) {
                     try {

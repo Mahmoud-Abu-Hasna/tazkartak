@@ -54,7 +54,8 @@ class Orders extends Component
             Order::STATUS_DISPUTED, Order::STATUS_REFUNDED,
         ])
             ->with(['buyer', 'items.listing.event', 'transactions'])
-            ->when($this->statusFilter !== '', fn ($q) => $q->where('status', $this->statusFilter))
+            ->when($this->statusFilter === 'releasable', fn ($q) => $q->releasable())
+            ->when($this->statusFilter !== '' && $this->statusFilter !== 'releasable', fn ($q) => $q->where('status', $this->statusFilter))
             ->when(trim($this->search) !== '', function ($q) {
                 $like = $this->likeTerm();
                 $q->where(fn ($w) => $w

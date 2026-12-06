@@ -107,6 +107,22 @@ class Order extends Model
         return $query->whereNotNull('issue_reported_at')->whereNull('issue_resolved_at');
     }
 
+    /**
+     * Single source of truth for "payout is due": the order is attended AND has a pending
+     * escrow-hold whose available_at has elapsed. Deliberately does NOT exclude open buyer
+     * issues: the release command chains withoutOpenIssue() itself (an issue pauses AUTO payout),
+     * while the admin "releasable" filter shows everything attended+due, issues included.
+     */
+    public function scopeReleasable($query)
+    {
+        return $query->where('status', self::STATUS_ATTENDED)
+            ->whereHas('transactions', fn ($q) => $q
+                ->where('type', Transaction::TYPE_ESCROW_HOLD)
+                ->where('status', Transaction::STATUS_PENDING)
+                ->whereNotNull('available_at')
+                ->where('available_at', '<=', now()));
+    }
+
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);

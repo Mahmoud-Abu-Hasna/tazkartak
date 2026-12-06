@@ -32,6 +32,7 @@
             @foreach (['paid', 'attended', 'released', 'disputed', 'refunded'] as $s)
                 <option value="{{ $s }}">{{ __('dashboard.status.'.$s) }}</option>
             @endforeach
+            <option value="releasable">{{ __('admin.orders.filter_releasable') }}</option>
         </x-form.select>
     </x-admin.filter-bar>
     <div class="flex flex-col gap-space-md">
