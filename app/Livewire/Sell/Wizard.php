@@ -86,7 +86,7 @@ class Wizard extends Component
         $this->validate($this->rulesForStep(2) + $this->rulesForStep(3));
 
         $event = $this->selectedEvent();
-        abort_unless($event && $event->status === 'published' && ! $event->isCancelled(), 404);
+        abort_unless($event && Event::published()->whereKey($event->id)->exists(), 404);
 
         $exponent = (int) ($event->country?->currency_exponent ?? 2);
         $priceMinor = (int) round($this->price * (10 ** $exponent));

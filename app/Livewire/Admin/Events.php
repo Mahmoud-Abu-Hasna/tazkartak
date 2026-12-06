@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -87,15 +88,28 @@ class Events extends Component
         $this->cancelEditSector();
     }
 
-    /** Event awaiting the explicit "Cancel event" confirmation modal (null = closed). */
+    /** Event awaiting the explicit "Cancel event" confirmation modal (null = closed). Server-set only. */
+    #[Locked]
     public ?int $cancellingEventId = null;
+
+    /**
+     * A cancelled event still needs a (re-)run while any listing is sellable or any order is
+     * unsettled (pending/paid/attended). Lets the admin finish a partially failed cancellation.
+     */
+    protected function hasOutstandingCancellation(Event $event): bool
+    {
+        return $event->listings()->whereIn('status', [Listing::STATUS_ACCEPTED, Listing::STATUS_PENDING])->exists()
+            || Order::whereHas('items.listing', fn ($q) => $q->where('event_id', $event->id))
+                ->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PAID, Order::STATUS_ATTENDED])
+                ->exists();
+    }
 
     /** Step 1: open the in-page confirmation modal. Nothing is changed yet. */
     public function confirmCancelEvent(int $id): void
     {
         $event = Event::findOrFail($id);
 
-        if ($event->isCancelled()) {
+        if ($event->isCancelled() && ! $this->hasOutstandingCancellation($event)) {
             session()->flash('admin_error', __('admin.events.cancel_already'));
 
             return;
@@ -110,10 +124,11 @@ class Events extends Component
     }
 
     /**
-     * Step 2 (after confirmation): cancel the event. Withdraw sellable listings first (stops new
-     * purchases), cancel unpaid orders, refund held orders via EscrowService (each atomic), then
-     * stamp cancelled_at — only if nothing failed, so a re-run safely finishes the job.
-     * Idempotent: terminal orders / non-withdrawable listings are skipped.
+     * Step 2 (after confirmation): cancel the event. cancelled_at is stamped FIRST so the storefront
+     * closes immediately (no new purchases/listings), then listings are withdrawn and every order is
+     * cleaned up via EscrowService (each order its own atomic, state-guarded transaction; both
+     * handlers no-op unless applicable). A per-order failure is reported and the admin re-runs —
+     * everything here is idempotent. Released/disputed orders are not auto-handled and are counted.
      */
     public function cancelEvent(EscrowService $escrow): void
     {
@@ -121,14 +136,23 @@ class Events extends Component
 
         $event = Event::findOrFail($this->cancellingEventId);
         $this->cancellingEventId = null;
-        $refunded = $cancelledUnpaid = $withdrawn = $failed = 0;
+
+        if ($event->isCancelled() && ! $this->hasOutstandingCancellation($event)) {
+            session()->flash('admin_error', __('admin.events.cancel_already'));
+
+            return;
+        }
+
+        $event->markCancelled();
+
+        $refunded = $cancelledUnpaid = $withdrawn = $failed = $manualReleased = $manualDisputed = 0;
 
         $event->listings()
             ->whereIn('status', [Listing::STATUS_ACCEPTED, Listing::STATUS_PENDING])
             ->get()
             ->each(function (Listing $listing) use (&$withdrawn, &$failed) {
                 try {
-                    $listing->withdraw();
+                    $listing->withdraw(); // re-reads status under lock
                     $withdrawn++;
                 } catch (\Throwable $e) {
                     report($e);
@@ -137,14 +161,22 @@ class Events extends Component
             });
 
         Order::whereHas('items.listing', fn ($q) => $q->where('event_id', $event->id))
-            ->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PAID, Order::STATUS_ATTENDED])
+            ->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PAID, Order::STATUS_ATTENDED, Order::STATUS_RELEASED, Order::STATUS_DISPUTED])
             ->get()
-            ->each(function (Order $order) use ($escrow, &$refunded, &$cancelledUnpaid, &$failed) {
+            ->each(function (Order $order) use ($escrow, &$refunded, &$cancelledUnpaid, &$failed, &$manualReleased, &$manualDisputed) {
                 try {
-                    if ($order->status === Order::STATUS_PENDING) {
-                        $escrow->cancelUnpaidForCancelledEvent($order) && $cancelledUnpaid++;
+                    // Both are state-guarded under lock: whichever applies acts, the other no-ops.
+                    if ($escrow->refundForCancelledEvent($order)) {
+                        $refunded++;
+                    } elseif ($escrow->cancelUnpaidForCancelledEvent($order)) {
+                        $cancelledUnpaid++;
                     } else {
-                        $escrow->refundForCancelledEvent($order) && $refunded++;
+                        $status = Order::whereKey($order->id)->value('status');
+                        if ($status === Order::STATUS_RELEASED) {
+                            $manualReleased++;
+                        } elseif ($status === Order::STATUS_DISPUTED) {
+                            $manualDisputed++;
+                        }
                     }
                 } catch (\Throwable $e) {
                     report($e);
@@ -152,17 +184,18 @@ class Events extends Component
                 }
             });
 
+        $params = [
+            'refunded' => $refunded, 'unpaid' => $cancelledUnpaid, 'listings' => $withdrawn,
+            'released' => $manualReleased, 'disputed' => $manualDisputed, 'failed' => $failed,
+        ];
+
         if ($failed > 0) {
-            session()->flash('admin_error', __('admin.events.cancel_partial', ['failed' => $failed]));
+            session()->flash('admin_error', __('admin.events.cancel_partial', $params));
 
             return;
         }
 
-        $event->markCancelled();
-
-        session()->flash('admin_status', __('admin.events.cancel_done', [
-            'refunded' => $refunded, 'unpaid' => $cancelledUnpaid, 'listings' => $withdrawn,
-        ]));
+        session()->flash('admin_status', __('admin.events.cancel_done', $params));
     }
 
     public function cancel(): void

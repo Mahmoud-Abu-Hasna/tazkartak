@@ -84,9 +84,17 @@ class Listing extends Model
         $this->transitionTo(self::STATUS_SOLD);
     }
 
+    /** Withdraw, re-reading the status under a row lock so a concurrent sale/withdraw can't be missed. */
     public function withdraw(): void
     {
-        $this->transitionTo(self::STATUS_WITHDRAWN);
+        \Illuminate\Support\Facades\DB::transaction(function () {
+            $current = static::whereKey($this->getKey())->lockForUpdate()->value('status');
+            if ($current !== null) {
+                $this->status = $current;
+            }
+
+            $this->transitionTo(self::STATUS_WITHDRAWN);
+        });
     }
 
     /** Localized free-text seat info (e.g. "Row 6, seats 14–15"). */

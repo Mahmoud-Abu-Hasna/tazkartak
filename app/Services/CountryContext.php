@@ -91,8 +91,7 @@ class CountryContext
     public function visibleEvents(): Builder
     {
         $query = Event::query()
-            ->where('status', 'published')
-            ->whereNull('cancelled_at')
+            ->published()
             ->where('country_id', $this->current()?->id)
             ->orderByDesc('is_featured')
             ->orderBy('starts_at');

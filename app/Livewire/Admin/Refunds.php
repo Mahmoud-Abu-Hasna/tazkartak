@@ -3,6 +3,8 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Transaction;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -17,10 +19,29 @@ class Refunds extends Component
     /** Mark a refund as reconciled/paid out (pending → released). Refund rows only; idempotent. */
     public function markRefunded(int $transactionId): void
     {
-        $updated = Transaction::whereKey($transactionId)
-            ->where('type', Transaction::TYPE_REFUND)
-            ->where('status', Transaction::STATUS_PENDING)
-            ->update(['status' => Transaction::STATUS_RELEASED, 'available_at' => now()]);
+        $updated = DB::transaction(function () use ($transactionId): int {
+            $tx = Transaction::whereKey($transactionId)
+                ->where('type', Transaction::TYPE_REFUND)
+                ->where('status', Transaction::STATUS_PENDING)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $tx) {
+                return 0;
+            }
+
+            // Audit trail: merge (never clobber) who reconciled it and when.
+            return Transaction::whereKey($tx->id)
+                ->where('status', Transaction::STATUS_PENDING)
+                ->update([
+                    'status' => Transaction::STATUS_RELEASED,
+                    'available_at' => now(),
+                    'meta' => array_merge((array) $tx->meta, [
+                        'refunded_by' => Auth::id(),
+                        'refunded_at' => now()->toIso8601String(),
+                    ]),
+                ]);
+        });
 
         if ($updated === 0) {
             session()->flash('admin_error', __('admin.refunds.not_pending'));

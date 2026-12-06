@@ -29,8 +29,7 @@ class Show extends Component
     public function mount(string $slug): void
     {
         $this->event = Event::where('slug', $slug)
-            ->where('status', 'published')
-            ->whereNull('cancelled_at')
+            ->published()
             ->with(['sectors', 'category', 'venue.city', 'country'])
             ->firstOrFail();
     }

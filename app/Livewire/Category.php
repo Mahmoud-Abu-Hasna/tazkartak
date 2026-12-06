@@ -153,7 +153,7 @@ class Category extends Component
         // Club options from this category's team events.
         $clubs = Event::where('event_category_id', $this->category->id)
             ->where('country_id', $context->current()?->id)
-            ->where('status', 'published')
+            ->published()
             ->whereNotNull('team_a_en')
             ->get(['team_a_ar', 'team_a_en', 'team_b_ar', 'team_b_en'])
             ->flatMap(fn (Event $e) => [
