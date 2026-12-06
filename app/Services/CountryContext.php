@@ -92,6 +92,7 @@ class CountryContext
     {
         $query = Event::query()
             ->where('status', 'published')
+            ->whereNull('cancelled_at')
             ->where('country_id', $this->current()?->id)
             ->orderByDesc('is_featured')
             ->orderBy('starts_at');

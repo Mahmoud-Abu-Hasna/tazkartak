@@ -30,6 +30,7 @@ class Show extends Component
     {
         $this->event = Event::where('slug', $slug)
             ->where('status', 'published')
+            ->whereNull('cancelled_at')
             ->with(['sectors', 'category', 'venue.city', 'country'])
             ->firstOrFail();
     }

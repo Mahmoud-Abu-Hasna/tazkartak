@@ -493,4 +493,73 @@ class EscrowService
             return $penalty;
         });
     }
+
+    /**
+     * Refund one order because its event was cancelled. Cancellation policy per order state:
+     *  - paid / attended : money is HELD → void the pending escrow hold, record a PENDING refund
+     *                      ledger row for the full order total (ops reconciles it on the Refunds
+     *                      page), mark the buyer's paid Payment(s) refunded, order → refunded.
+     *  - released        : payout already paid to the seller; NOT clawed back automatically (no-op).
+     *  - disputed        : the double-use/penalty flow owns it (no-op).
+     *  - refunded / cancelled : already terminal (no-op, makes re-running the cancel idempotent).
+     *  - pending         : never paid; nothing to refund — see cancelUnpaidForCancelledEvent().
+     * State is re-read under lock; returns true only when this call actually refunded the order.
+     */
+    public function refundForCancelledEvent(Order $order): bool
+    {
+        return DB::transaction(function () use ($order): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($order->status, [Order::STATUS_PAID, Order::STATUS_ATTENDED], true)) {
+                return false;
+            }
+
+            $order->transactions()
+                ->where('type', Transaction::TYPE_ESCROW_HOLD)
+                ->where('status', Transaction::STATUS_PENDING)
+                ->update(['status' => Transaction::STATUS_VOID]);
+
+            $order->payments()
+                ->where('status', Payment::STATUS_PAID)
+                ->update(['status' => Payment::STATUS_REFUNDED]);
+
+            Transaction::create([
+                'order_id' => $order->id,
+                'user_id' => $order->buyer_id,
+                'type' => Transaction::TYPE_REFUND,
+                'amount_minor' => $order->total_minor,
+                'currency' => $order->currency,
+                'status' => Transaction::STATUS_PENDING,
+                'meta' => ['reason' => 'event_cancelled'],
+            ]);
+
+            $order->forceFill(['status' => Order::STATUS_REFUNDED])->save();
+
+            return true;
+        });
+    }
+
+    /**
+     * Cancel an UNPAID (pending) order whose event was cancelled. Nothing was charged/held, so no
+     * refund row is written: any in-review manual payment is failed and the order → cancelled.
+     * Any other order state is a no-op (returns false). Idempotent; re-checks state under lock.
+     */
+    public function cancelUnpaidForCancelledEvent(Order $order): bool
+    {
+        return DB::transaction(function () use ($order): bool {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->status !== Order::STATUS_PENDING) {
+                return false;
+            }
+
+            $order->payments()
+                ->where('status', Payment::STATUS_PENDING_REVIEW)
+                ->update(['status' => Payment::STATUS_FAILED]);
+
+            $order->forceFill(['status' => Order::STATUS_CANCELLED])->save();
+
+            return true;
+        });
+    }
 }

@@ -27,6 +27,7 @@ class Event extends Model
         'doors_open_at' => 'datetime',
         'is_featured' => 'boolean',
         'is_derby' => 'boolean',
+        'cancelled_at' => 'datetime',
         'result_a' => 'integer',
         'result_b' => 'integer',
     ];
@@ -136,9 +137,23 @@ class Event extends Model
         return $this->hasMany(Listing::class);
     }
 
+    /** Published AND not cancelled (cancelled events drop out of every storefront/sell query). */
     public function scopePublished(Builder $query): Builder
     {
-        return $query->where('status', 'published');
+        return $query->where('status', 'published')->whereNull('cancelled_at');
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->cancelled_at !== null;
+    }
+
+    /** Stamp the cancellation (idempotent: keeps the original timestamp). */
+    public function markCancelled(): void
+    {
+        if (! $this->isCancelled()) {
+            $this->forceFill(['cancelled_at' => now()])->save();
+        }
     }
 
     public function scopeUpcoming(Builder $query): Builder

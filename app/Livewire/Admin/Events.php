@@ -7,7 +7,10 @@ use App\Models\Country;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\EventSector;
+use App\Models\Listing;
+use App\Models\Order;
 use App\Models\Venue;
+use App\Services\Escrow\EscrowService;
 use App\Support\SeatMap\SeatMapResolver;
 use App\Support\SeatMap\TemplateRegistry;
 use Illuminate\Support\Facades\DB;
@@ -82,6 +85,84 @@ class Events extends Component
         $this->is_featured = (bool) $e->is_featured;
         $this->layout_key = $e->layout_key;
         $this->cancelEditSector();
+    }
+
+    /** Event awaiting the explicit "Cancel event" confirmation modal (null = closed). */
+    public ?int $cancellingEventId = null;
+
+    /** Step 1: open the in-page confirmation modal. Nothing is changed yet. */
+    public function confirmCancelEvent(int $id): void
+    {
+        $event = Event::findOrFail($id);
+
+        if ($event->isCancelled()) {
+            session()->flash('admin_error', __('admin.events.cancel_already'));
+
+            return;
+        }
+
+        $this->cancellingEventId = $event->id;
+    }
+
+    public function dismissCancelEvent(): void
+    {
+        $this->cancellingEventId = null;
+    }
+
+    /**
+     * Step 2 (after confirmation): cancel the event. Withdraw sellable listings first (stops new
+     * purchases), cancel unpaid orders, refund held orders via EscrowService (each atomic), then
+     * stamp cancelled_at — only if nothing failed, so a re-run safely finishes the job.
+     * Idempotent: terminal orders / non-withdrawable listings are skipped.
+     */
+    public function cancelEvent(EscrowService $escrow): void
+    {
+        abort_unless($this->cancellingEventId, 403);
+
+        $event = Event::findOrFail($this->cancellingEventId);
+        $this->cancellingEventId = null;
+        $refunded = $cancelledUnpaid = $withdrawn = $failed = 0;
+
+        $event->listings()
+            ->whereIn('status', [Listing::STATUS_ACCEPTED, Listing::STATUS_PENDING])
+            ->get()
+            ->each(function (Listing $listing) use (&$withdrawn, &$failed) {
+                try {
+                    $listing->withdraw();
+                    $withdrawn++;
+                } catch (\Throwable $e) {
+                    report($e);
+                    $failed++;
+                }
+            });
+
+        Order::whereHas('items.listing', fn ($q) => $q->where('event_id', $event->id))
+            ->whereIn('status', [Order::STATUS_PENDING, Order::STATUS_PAID, Order::STATUS_ATTENDED])
+            ->get()
+            ->each(function (Order $order) use ($escrow, &$refunded, &$cancelledUnpaid, &$failed) {
+                try {
+                    if ($order->status === Order::STATUS_PENDING) {
+                        $escrow->cancelUnpaidForCancelledEvent($order) && $cancelledUnpaid++;
+                    } else {
+                        $escrow->refundForCancelledEvent($order) && $refunded++;
+                    }
+                } catch (\Throwable $e) {
+                    report($e);
+                    $failed++;
+                }
+            });
+
+        if ($failed > 0) {
+            session()->flash('admin_error', __('admin.events.cancel_partial', ['failed' => $failed]));
+
+            return;
+        }
+
+        $event->markCancelled();
+
+        session()->flash('admin_status', __('admin.events.cancel_done', [
+            'refunded' => $refunded, 'unpaid' => $cancelledUnpaid, 'listings' => $withdrawn,
+        ]));
     }
 
     public function cancel(): void
