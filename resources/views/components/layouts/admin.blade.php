@@ -50,6 +50,7 @@
                 ],
                 'nav_group_people' => [
                     ['admin.users', 'group', 'nav_users'],
+                    ['admin.contact-messages', 'mail', 'nav_contact_messages'],
                 ],
             ])
             <div class="flex flex-col gap-space-lg">
