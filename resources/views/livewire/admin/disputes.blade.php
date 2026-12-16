@@ -9,17 +9,12 @@
     <x-admin.panel :title="__('admin.disputes.title')" :subtitle="__('admin.disputes.subtitle')" icon="gavel">
     <x-admin.hint class="mb-space-md">{{ __('admin.disputes.hint') }}</x-admin.hint>
     <x-admin.filter-bar :countries="$countries" :cities="$cities" :venues="$venues">
-        <x-form.select height="h-11" wire:model.live="reasonFilter" :aria-label="__('admin.filters.all_reasons')">
-            <option value="">{{ __('admin.filters.all_reasons') }}</option>
-            @foreach (['double_use', 'unfulfilled_listing'] as $r)
-                <option value="{{ $r }}">{{ __('admin.disputes.reasons.'.$r) }}</option>
-            @endforeach
-        </x-form.select>
-        <x-form.select height="h-11" wire:model.live="penaltyState" :aria-label="__('admin.filters.all_states')">
-            <option value="">{{ __('admin.filters.all_states') }}</option>
-            <option value="pending">{{ __('admin.disputes.state_pending') }}</option>
-            <option value="collected">{{ __('admin.disputes.collected') }}</option>
-        </x-form.select>
+        <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="reasonFilter" :aria-label="__('admin.filters.all_reasons')" :searchable="false"
+            :placeholder="__('admin.filters.all_reasons')"
+            :options="array_merge([['value' => '', 'label' => __('admin.filters.all_reasons')]], array_map(fn ($r) => ['value' => $r, 'label' => __('admin.disputes.reasons.'.$r)], ['double_use', 'unfulfilled_listing']))" />
+        <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="penaltyState" :aria-label="__('admin.filters.all_states')" :searchable="false"
+            :placeholder="__('admin.filters.all_states')"
+            :options="[['value' => '', 'label' => __('admin.filters.all_states')], ['value' => 'pending', 'label' => __('admin.disputes.state_pending')], ['value' => 'collected', 'label' => __('admin.disputes.collected')]]" />
     </x-admin.filter-bar>
     <div class="flex flex-col gap-space-md">
     @forelse ($orders as $order)
@@ -63,16 +58,20 @@
                         @endif
                     </div>
                     @if ($order->hasOpenIssue())
+                        @can('manage-disputes')
                         <button wire:click="resolveIssue({{ $order->id }})" title="{{ __('admin.disputes.reported_resolve_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-3 py-2 text-label-md font-label-md font-bold text-primary hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>{{ __('admin.disputes.reported_resolve') }}
                         </button>
+                        @endcan
                     @endif
                     @if (! $penalty)
                         {{-- reported only: no penalty yet --}}
                     @elseif ($penalty->status === 'pending')
+                        @can('manage-disputes')
                         <button wire:click="markCollected({{ $order->id }})" title="{{ __('admin.disputes.mark_collected_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-3 py-2 text-label-md font-label-md font-bold text-on-primary hover:bg-primary">
                             <span class="material-symbols-outlined text-[18px]">request_quote</span>{{ __('admin.disputes.mark_collected') }}
                         </button>
+                        @endcan
                     @else
                         <span class="inline-flex items-center gap-1 text-label-md font-label-md font-bold text-on-tertiary-fixed-variant">
                             <span class="material-symbols-outlined text-[18px]">check_circle</span>{{ __('admin.disputes.collected') }}

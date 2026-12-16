@@ -14,7 +14,9 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class Geography extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-geography';
 
     /** null = list only, 0 = creating, >0 = editing that country id. */
     public ?int $editingCountryId = null;
@@ -78,6 +80,7 @@ class Geography extends Component
 
     public function saveCountry(): void
     {
+        $this->authorizeManage('manage-geography');
         abort_if($this->editingCountryId === null, 422);
 
         $this->form['code'] = strtoupper(trim((string) ($this->form['code'] ?? '')));
@@ -135,6 +138,7 @@ class Geography extends Component
 
     public function toggleCountryActive(int $id): void
     {
+        $this->authorizeManage('manage-geography');
         $country = Country::findOrFail($id);
         $country->update(['is_active' => ! $country->is_active]);
         session()->flash('admin_status', __('admin.saved'));

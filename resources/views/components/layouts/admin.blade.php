@@ -32,35 +32,36 @@
         <nav class="flex-1 overflow-y-auto px-space-sm py-space-md" aria-label="{{ __('admin.title') }}">
             @php($navGroups = [
                 'nav_group_overview' => [
-                    ['admin.dashboard', 'dashboard', 'nav_dashboard'],
+                    ['admin.dashboard', 'dashboard', 'nav_dashboard', 'view-dashboard'],
                 ],
                 'nav_group_marketplace' => [
-                    ['admin.listings', 'fact_check', 'nav_listings'],
-                    ['admin.orders', 'receipt_long', 'nav_orders'],
-                    ['admin.disputes', 'gavel', 'nav_disputes'],
-                    ['admin.refunds', 'currency_exchange', 'nav_refunds'],
-                    ['admin.payment-methods', 'payments', 'nav_payment_methods'],
-                    ['admin.manual-payments', 'price_check', 'nav_manual_payments'],
-                    ['admin.coupons', 'sell', 'nav_coupons'],
+                    ['admin.listings', 'fact_check', 'nav_listings', 'view-listings'],
+                    ['admin.orders', 'receipt_long', 'nav_orders', 'view-orders'],
+                    ['admin.disputes', 'gavel', 'nav_disputes', 'view-disputes'],
+                    ['admin.refunds', 'currency_exchange', 'nav_refunds', 'view-refunds'],
+                    ['admin.payment-methods', 'payments', 'nav_payment_methods', 'view-payment-methods'],
+                    ['admin.manual-payments', 'price_check', 'nav_manual_payments', 'view-manual-payments'],
+                    ['admin.coupons', 'sell', 'nav_coupons', 'view-coupons'],
                 ],
                 'nav_group_catalog' => [
-                    ['admin.events', 'confirmation_number', 'nav_events'],
-                    ['admin.geography', 'public', 'nav_geography'],
-                    ['admin.places', 'location_city', 'nav_places'],
+                    ['admin.events', 'confirmation_number', 'nav_events', 'view-events'],
+                    ['admin.geography', 'public', 'nav_geography', 'view-geography'],
+                    ['admin.places', 'location_city', 'nav_places', 'view-places'],
                 ],
                 'nav_group_people' => [
-                    ['admin.users', 'group', 'nav_users'],
-                    ['admin.contact-messages', 'mail', 'nav_contact_messages'],
+                    ['admin.users', 'group', 'nav_users', 'view-users'],
+                    ['admin.contact-messages', 'mail', 'nav_contact_messages', 'view-contact-messages'],
                 ],
             ])
             <div class="flex flex-col gap-space-lg">
                 @foreach ($navGroups as $groupKey => $groupItems)
-                    @php($visible = array_filter($groupItems, fn ($i) => Route::has($i[0])))
+                    @php($visible = array_filter($groupItems, fn ($i) => Route::has($i[0]) && auth()->user()->can($i[3] ?? '')))
                     @continue(empty($visible))
                     <div>
                         <p class="mb-space-xs px-space-md text-label-sm font-label-sm font-bold uppercase tracking-wider text-on-surface-variant/70">{{ __('admin.'.$groupKey) }}</p>
                         <ul class="flex flex-col gap-1">
-                            @foreach ($visible as [$route, $icon, $key])
+                            @foreach ($visible as $navItem)
+                                @php([$route, $icon, $key] = $navItem)
                                 @php($active = request()->routeIs($route.'*'))
                                 <li>
                                     <a href="{{ route($route) }}" wire:navigate @if ($active) aria-current="page" @endif

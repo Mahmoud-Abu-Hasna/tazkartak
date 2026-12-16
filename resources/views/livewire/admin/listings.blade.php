@@ -12,12 +12,10 @@
     <x-admin.panel :title="__('admin.listings.title')" :subtitle="__('admin.listings.subtitle')" icon="inventory_2">
         <x-admin.hint class="mb-space-md">{{ __('admin.listings.hint') }}</x-admin.hint>
         <x-admin.filter-bar :countries="$countries" :cities="$cities" :venues="$venues">
-            <x-form.select height="h-11" wire:model.live="statusFilter" :aria-label="__('admin.filters.all_statuses')">
-                <option value="">{{ __('admin.filters.all_statuses') }}</option>
-                @foreach (['pending_review', 'accepted', 'rejected', 'sold', 'withdrawn'] as $s)
-                    <option value="{{ $s }}">{{ __('dashboard.status.'.$s) }}</option>
-                @endforeach
-            </x-form.select>
+            <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="statusFilter" :aria-label="__('admin.filters.all_statuses')" :searchable="false"
+                :placeholder="__('admin.filters.all_statuses')"
+                :options="array_merge([['value' => '', 'label' => __('admin.filters.all_statuses')]], array_map(fn ($s) => ['value' => $s, 'label' => __('dashboard.status.'.$s)], ['pending_review', 'accepted', 'rejected', 'sold', 'withdrawn']))" />
+
         </x-admin.filter-bar>
 
         @if ($listings->isEmpty())
@@ -70,12 +68,14 @@
                                             </a>
                                         @endif
                                         @if ($listing->status === 'pending_review')
+                                            @can('manage-listings')
                                             <button wire:click="accept({{ $listing->id }})" title="{{ __('admin.listings.accept_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-on-tertiary-container px-3 py-1.5 text-label-md font-label-md font-bold text-on-tertiary hover:brightness-110">
                                                 <span class="material-symbols-outlined text-[18px]">check</span>{{ __('admin.listings.accept') }}
                                             </button>
                                             <button wire:click="startReject({{ $listing->id }})" title="{{ __('admin.listings.reject_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-error-container px-3 py-1.5 text-label-md font-label-md font-bold text-on-error-container hover:brightness-105">
                                                 <span class="material-symbols-outlined text-[18px]">close</span>{{ __('admin.listings.reject') }}
                                             </button>
+                                            @endcan
                                         @endif
                                     </div>
                                 </td>

@@ -11,7 +11,9 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.admin')]
 class Users extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-users';
     use WithPagination;
 
     public string $search = '';
@@ -21,20 +23,30 @@ class Users extends Component
     /** Toggle a boolean role flag; never on your own account. */
     public function toggleFlag(int $id, string $flag): void
     {
+        $this->authorizeManage('manage-staff');
         if (! in_array($flag, ['is_buyer', 'is_seller', 'is_admin'], true)) {
             return;
         }
 
         $user = User::findOrFail($id);
         abort_if($user->id === Auth::id(), 403);
+        abort_if($user->hasRole('super_admin') && ! Auth::user()->hasRole('super_admin'), 403);
+
+        $demoting = $flag === 'is_admin' && (bool) $user->is_admin;
 
         $user->forceFill([$flag => ! $user->{$flag}])->save();
+
+        if ($demoting) {
+            $user->syncRoles([]);
+        }
     }
 
     public function toggleStatus(int $id): void
     {
+        $this->authorizeManage('manage-staff');
         $user = User::findOrFail($id);
         abort_if($user->id === Auth::id(), 403);
+        abort_if($user->hasRole('super_admin') && ! Auth::user()->hasRole('super_admin'), 403);
 
         $user->forceFill(['status' => $user->status === 'active' ? 'blocked' : 'active'])->save();
     }

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PaymentMethodSeeder::class,
             CountrySeeder::class,
+            RolesPermissionsSeeder::class,
         ]);
 
         $saudi = Country::where('code', 'SA')->first();
@@ -30,9 +31,12 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ];
 
-        User::updateOrCreate(['email' => 'admin@tazkartak.test'], $base + [
+        $admin = User::updateOrCreate(['email' => 'admin@tazkartak.test'], $base + [
             'name' => 'Admin', 'is_admin' => true, 'is_buyer' => false, 'is_seller' => false,
         ]);
+        if (! $admin->hasRole('super_admin')) {
+            $admin->assignRole('super_admin');
+        }
 
         User::updateOrCreate(['email' => 'seller@tazkartak.test'], $base + [
             'name' => 'بائع تجريبي', 'is_seller' => true, 'is_buyer' => true,
@@ -55,5 +59,9 @@ class DatabaseSeeder extends Seeder
             CatalogSeeder::class,
             CouponSeeder::class,
         ]);
+
+        // Rich client-showcase data (orders, escrow, disputes, messages, more users).
+        // Self-resetting, so it runs last and re-seeding never conflicts.
+        $this->call(ShowcaseSeeder::class);
     }
 }

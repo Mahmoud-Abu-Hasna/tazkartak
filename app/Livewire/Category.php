@@ -170,12 +170,16 @@ class Category extends Component
             ])
             ->unique('en')->sortBy('label')->values();
 
+        $cities = $context->current()?->cities()->orderBy('name_en')->get() ?? collect();
+
         return view('livewire.category', [
             'country' => $context->current(),
             'events' => $events->get(),
             'past' => $past,
             'clubs' => $clubs,
-            'cities' => $context->current()?->cities()->orderBy('name_en')->get() ?? collect(),
+            'clubOptions' => $clubs->map(fn ($c) => ['value' => $c['en'], 'label' => $c['label']])->values()->all(),
+            'cities' => $cities,
+            'cityOptions' => $cities->map(fn ($ci) => ['value' => $ci->id, 'label' => $ci->name])->values()->all(),
             'total' => (clone $base())->upcoming()->count(),
         ])->title($this->category->name.' — '.__('layout.brand'));
     }

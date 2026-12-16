@@ -18,7 +18,7 @@
     {{-- Row 1: search + page-specific selects --}}
     <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-2 lg:grid-cols-4">
         <div class="relative sm:col-span-2">
-            <span class="material-symbols-outlined pointer-events-none absolute inset-y-0 start-3 flex items-center text-[20px] text-outline" aria-hidden="true">search</span>
+            <span class="material-symbols-outlined pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[20px] text-outline" aria-hidden="true">search</span>
             <input type="search" wire:model.live.debounce.400ms="{{ $searchModel }}" placeholder="{{ __('admin.filters.search') }}" aria-label="{{ __('admin.filters.search') }}"
                    class="{{ $field }} ps-10">
         </div>

@@ -14,6 +14,8 @@ class Disputes extends Component
 {
     use WithLocationFilters;
 
+    protected string $permission = 'view-disputes';
+
     public string $reasonFilter = '';
     public string $penaltyState = '';
 
@@ -25,6 +27,7 @@ class Disputes extends Component
     /** Mark a penalty as collected (pending → released). */
     public function markCollected(int $orderId): void
     {
+        $this->authorizeManage('manage-disputes');
         $order = Order::where('status', Order::STATUS_DISPUTED)->findOrFail($orderId);
 
         $order->transactions()
@@ -38,6 +41,7 @@ class Disputes extends Component
     /** Dismiss/handle a buyer-reported issue (no money moves) so it stops pausing the payout. */
     public function resolveIssue(int $orderId, EscrowService $escrow): void
     {
+        $this->authorizeManage('manage-disputes');
         $order = Order::withOpenIssue()->findOrFail($orderId);
 
         $escrow->resolveIssue($order);

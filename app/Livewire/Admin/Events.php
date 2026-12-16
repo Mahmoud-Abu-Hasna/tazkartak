@@ -25,7 +25,9 @@ use Livewire\WithPagination;
 class Events extends Component
 {
     use WithPagination;
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-events';
 
     private const FILTER_PROPS = [
         'filterSearch', 'filterCountry', 'filterCity', 'filterVenue', 'filterCategory',
@@ -132,6 +134,7 @@ class Events extends Component
      */
     public function cancelEvent(EscrowService $escrow): void
     {
+        $this->authorizeManage('manage-events');
         abort_unless($this->cancellingEventId, 403);
 
         $event = Event::findOrFail($this->cancellingEventId);
@@ -213,6 +216,7 @@ class Events extends Component
 
     public function save(): void
     {
+        $this->authorizeManage('manage-events');
         $data = $this->validate([
             'title_ar' => ['required', 'string', 'max:255'],
             'title_en' => ['required', 'string', 'max:255', 'regex:/^[\x20-\x7E]+$/'],
@@ -286,6 +290,7 @@ class Events extends Component
 
     public function addSector(): void
     {
+        $this->authorizeManage('manage-events');
         abort_unless($this->editingId, 403);
 
         // Codes are stored uppercase, so normalise before validating — otherwise "r1" passes the
@@ -322,6 +327,7 @@ class Events extends Component
 
     public function deleteSector(int $sectorId): void
     {
+        $this->authorizeManage('manage-events');
         abort_unless($this->editingId, 403);
 
         $event = Event::findOrFail($this->editingId);
@@ -345,6 +351,7 @@ class Events extends Component
      */
     public function applyLayout(): void
     {
+        $this->authorizeManage('manage-events');
         abort_unless($this->editingId, 403);
 
         $event = Event::findOrFail($this->editingId);
@@ -410,6 +417,7 @@ class Events extends Component
 
     public function saveSector(int $id): void
     {
+        $this->authorizeManage('manage-events');
         abort_unless($this->editingId, 403);
         abort_unless($id === $this->editingSectorId, 422); // only the row being edited
 
@@ -513,10 +521,13 @@ class Events extends Component
             ->pluck('id')
             ->all();
 
+        $categories = EventCategory::orderBy('sort_order')->get();
+
         return view('livewire.admin.events', [
             'events' => $events,
             'outstandingCancellationIds' => $outstandingCancellationIds,
-            'categories' => EventCategory::orderBy('sort_order')->get(),
+            'categories' => $categories,
+            'categoryOptions' => $categories->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all(),
             'countries' => Country::orderBy('id')->get()
                 ->map(fn ($c) => ['value' => $c->id, 'label' => trim(($c->flag ? $c->flag.' ' : '').($c->name ?: $c->code))])->all(),
             'cities' => City::all()->sortBy('name')

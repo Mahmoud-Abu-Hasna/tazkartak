@@ -13,6 +13,8 @@ class Listings extends Component
 {
     use WithLocationFilters;
 
+    protected string $permission = 'view-listings';
+
     public string $statusFilter = '';
 
     protected function filterProps(): array
@@ -24,6 +26,7 @@ class Listings extends Component
 
     public function accept(int $id): void
     {
+        $this->authorizeManage('manage-listings');
         $listing = Listing::where('status', Listing::STATUS_PENDING)->findOrFail($id);
         $listing->markAccepted(Auth::id());
         session()->flash('admin_status', __('admin.listings.accepted_msg'));
@@ -42,6 +45,7 @@ class Listings extends Component
 
     public function reject(): void
     {
+        $this->authorizeManage('manage-listings');
         $this->validate(['rejectReason' => ['required', 'string', 'min:3', 'max:255']]);
 
         $listing = Listing::where('status', Listing::STATUS_PENDING)->findOrFail($this->rejectingId);

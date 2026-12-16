@@ -54,6 +54,7 @@
                 </dl>
 
                 <div class="flex flex-col gap-space-sm lg:flex-row lg:items-end">
+                    @can('manage-manual-payments')
                     <label class="flex min-w-0 flex-1 flex-col gap-space-xs">
                         <span class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.manual_payments.note') }}</span>
                         <input type="text" wire:model="notes.{{ $payment->id }}" placeholder="{{ __('admin.manual_payments.note_placeholder') }}"
@@ -69,6 +70,7 @@
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>{{ __('admin.manual_payments.reject') }}
                         </button>
                     </div>
+                    @endcan
                 </div>
             </div>
         @empty

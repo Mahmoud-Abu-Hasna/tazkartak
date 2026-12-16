@@ -19,7 +19,9 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.admin')]
 class Coupons extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-coupons';
     use WithPagination;
 
     public bool $showForm = false;
@@ -71,6 +73,7 @@ class Coupons extends Component
 
     public function toggleActive(int $id): void
     {
+        $this->authorizeManage('manage-coupons');
         $c = Coupon::findOrFail($id);
         $c->forceFill(['is_active' => ! $c->is_active])->save();
         session()->flash('admin_status', __('admin.saved'));
@@ -78,6 +81,7 @@ class Coupons extends Component
 
     public function save(): void
     {
+        $this->authorizeManage('manage-coupons');
         $this->code = strtoupper(trim($this->code));
         $this->value = trim($this->value);
         $this->min_subtotal = trim($this->min_subtotal);

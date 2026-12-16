@@ -27,13 +27,9 @@
     <x-admin.panel :title="__('admin.orders.title')" :subtitle="__('admin.orders.subtitle')" icon="receipt_long">
     <x-admin.hint class="mb-space-md">{{ __('admin.orders.hint') }}</x-admin.hint>
     <x-admin.filter-bar :countries="$countries" :cities="$cities" :venues="$venues">
-        <x-form.select height="h-11" wire:model.live="statusFilter" :aria-label="__('admin.filters.all_statuses')">
-            <option value="">{{ __('admin.filters.all_statuses') }}</option>
-            @foreach (['paid', 'attended', 'released', 'disputed', 'refunded'] as $s)
-                <option value="{{ $s }}">{{ __('dashboard.status.'.$s) }}</option>
-            @endforeach
-            <option value="releasable">{{ __('admin.orders.filter_releasable') }}</option>
-        </x-form.select>
+        <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="statusFilter" :aria-label="__('admin.filters.all_statuses')" :searchable="false"
+            :placeholder="__('admin.filters.all_statuses')"
+            :options="array_merge([['value' => '', 'label' => __('admin.filters.all_statuses')]], array_map(fn ($s) => ['value' => $s, 'label' => __('dashboard.status.'.$s)], ['paid', 'attended', 'released', 'disputed', 'refunded']), [['value' => 'releasable', 'label' => __('admin.orders.filter_releasable')]])" />
     </x-admin.filter-bar>
     <div class="flex flex-col gap-space-md">
     @forelse ($orders as $order)
@@ -54,23 +50,29 @@
 
                 <div class="flex flex-wrap items-center gap-space-xs">
                     @if ($order->status === 'paid')
+                        @can('manage-orders')
                         <button wire:click="confirmAttendance({{ $order->id }})" title="{{ __('admin.orders.confirm_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-primary-container px-3 py-2 text-label-md font-label-md font-bold text-on-primary hover:bg-primary">
                             <span class="material-symbols-outlined text-[18px]">how_to_reg</span>{{ __('admin.orders.confirm_attendance') }}
                         </button>
+                        @endcan
                     @endif
                     @if ($order->status === 'attended')
+                        @can('manage-orders')
                         <button wire:click="releasePayout({{ $order->id }})" title="{{ __('admin.orders.release_help') }}" @disabled(! $releasable)
                                 class="inline-flex items-center gap-1 rounded-lg bg-on-tertiary-container px-3 py-2 text-label-md font-label-md font-bold text-on-tertiary hover:brightness-110 disabled:opacity-50">
                             <span class="material-symbols-outlined text-[18px]">payments</span>{{ __('admin.orders.release_payout') }}
                         </button>
+                        @endcan
                         <span class="text-label-sm font-label-sm {{ $releasable ? 'text-on-tertiary-fixed-variant' : 'text-outline' }}">
                             {{ $releasable ? __('admin.orders.payout_available') : __('admin.orders.payout_window', ['date' => $hold?->available_at?->locale($locale)->isoFormat('D MMM, h:mm A')]) }}
                         </span>
                     @endif
                     @if (in_array($order->status, ['paid', 'attended'], true))
+                        @can('manage-orders')
                         <button wire:click="flagDoubleUse({{ $order->id }})" title="{{ __('admin.orders.flag_help') }}" class="inline-flex items-center gap-1 rounded-lg bg-error-container px-3 py-2 text-label-md font-label-md font-bold text-on-error-container hover:brightness-105">
                             <span class="material-symbols-outlined text-[18px]">gavel</span>{{ __('admin.orders.flag_double_use') }}
                         </button>
+                        @endcan
                     @endif
                 </div>
             </div>

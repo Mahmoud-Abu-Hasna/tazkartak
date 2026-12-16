@@ -56,10 +56,12 @@
                     <td class="px-space-md py-3">
                         <div class="flex flex-col items-end gap-space-xs">
                             <span class="text-title-md font-title-md font-bold text-on-surface">{{ $refund->amount()->format($locale) }}</span>
+                            @can('manage-refunds')
                             <button wire:click="markRefunded({{ $refund->id }})" wire:loading.attr="disabled" wire:target="markRefunded({{ $refund->id }})" title="{{ __('admin.refunds.mark_refunded_help') }}" aria-describedby="refund-note-{{ $refund->id }}" class="inline-flex items-center gap-1 rounded-lg bg-on-tertiary-container px-3 py-2 text-label-md font-label-md font-bold text-on-tertiary hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-on-tertiary-container/40 disabled:opacity-60">
                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">price_check</span>{{ __('admin.refunds.mark_refunded') }}
                             </button>
                             <span id="refund-note-{{ $refund->id }}" class="max-w-48 text-end text-label-sm font-label-sm text-outline">{{ __('admin.refunds.confirm_prompt') }}</span>
+                            @endcan
                         </div>
                     </td>
                 </tr>

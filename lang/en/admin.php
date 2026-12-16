@@ -272,8 +272,6 @@ return [
         'select_country' => 'Select a country',
         'select_city' => 'Select a city',
         'select_venue' => 'Select a venue',
-        'search' => 'Search…',
-        'no_results' => 'No matching options.',
         'title_en_latin' => 'The English title must use English letters only.',
         'starts_at' => 'Starts at',
         'status' => 'Status',

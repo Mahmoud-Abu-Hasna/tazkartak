@@ -53,18 +53,12 @@
                     <x-form.checkbox wire:model.live="available" />
                     <span class="text-label-md font-label-md text-on-surface">{{ __('browse.search.available_only') }}</span>
                 </label>
-                <x-form.select height="h-10" wire:model.live="city">
-                    <option value="">{{ __('browse.category.f_all_cities') }}</option>
-                    @foreach ($cities as $ci)
-                        <option value="{{ $ci->id }}">{{ $ci->name }}</option>
-                    @endforeach
-                </x-form.select>
-                <x-form.select height="h-10" wire:model.live="cat">
-                    <option value="">{{ __('browse.search.f_all_cats') }}</option>
-                    @foreach ($categories as $c)
-                        <option value="{{ $c->slug }}">{{ $c->name }}</option>
-                    @endforeach
-                </x-form.select>
+                <x-form.searchable-select height="h-10" wrapper-class="w-full sm:w-52" wire:model.live="city"
+                    :placeholder="__('browse.category.f_all_cities')"
+                    :options="array_merge([['value' => '', 'label' => __('browse.category.f_all_cities')]], $cityOptions)" />
+                <x-form.searchable-select height="h-10" wrapper-class="w-full sm:w-52" wire:model.live="cat"
+                    :placeholder="__('browse.search.f_all_cats')"
+                    :options="array_merge([['value' => '', 'label' => __('browse.search.f_all_cats')]], $categoryOptions)" />
                 <div class="flex items-center gap-1 {{ $isRtl ? 'sm:mr-auto' : 'sm:ml-auto' }}">
                     <span class="text-label-md font-label-md text-on-surface-variant">{{ __('browse.category.sort_label') }}:</span>
                     @foreach (['soonest', 'popular', 'cheapest'] as $s)

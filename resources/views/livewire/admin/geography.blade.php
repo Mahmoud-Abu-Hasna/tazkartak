@@ -22,10 +22,12 @@
 
     <x-admin.panel :title="__('admin.geography.title')" :subtitle="__('admin.geography.subtitle')" icon="public">
         <x-slot:actions>
+            @can('manage-geography')
             <button type="button" wire:click="createCountry"
                     class="inline-flex h-11 items-center gap-1 rounded-xl bg-secondary-container px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>{{ __('admin.geography.add_country') }}
             </button>
+            @endcan
         </x-slot:actions>
 
         @if ($editingCountryId !== null)
@@ -61,13 +63,11 @@
                     @endforeach
 
                     <div class="flex flex-col gap-space-xs">
-                        <label for="cf-default_locale" class="{{ $labelCls }}">{{ __('admin.geography.default_locale') }}</label>
-                        <select id="cf-default_locale" wire:model="form.default_locale" dir="ltr"
-                                class="{{ $inputCls }} @error('form.default_locale') ring-2 ring-error @enderror">
-                            @foreach ($supportedLocales as $loc)
-                                <option value="{{ $loc }}">{{ strtoupper($loc) }}</option>
-                            @endforeach
-                        </select>
+                        <label id="cf-default_locale-label" for="cf-default_locale" class="{{ $labelCls }}">{{ __('admin.geography.default_locale') }}</label>
+                        <div dir="ltr">
+                            <x-form.searchable-select id="cf-default_locale" aria-labelledby="cf-default_locale-label" wire:model="form.default_locale" :searchable="false" :error="$errors->has('form.default_locale')"
+                                :options="collect($supportedLocales)->map(fn ($loc) => ['value' => $loc, 'label' => strtoupper($loc)])->all()" />
+                        </div>
                         @error('form.default_locale') <p class="text-label-sm font-label-sm text-error" role="alert">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -123,12 +123,21 @@
                                     <span class="flex items-center gap-space-sm">
                                         <span class="text-[24px]" aria-hidden="true">{{ $c->flag }}</span>
                                         <span class="text-body-md font-body-md font-semibold text-on-surface">{{ $c->name }}</span>
+                                        @can('manage-geography')
                                         <button type="button" wire:click="toggleCountryActive({{ $c->id }})" aria-pressed="{{ $c->is_active ? 'true' : 'false' }}"
                                                 title="{{ $c->is_active ? __('admin.geography.deactivate') : __('admin.geography.activate') }}"
                                                 aria-label="{{ $c->is_active ? __('admin.geography.deactivate') : __('admin.geography.activate') }}"
                                                 class="ms-auto shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container md:ms-0">
                                             <x-admin.pill :tone="$c->is_active ? 'success' : 'neutral'" :icon="$c->is_active ? 'toggle_on' : 'toggle_off'">{{ $c->is_active ? __('admin.geography.active') : __('admin.geography.inactive') }}</x-admin.pill>
                                         </button>
+                                        @else
+                                        <span
+                                                title="{{ $c->is_active ? __('admin.geography.deactivate') : __('admin.geography.activate') }}"
+                                                aria-label="{{ $c->is_active ? __('admin.geography.deactivate') : __('admin.geography.activate') }}"
+                                                class="ms-auto shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container md:ms-0">
+                                            <x-admin.pill :tone="$c->is_active ? 'success' : 'neutral'" :icon="$c->is_active ? 'toggle_on' : 'toggle_off'">{{ $c->is_active ? __('admin.geography.active') : __('admin.geography.inactive') }}</x-admin.pill>
+                                        </span>
+                                        @endcan
                                     </span>
                                 </td>
                                 <td class="flex items-center justify-between pt-space-xs text-label-md font-label-md text-on-surface-variant md:table-cell md:px-space-md md:py-space-sm md:pt-space-sm">
@@ -145,10 +154,12 @@
                                 </td>
                                 <td class="block pt-space-sm md:table-cell md:px-space-md md:py-space-sm md:pt-space-sm md:text-end">
                                     <div class="flex items-center gap-space-sm md:justify-end">
+                                        @can('manage-geography')
                                         <button type="button" wire:click="editCountry({{ $c->id }})" title="{{ __('admin.geography.edit') }}"
                                                 class="inline-flex shrink-0 items-center justify-center gap-1 rounded-lg bg-surface-container px-3 py-2 text-label-md font-label-md font-semibold text-on-surface hover:bg-surface-container-high focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>{{ __('admin.geography.edit') }}
                                         </button>
+                                        @endcan
                                         <a data-row-link href="{{ route('admin.geography.cities', $c) }}" wire:navigate
                                            class="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary-container px-3 py-2 text-label-md font-label-md font-bold text-on-primary hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2 md:flex-none">
                                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_city</span>

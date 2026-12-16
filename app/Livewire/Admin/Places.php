@@ -12,9 +12,9 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class Places extends Component
 {
-    use Concerns\RequiresAdmin;
-
     use WithLocationFilters;
+
+    protected string $permission = 'view-places';
 
     public array $newVenue = ['city_id' => null, 'name_ar' => '', 'name_en' => ''];
 
@@ -25,6 +25,7 @@ class Places extends Component
     // ── Venues ───────────────────────────────────────────────────────────────
     public function addVenue(): void
     {
+        $this->authorizeManage('manage-places');
         $data = $this->validate([
             'newVenue.city_id' => ['required', 'exists:cities,id'],
             'newVenue.name_ar' => ['required', 'string', 'max:255'],
@@ -56,6 +57,7 @@ class Places extends Component
 
     public function saveVenue(): void
     {
+        $this->authorizeManage('manage-places');
         abort_unless($this->editingVenueId, 403);
 
         $data = $this->validate([
@@ -72,12 +74,14 @@ class Places extends Component
 
     public function toggleVenue(int $id): void
     {
+        $this->authorizeManage('manage-places');
         $venue = Venue::findOrFail($id);
         $venue->forceFill(['is_active' => ! $venue->is_active])->save();
     }
 
     public function deleteVenue(int $id): void
     {
+        $this->authorizeManage('manage-places');
         $venue = Venue::withCount('events')->findOrFail($id);
 
         if ($venue->events_count > 0) {

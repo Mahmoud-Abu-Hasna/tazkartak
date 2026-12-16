@@ -128,33 +128,23 @@
         <div class="mt-space-lg w-full rounded-2xl bg-surface-container-lowest p-space-md shadow-md">
             <div class="grid grid-cols-1 gap-space-sm md:grid-cols-5">
                 {{-- City --}}
-                <label class="flex items-center gap-2 rounded-xl bg-surface-container-low px-3.5 py-2 md:col-span-2">
-                    <span class="material-symbols-outlined text-[22px] text-primary">location_on</span>
-                    <span class="flex flex-1 flex-col">
-                        <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('browse.home.dock_city') }}</span>
-                        <div class="relative"><select onchange="if(this.value)window.location.href=this.value" class="w-full cursor-pointer appearance-none bg-transparent pe-6 text-body-md font-title-md font-semibold text-on-surface focus:outline-none">
-                            <option value="{{ route('city.switch') }}" @selected(! $cityId)>{{ __('browse.home.dock_all_cities') }}</option>
-                            @foreach ($cities as $city)
-                                <option value="{{ route('city.switch', $city->id) }}" @selected($cityId === $city->id)>{{ $city->name }}</option>
-                            @endforeach
-                        </select>
-                        <span class="material-symbols-outlined pointer-events-none absolute end-0 top-1/2 -translate-y-1/2 text-[20px] text-outline" aria-hidden="true">expand_more</span></div>
-                    </span>
-                </label>
+                <div class="flex items-center gap-2 rounded-xl bg-surface-container-low px-3.5 py-2 md:col-span-2">
+                    <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">location_on</span>
+                    <div class="relative flex min-w-0 flex-1 flex-col">
+                        <span id="dock-city" class="text-label-sm font-label-sm text-on-surface-variant">{{ __('browse.home.dock_city') }}</span>
+                        <x-form.searchable-select variant="dock" :navigate="true" :searchable="true" aria-labelledby="dock-city"
+                            :options="$cityOptions" :selected="$selectedCityUrl" />
+                    </div>
+                </div>
                 {{-- Category --}}
-                <label class="flex items-center gap-2 rounded-xl bg-surface-container-low px-3.5 py-2 md:col-span-2">
-                    <span class="material-symbols-outlined text-[22px] text-primary">category</span>
-                    <span class="flex flex-1 flex-col">
-                        <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('browse.home.dock_category') }}</span>
-                        <div class="relative"><select onchange="if(this.value)window.location.href=this.value" class="w-full cursor-pointer appearance-none bg-transparent pe-6 text-body-md font-title-md font-semibold text-on-surface focus:outline-none">
-                            <option value="{{ route('search') }}">{{ __('browse.home.dock_all_categories') }}</option>
-                            @foreach ($categories as $category)
-                                <option value="{{ route('category', $category->slug) }}">{{ $category->name }}</option>
-                            @endforeach
-                        </select>
-                        <span class="material-symbols-outlined pointer-events-none absolute end-0 top-1/2 -translate-y-1/2 text-[20px] text-outline" aria-hidden="true">expand_more</span></div>
-                    </span>
-                </label>
+                <div class="flex items-center gap-2 rounded-xl bg-surface-container-low px-3.5 py-2 md:col-span-2">
+                    <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">category</span>
+                    <div class="relative flex min-w-0 flex-1 flex-col">
+                        <span id="dock-category" class="text-label-sm font-label-sm text-on-surface-variant">{{ __('browse.home.dock_category') }}</span>
+                        <x-form.searchable-select variant="dock" :navigate="true" :searchable="true" aria-labelledby="dock-category"
+                            :options="$categoryOptions" :selected="route('search')" />
+                    </div>
+                </div>
                 {{-- Search --}}
                 <a href="{{ route('search') }}" wire:navigate class="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary text-body-md font-title-md font-bold text-on-primary shadow-sm transition-all hover:bg-secondary-container md:col-span-1">
                     <span class="material-symbols-outlined text-[20px]">search</span>{{ __('browse.home.dock_search') }}

@@ -14,7 +14,7 @@ use Livewire\WithPagination;
 trait WithLocationFilters
 {
     use WithPagination;
-    use RequiresAdmin;
+    use RequiresPermission;
 
     public string $search = '';
     public ?int $country_id = null;

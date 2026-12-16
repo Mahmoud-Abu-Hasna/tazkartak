@@ -12,7 +12,9 @@ use Livewire\WithPagination;
 #[Layout('components.layouts.admin')]
 class ContactMessages extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-contact-messages';
     use WithPagination;
 
     /** '' = all, 'open', 'handled' */
@@ -37,6 +39,7 @@ class ContactMessages extends Component
 
     public function markHandled(int $id): void
     {
+        $this->authorizeManage('manage-contact-messages');
         $msg = ContactMessage::findOrFail($id);
 
         if (! $msg->is_handled) {

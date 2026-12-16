@@ -71,38 +71,26 @@
 
         <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-4">
             <div class="flex flex-col gap-space-xs">
-                <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-club">{{ __('browse.category.f_club') }}</label>
-                <x-form.select wire:model.live="club" id="f-club" :disabled="$clubs->isEmpty()">
-                    <option value="">{{ __('browse.category.f_all_clubs') }}</option>
-                    @foreach ($clubs as $c)
-                        <option value="{{ $c['en'] }}">{{ $c['label'] }}</option>
-                    @endforeach
-                </x-form.select>
+                <label class="text-label-md font-label-md font-semibold text-on-surface" id="f-club-label" for="f-club">{{ __('browse.category.f_club') }}</label>
+                <x-form.searchable-select wire:model.live="club" id="f-club" aria-labelledby="f-club-label" :disabled="$clubs->isEmpty()"
+                    :placeholder="__('browse.category.f_all_clubs')"
+                    :options="array_merge([['value' => '', 'label' => __('browse.category.f_all_clubs')]], $clubOptions)" />
             </div>
             <div class="flex flex-col gap-space-xs">
-                <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-city">{{ __('browse.category.f_city') }}</label>
-                <x-form.select wire:model.live="city" id="f-city">
-                    <option value="">{{ __('browse.category.f_all_cities') }}</option>
-                    @foreach ($cities as $ci)
-                        <option value="{{ $ci->id }}">{{ $ci->name }}</option>
-                    @endforeach
-                </x-form.select>
+                <label class="text-label-md font-label-md font-semibold text-on-surface" id="f-city-label" for="f-city">{{ __('browse.category.f_city') }}</label>
+                <x-form.searchable-select wire:model.live="city" id="f-city" aria-labelledby="f-city-label"
+                    :placeholder="__('browse.category.f_all_cities')"
+                    :options="array_merge([['value' => '', 'label' => __('browse.category.f_all_cities')]], $cityOptions)" />
             </div>
             <div class="flex flex-col gap-space-xs">
-                <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-date">{{ __('browse.category.f_date') }}</label>
-                <x-form.select wire:model.live="date" id="f-date">
-                    @foreach (['all', 'week', 'month', 'past'] as $d)
-                        <option value="{{ $d }}">{{ __("browse.category.date_$d") }}</option>
-                    @endforeach
-                </x-form.select>
+                <label class="text-label-md font-label-md font-semibold text-on-surface" id="f-date-label" for="f-date">{{ __('browse.category.f_date') }}</label>
+                <x-form.searchable-select wire:model.live="date" id="f-date" aria-labelledby="f-date-label" :searchable="false"
+                    :options="collect(['all', 'week', 'month', 'past'])->map(fn ($d) => ['value' => $d, 'label' => __('browse.category.date_'.$d)])->all()" />
             </div>
             <div class="flex flex-col gap-space-xs">
-                <label class="text-label-md font-label-md font-semibold text-on-surface" for="f-band">{{ __('browse.category.f_price') }}</label>
-                <x-form.select wire:model.live="band" id="f-band">
-                    @foreach (['all', 'value', 'mid', 'premium'] as $b)
-                        <option value="{{ $b }}">{{ __("browse.category.band_$b") }}</option>
-                    @endforeach
-                </x-form.select>
+                <label class="text-label-md font-label-md font-semibold text-on-surface" id="f-band-label" for="f-band">{{ __('browse.category.f_price') }}</label>
+                <x-form.searchable-select wire:model.live="band" id="f-band" aria-labelledby="f-band-label" :searchable="false"
+                    :options="collect(['all', 'value', 'mid', 'premium'])->map(fn ($b) => ['value' => $b, 'label' => __('browse.category.band_'.$b)])->all()" />
             </div>
         </div>
 

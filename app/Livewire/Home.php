@@ -58,11 +58,25 @@ class Home extends Component
             ->groupBy('event_category_id')
             ->pluck('c', 'event_category_id');
 
+        $cities = $context->current()?->cities()->orderBy('name_en')->get() ?? collect();
+        $categories = EventCategory::where('is_active', true)->orderBy('sort_order')->get();
+
+        $cityOptions = collect([['value' => route('city.switch'), 'label' => __('browse.home.dock_all_cities')]])
+            ->concat($cities->map(fn ($city) => ['value' => route('city.switch', $city->id), 'label' => $city->name]))
+            ->values()->all();
+
+        $categoryOptions = collect([['value' => route('search'), 'label' => __('browse.home.dock_all_categories')]])
+            ->concat($categories->map(fn ($category) => ['value' => route('category', $category->slug), 'label' => $category->name]))
+            ->values()->all();
+
         return view('livewire.home', [
             'country' => $context->current(),
-            'cities' => $context->current()?->cities()->orderBy('name_en')->get() ?? collect(),
+            'cities' => $cities,
             'cityId' => $context->cityId(),
-            'categories' => EventCategory::where('is_active', true)->orderBy('sort_order')->get(),
+            'categories' => $categories,
+            'cityOptions' => $cityOptions,
+            'categoryOptions' => $categoryOptions,
+            'selectedCityUrl' => $context->cityId() ? route('city.switch', $context->cityId()) : route('city.switch'),
             'categoryCounts' => $counts,
             'hero' => $hero,
             'spotlight' => $spotlight,

@@ -10,7 +10,9 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class GeographyCities extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-geography';
 
     public Country $country;
 
@@ -24,6 +26,7 @@ class GeographyCities extends Component
 
     public function addCity(): void
     {
+        $this->authorizeManage('manage-geography');
         $data = $this->validate([
             'newCity.name_ar' => ['required', 'string', 'max:255'],
             'newCity.name_en' => ['required', 'string', 'max:255'],
@@ -41,12 +44,14 @@ class GeographyCities extends Component
 
     public function toggleCity(int $id): void
     {
+        $this->authorizeManage('manage-geography');
         $city = $this->country->cities()->findOrFail($id);
         $city->forceFill(['is_active' => ! $city->is_active])->save();
     }
 
     public function deleteCity(int $id): void
     {
+        $this->authorizeManage('manage-geography');
         $city = $this->country->cities()->withCount('venues')->findOrFail($id);
 
         if ($city->venues_count > 0) {

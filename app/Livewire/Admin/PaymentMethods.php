@@ -10,7 +10,9 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class PaymentMethods extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-payment-methods';
 
     /** Per-country details a manual method may carry (pivot `config`). */
     public const CONFIG_FIELDS = [
@@ -48,12 +50,14 @@ class PaymentMethods extends Component
 
     public function toggleActive(int $id): void
     {
+        $this->authorizeManage('manage-payment-methods');
         $country = Country::findOrFail($id);
         $country->forceFill(['is_active' => ! $country->is_active])->save();
     }
 
     public function saveVat(int $id): void
     {
+        $this->authorizeManage('manage-payment-methods');
         $value = (int) ($this->vat[$id] ?? 0);
         abort_if($value < 0 || $value > 10000, 422);
 
@@ -63,6 +67,7 @@ class PaymentMethods extends Component
 
     public function togglePaymentMethod(int $countryId, int $methodId): void
     {
+        $this->authorizeManage('manage-payment-methods');
         $country = Country::findOrFail($countryId);
         $pivot = $country->paymentMethods()->where('payment_methods.id', $methodId)->first();
 
@@ -81,6 +86,7 @@ class PaymentMethods extends Component
     /** Persist a manual method's per-country details onto the country_payment_method pivot. */
     public function saveConfig(int $countryId, int $methodId): void
     {
+        $this->authorizeManage('manage-payment-methods');
         $country = Country::findOrFail($countryId);
         $method = PaymentMethod::findOrFail($methodId);
         abort_unless($method->is_manual, 422);

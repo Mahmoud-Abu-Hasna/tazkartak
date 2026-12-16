@@ -19,7 +19,9 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class Dashboard extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-dashboard';
 
     private const DAYS = 14;
 

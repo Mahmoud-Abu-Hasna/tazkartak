@@ -34,10 +34,17 @@
                             <span class="text-label-sm font-label-sm text-on-surface-variant"><span dir="ltr">{{ $country->currency_code }} · {{ $country->dial_code }}</span></span>
                         </div>
                     </div>
+                    @can('manage-payment-methods')
                     <button type="button" wire:click="toggleActive({{ $country->id }})" aria-pressed="{{ $country->is_active ? 'true' : 'false' }}"
                             class="shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                         <x-admin.pill :tone="$country->is_active ? 'success' : 'neutral'" :icon="$country->is_active ? 'toggle_on' : 'toggle_off'">{{ __('admin.payment_methods.active') }}</x-admin.pill>
                     </button>
+                    @else
+                    <span
+                            class="shrink-0 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                        <x-admin.pill :tone="$country->is_active ? 'success' : 'neutral'" :icon="$country->is_active ? 'toggle_on' : 'toggle_off'">{{ __('admin.payment_methods.active') }}</x-admin.pill>
+                    </span>
+                    @endcan
                 </div>
 
                 {{-- VAT --}}
@@ -48,10 +55,12 @@
                                class="{{ $inputCls }} h-11 bg-surface-container-low text-start @error('vat.'.$country->id) ring-2 ring-error @enderror">
                         @error('vat.'.$country->id) <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                     </div>
+                    @can('manage-payment-methods')
                     <button type="button" wire:click="saveVat({{ $country->id }})" wire:loading.attr="disabled" wire:target="saveVat({{ $country->id }})"
                             class="inline-flex h-11 items-center gap-1 rounded-xl bg-primary-container px-space-md text-label-md font-label-md font-bold text-on-primary hover:bg-primary disabled:opacity-60">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>{{ __('admin.payment_methods.save') }}
                     </button>
+                    @endcan
                 </div>
 
                 {{-- Method toggles --}}
@@ -60,11 +69,19 @@
                     <div class="flex flex-wrap gap-2">
                         @foreach ($methods as $m)
                             @php($active = (bool) $country->paymentMethods->firstWhere('id', $m->id)?->pivot?->is_active)
+                            @can('manage-payment-methods')
                             <button type="button" wire:click="togglePaymentMethod({{ $country->id }}, {{ $m->id }})" aria-pressed="{{ $active ? 'true' : 'false' }}"
                                     class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-label-md font-label-md font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container {{ $active ? 'bg-primary-container text-on-primary' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high' }}">
                                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ $active ? 'check_circle' : 'radio_button_unchecked' }}</span>{{ $m->name }}
                                 @if ($m->is_manual)<span class="text-label-sm opacity-80">({{ __('admin.payment_methods.manual') }})</span>@endif
                             </button>
+                            @else
+                            <span
+                                    class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-label-md font-label-md font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container {{ $active ? 'bg-primary-container text-on-primary' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high' }}">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ $active ? 'check_circle' : 'radio_button_unchecked' }}</span>{{ $m->name }}
+                                @if ($m->is_manual)<span class="text-label-sm opacity-80">({{ __('admin.payment_methods.manual') }})</span>@endif
+                            </span>
+                            @endcan
                         @endforeach
                     </div>
                 </div>
@@ -97,10 +114,12 @@
                                 </div>
                             @endforeach
                         </div>
+                        @can('manage-payment-methods')
                         <button type="button" wire:click="saveConfig({{ $country->id }}, {{ $m->id }})" wire:loading.attr="disabled" wire:target="saveConfig({{ $country->id }}, {{ $m->id }})"
                                 class="inline-flex h-11 items-center gap-1 self-start rounded-xl bg-secondary-container px-space-lg text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary disabled:opacity-60">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>{{ __('admin.payment_methods.save_config') }}
                         </button>
+                        @endcan
                     </div>
                 @endforeach
             </div>

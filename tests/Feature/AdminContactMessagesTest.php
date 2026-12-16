@@ -59,6 +59,7 @@ class AdminContactMessagesTest extends TestCase
         ]);
         $admin = User::where('is_admin', true)->firstOrFail();
         $other = User::factory()->create(['is_admin' => true]);
+        $other->assignRole('staff');
 
         Livewire::actingAs($admin)->test(ContactMessages::class)->call('markHandled', $msg->id);
         $first = $msg->fresh();

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\Country;
 use App\Models\EventCategory;
 use App\Services\CountryContext;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Super-admin bypass: super_admin passes every permission check; null lets normal checks run.
+        Gate::before(fn ($user, $ability) => $user->hasRole('super_admin') ? true : null);
+
         // Re-apply the admin gate on every Livewire update request, so a demoted admin's live
         // component snapshot cannot keep acting (the route middleware only runs on page load).
         \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\EnsureUserIsAdmin::class]);

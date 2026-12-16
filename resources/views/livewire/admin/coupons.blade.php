@@ -18,12 +18,14 @@
         @endif
 
         @unless ($showForm)
+            @can('manage-coupons')
             <div class="mb-space-md flex justify-end">
                 <button type="button" wire:click="create"
                         class="inline-flex h-11 items-center gap-1 rounded-xl bg-primary-container px-space-md text-label-md font-label-md font-bold text-on-primary hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2">
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>{{ __('admin.coupons.new') }}
                 </button>
             </div>
+            @endcan
         @endunless
 
         @if ($showForm)
@@ -52,11 +54,9 @@
                         @error('code') <p id="c-code-err" class="mt-1 text-label-sm text-error" role="alert">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="{{ $labelCls }}" for="c-type">{{ __('admin.coupons.type') }}</label>
-                        <select id="c-type" wire:model.live="type" class="{{ $inputCls }} @error('type') {{ $errCls }} @enderror">
-                            <option value="percent">{{ __('admin.coupons.type_percent') }}</option>
-                            <option value="fixed">{{ __('admin.coupons.type_fixed') }}</option>
-                        </select>
+                        <label class="{{ $labelCls }}" id="c-type-label" for="c-type">{{ __('admin.coupons.type') }}</label>
+                        <x-form.searchable-select id="c-type" aria-labelledby="c-type-label" wire:model.live="type" :searchable="false" :error="$errors->has('type')"
+                            :options="[['value' => 'percent', 'label' => __('admin.coupons.type_percent')], ['value' => 'fixed', 'label' => __('admin.coupons.type_fixed')]]" />
                         @error('type') <p class="mt-1 text-label-sm text-error" role="alert">{{ $message }}</p> @enderror
                     </div>
                     <div>
@@ -68,13 +68,9 @@
                         @error('value') <p id="c-value-err" class="mt-1 text-label-sm text-error" role="alert">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="{{ $labelCls }}" for="c-currency">{{ __('admin.coupons.currency') }}@if ($isFixed)<span class="text-error" aria-hidden="true"> *</span>@endif</label>
-                        <select id="c-currency" wire:model="currency" aria-describedby="c-currency-help" @if ($isFixed) aria-required="true" @endif class="{{ $inputCls }} @error('currency') {{ $errCls }} @enderror">
-                            <option value="">—</option>
-                            @foreach ($currencies as $cur)
-                                <option value="{{ $cur }}">{{ $cur }}</option>
-                            @endforeach
-                        </select>
+                        <label class="{{ $labelCls }}" id="c-currency-label" for="c-currency">{{ __('admin.coupons.currency') }}@if ($isFixed)<span class="text-error" aria-hidden="true"> *</span>@endif</label>
+                        <x-form.searchable-select id="c-currency" aria-labelledby="c-currency-label" wire:model="currency" aria-describedby="c-currency-help" :aria-required="$isFixed ? 'true' : null" :error="$errors->has('currency')"
+                            :options="array_merge([['value' => '', 'label' => '—']], collect($currencies)->map(fn ($cur) => ['value' => $cur, 'label' => $cur])->all())" />
                         <p id="c-currency-help" class="mt-1 flex items-start gap-1 text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">info</span>{{ __('admin.coupons.currency_help') }}</p>
                         @error('currency') <p class="mt-1 text-label-sm text-error" role="alert">{{ $message }}</p> @enderror
                     </div>
@@ -127,10 +123,12 @@
                 </span>
                 <p class="text-title-md font-title-md text-on-surface">{{ __('admin.coupons.empty') }}</p>
                 @unless ($showForm)
+                    @can('manage-coupons')
                     <button type="button" wire:click="create"
                             class="mt-space-xs inline-flex h-11 items-center gap-1 rounded-xl bg-secondary-container px-space-lg text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>{{ __('admin.coupons.new') }}
                     </button>
+                    @endcan
                 @endunless
             </div>
         @else
@@ -163,16 +161,25 @@
                                 </td>
                                 <td class="px-space-md py-3 font-semibold" dir="ltr">{{ $coupon->redeemed_count }} / {{ $coupon->max_redemptions ?? '∞' }}</td>
                                 <td class="px-space-md py-3">
+                                    @can('manage-coupons')
                                     <button type="button" wire:click="toggleActive({{ $coupon->id }})" wire:loading.attr="disabled" wire:target="toggleActive({{ $coupon->id }})" aria-pressed="{{ $coupon->is_active ? 'true' : 'false' }}"
                                             class="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container disabled:opacity-60">
                                         <x-admin.pill :tone="$coupon->is_active ? 'success' : 'neutral'" :icon="$coupon->is_active ? 'toggle_on' : 'toggle_off'">{{ $coupon->is_active ? __('admin.coupons.on') : __('admin.coupons.off') }}</x-admin.pill>
                                     </button>
+                                    @else
+                                    <span
+                                            class="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container disabled:opacity-60">
+                                        <x-admin.pill :tone="$coupon->is_active ? 'success' : 'neutral'" :icon="$coupon->is_active ? 'toggle_on' : 'toggle_off'">{{ $coupon->is_active ? __('admin.coupons.on') : __('admin.coupons.off') }}</x-admin.pill>
+                                    </span>
+                                    @endcan
                                 </td>
                                 <td class="px-space-md py-3 text-end">
+                                    @can('manage-coupons')
                                     <button type="button" wire:click="edit({{ $coupon->id }})"
                                             class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-secondary-container hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>{{ __('admin.coupons.edit') }}
                                     </button>
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach

@@ -78,6 +78,7 @@ class AdminUsersGuardTest extends TestCase
     public function test_a_demoted_admin_loses_the_panel_even_with_a_live_component(): void
     {
         $second = User::factory()->create(['is_admin' => true]);
+        $second->assignRole('super_admin'); // has a role, so it can mount; demotion must still revoke
         $victim = User::factory()->create();
 
         $component = Livewire::actingAs($second)->test(AdminUsers::class);
@@ -85,7 +86,7 @@ class AdminUsersGuardTest extends TestCase
         $second->forceFill(['is_admin' => false])->save();
         $this->actingAs($second->fresh()); // same session, now demoted
 
-        // Re-check on every request (RequiresAdmin): the demoted admin's next action is refused.
+        // Re-check on every request (RequiresPermission): the demoted admin's next action is refused.
         $component->call('toggleFlag', $victim->id, 'is_seller')->assertForbidden();
         $this->assertFalse((bool) $victim->fresh()->is_seller);
     }

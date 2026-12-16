@@ -14,6 +14,8 @@ class Orders extends Component
 {
     use WithLocationFilters;
 
+    protected string $permission = 'view-orders';
+
     public string $statusFilter = '';
 
     protected function filterProps(): array
@@ -56,16 +58,19 @@ class Orders extends Component
 
     public function confirmAttendance(int $id, EscrowService $escrow): void
     {
+        $this->authorizeManage('manage-orders');
         $this->run($id, 'confirmAttendance', 'confirmed_msg', $escrow);
     }
 
     public function releasePayout(int $id, EscrowService $escrow): void
     {
+        $this->authorizeManage('manage-orders');
         $this->run($id, 'releasePayout', 'released_msg', $escrow);
     }
 
     public function flagDoubleUse(int $id, EscrowService $escrow): void
     {
+        $this->authorizeManage('manage-orders');
         $this->run($id, 'flagDoubleUse', 'flagged_msg', $escrow);
     }
 

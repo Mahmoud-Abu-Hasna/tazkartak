@@ -20,6 +20,7 @@
     <x-admin.panel :title="$country->flag.' '.$country->name" :subtitle="__('admin.geography.cities').' · '.$cities->count()" icon="location_city">
 
         {{-- Add city --}}
+        @can('manage-geography')
         <div class="mb-space-md flex flex-col gap-space-xs rounded-xl border border-dashed border-outline-variant p-space-md">
             <div class="grid grid-cols-1 items-end gap-space-sm sm:grid-cols-[1fr_1fr_auto]">
                 <label class="flex flex-col gap-1 text-label-sm font-label-sm text-on-surface-variant">
@@ -38,6 +39,7 @@
             @error('newCity.name_ar') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
             @error('newCity.name_en') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
         </div>
+        @endcan
 
         <x-admin.hint class="mb-space-md">{{ __('admin.geography.venues_managed_in_places') }}</x-admin.hint>
 
@@ -48,12 +50,20 @@
                         <span class="material-symbols-outlined text-[20px] text-outline" aria-hidden="true">location_city</span>
                         <span class="min-w-0 flex-1 font-semibold text-on-surface">{{ $city->name }}</span>
                         <span class="text-label-sm font-label-sm text-on-surface-variant">{{ $city->venues_count }} {{ __('admin.geography.venues_count') }}</span>
+                        @can('manage-geography')
                         <button type="button" wire:click="toggleCity({{ $city->id }})" class="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container" aria-pressed="{{ $city->is_active ? 'true' : 'false' }}">
                             <x-admin.pill :tone="$city->is_active ? 'success' : 'neutral'" :icon="$city->is_active ? 'toggle_on' : 'toggle_off'">{{ $city->is_active ? __('admin.geography.active') : __('admin.geography.inactive') }}</x-admin.pill>
                         </button>
+                        @else
+                        <span class="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                            <x-admin.pill :tone="$city->is_active ? 'success' : 'neutral'" :icon="$city->is_active ? 'toggle_on' : 'toggle_off'">{{ $city->is_active ? __('admin.geography.active') : __('admin.geography.inactive') }}</x-admin.pill>
+                        </span>
+                        @endcan
+                        @can('manage-geography')
                         <button type="button" wire:click="deleteCity({{ $city->id }})" class="flex h-9 w-9 items-center justify-center rounded-lg text-error hover:bg-error-container/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-error" title="{{ __('admin.geography.delete') }}" aria-label="{{ __('admin.geography.delete') }}">
                             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
                         </button>
+                        @endcan
                         <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-controls="city-places-{{ $city->id }}"
                                 class="flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                                 title="{{ __('admin.geography.places') }}" aria-label="{{ __('admin.geography.places') }}: {{ $city->name }}">

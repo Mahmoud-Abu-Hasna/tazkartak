@@ -14,13 +14,16 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class ManualPayments extends Component
 {
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-manual-payments';
 
     /** Optional rejection note, keyed by payment id. */
     public array $notes = [];
 
     public function confirm(int $paymentId, EscrowService $escrow): void
     {
+        $this->authorizeManage('manage-manual-payments');
         $payment = Payment::with('order')->findOrFail($paymentId);
         $order = $payment->order;
 
@@ -50,6 +53,7 @@ class ManualPayments extends Component
 
     public function reject(int $paymentId, EscrowService $escrow): void
     {
+        $this->authorizeManage('manage-manual-payments');
         $payment = Payment::with('order')->findOrFail($paymentId);
         $note = trim((string) ($this->notes[$paymentId] ?? '')) ?: null;
 

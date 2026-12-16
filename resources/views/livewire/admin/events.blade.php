@@ -5,9 +5,11 @@
     <x-admin.panel :title="__('admin.events.title')" :subtitle="__('admin.events.subtitle')" icon="event">
         <x-slot:actions>
         @if ($editingId === null)
+            @can('manage-events')
             <button wire:click="create" class="inline-flex items-center gap-1 rounded-xl bg-primary-container px-space-md py-2.5 text-title-md font-title-md text-on-primary hover:bg-primary">
                 <span class="material-symbols-outlined text-[20px]">add</span>{{ __('admin.events.new') }}
             </button>
+            @endcan
         @else
             <button wire:click="cancel" class="inline-flex items-center gap-1 rounded-xl bg-surface-container px-space-md py-2.5 text-title-md font-title-md text-primary hover:bg-surface-container-high">
                 <span class="material-symbols-outlined text-[20px]">arrow_back</span>{{ __('admin.events.back') }}
@@ -33,19 +35,15 @@
             search-model="filterSearch" country-model="filterCountry" city-model="filterCity"
             venue-model="filterVenue" date-from-model="filterDateFrom" date-to-model="filterDateTo"
             clear-action="clearFilters" class="mb-0!">
-            <x-form.select height="h-11" wire:model.live="filterCategory" :aria-label="__('admin.events.category')">
-                <option value="">{{ __('admin.filters.all_categories') }}</option>
-                @foreach ($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach
-            </x-form.select>
-            <x-form.select height="h-11" wire:model.live="filterStatus" :aria-label="__('admin.events.status')">
-                <option value="">{{ __('admin.filters.all_statuses') }}</option>
-                <option value="draft">{{ __('admin.events.draft') }}</option>
-                <option value="published">{{ __('admin.events.published') }}</option>
-            </x-form.select>
-            <x-form.select height="h-11" wire:model.live="filterFeatured" aria-label="{{ __('admin.filters.featured_only') }}">
-                <option value="">{{ __('admin.filters.all') }}</option>
-                <option value="1">{{ __('admin.filters.featured_only') }}</option>
-            </x-form.select>
+            <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="filterCategory" :aria-label="__('admin.events.category')"
+                :placeholder="__('admin.filters.all_categories')"
+                :options="array_merge([['value' => '', 'label' => __('admin.filters.all_categories')]], $categoryOptions)" />
+            <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="filterStatus" :aria-label="__('admin.events.status')" :searchable="false"
+                :placeholder="__('admin.filters.all_statuses')"
+                :options="[['value' => '', 'label' => __('admin.filters.all_statuses')], ['value' => 'draft', 'label' => __('admin.events.draft')], ['value' => 'published', 'label' => __('admin.events.published')]]" />
+            <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="filterFeatured" :aria-label="__('admin.filters.featured_only')" :searchable="false"
+                :placeholder="__('admin.filters.all')"
+                :options="[['value' => '', 'label' => __('admin.filters.all')], ['value' => '1', 'label' => __('admin.filters.featured_only')]]" />
         </x-admin.filter-bar>
 
         <div class="overflow-hidden rounded-xl border border-surface-variant/60">
@@ -85,6 +83,7 @@
                                         @endif
                                     </td>
                                     <td class="px-space-md py-3 text-end">
+                                        @can('manage-events')
                                         @if ($ev->isCancelled() && $cancelIncomplete)
                                             <button wire:click="confirmCancelEvent({{ $ev->id }})" title="{{ __('admin.events.cancel_rerun_help') }}" class="me-1 inline-flex items-center gap-1 rounded-lg border border-secondary-container/50 bg-secondary-fixed/40 px-3 py-1.5 text-label-md font-label-md font-bold text-on-secondary-fixed hover:bg-secondary-fixed">
                                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">replay</span>{{ __('admin.events.cancel_rerun') }}
@@ -94,9 +93,12 @@
                                                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_busy</span>{{ __('admin.events.cancel_event') }}
                                             </button>
                                         @endif
+                                        @endcan
+                                        @can('manage-events')
                                         <button wire:click="edit({{ $ev->id }})" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-3 py-1.5 text-label-md font-label-md font-bold text-primary hover:bg-surface-container-highest">
                                             <span class="material-symbols-outlined text-[18px]">edit</span>{{ __('admin.events.edit') }}
                                         </button>
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach
@@ -123,24 +125,21 @@
                     @error('title_en') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex flex-col gap-space-xs">
-                    <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.category') }}</label>
-                    <x-form.select height="h-11" wire:model="event_category_id" :error="$errors->has('event_category_id')">
-                        <option value="">—</option>
-                        @foreach ($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach
-                    </x-form.select>
+                    <label id="ev-f-category" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.category') }}</label>
+                    <x-form.searchable-select height="h-11" wire:model="event_category_id" aria-labelledby="ev-f-category" :options="array_merge([['value' => '', 'label' => '—']], $categoryOptions)" placeholder="—" :error="$errors->has('event_category_id')" />
                     @error('event_category_id') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex flex-col gap-space-xs">
-                    <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.country') }}</label>
-                    <x-form.searchable-select wire:model="country_id" icon="public" :options="$countries" :clears="['city_id', 'venue_id']" :placeholder="__('admin.events.select_country')" />
+                    <label id="ev-f-country" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.country') }}</label>
+                    <x-form.searchable-select wire:model="country_id" aria-labelledby="ev-f-country" icon="public" :options="$countries" :clears="['city_id', 'venue_id']" :placeholder="__('admin.events.select_country')" />
                 </div>
                 <div class="flex flex-col gap-space-xs">
-                    <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.city') }}</label>
-                    <x-form.searchable-select wire:model="city_id" icon="location_city" :options="$cities" parent-model="country_id" :clears="['venue_id']" :placeholder="__('admin.events.select_city')" />
+                    <label id="ev-f-city" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.city') }}</label>
+                    <x-form.searchable-select wire:model="city_id" aria-labelledby="ev-f-city" icon="location_city" :options="$cities" parent-model="country_id" :clears="['venue_id']" :placeholder="__('admin.events.select_city')" />
                 </div>
                 <div class="flex flex-col gap-space-xs">
-                    <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.venue') }}</label>
-                    <x-form.searchable-select wire:model="venue_id" icon="stadium" :options="$venues" parent-model="city_id" :placeholder="__('admin.events.select_venue')" :error="$errors->has('venue_id')" />
+                    <label id="ev-f-venue" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.venue') }}</label>
+                    <x-form.searchable-select wire:model="venue_id" aria-labelledby="ev-f-venue" icon="stadium" :options="$venues" parent-model="city_id" :placeholder="__('admin.events.select_venue')" :error="$errors->has('venue_id')" />
                     @if ($venueLocked)
                         <p class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.events.venue_locked_note') }}</p>
                     @endif
@@ -152,31 +151,28 @@
                     @error('starts_at') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex flex-col gap-space-xs">
-                    <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.layout') }}</label>
+                    <label id="ev-f-layout" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.layout') }}</label>
                     <div class="flex items-center gap-space-sm">
                         <div class="min-w-0 flex-1">
-                            <x-form.select height="h-11" wire:model.live="layout_key" :error="$errors->has('layout_key')">
-                                <option value="">{{ __('admin.events.layout_none') }}</option>
-                                @foreach (\App\Support\SeatMap\TemplateRegistry::all() as $key => $t)
-                                    <option value="{{ $key }}">{{ __($t->nameKey) }}</option>
-                                @endforeach
-                            </x-form.select>
+                            <x-form.searchable-select height="h-11" wire:model.live="layout_key" aria-labelledby="ev-f-layout" :error="$errors->has('layout_key')"
+                                :placeholder="__('admin.events.layout_none')"
+                                :options="array_merge([['value' => '', 'label' => __('admin.events.layout_none')]], collect(\App\Support\SeatMap\TemplateRegistry::all())->map(fn ($t, $key) => ['value' => $key, 'label' => __($t->nameKey)])->values()->all())" />
                         </div>
                         @if ($editingId && $layout_key)
+                            @can('manage-events')
                             <button type="button" wire:click="applyLayout" wire:loading.attr="disabled" wire:target="applyLayout" class="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl bg-primary-container px-space-md text-label-md font-label-md font-bold text-on-primary hover:bg-primary disabled:opacity-60">
                                 <span class="material-symbols-outlined text-[18px]">dashboard_customize</span>{{ __('admin.events.apply_layout') }}
                             </button>
+                            @endcan
                         @endif
                     </div>
                     @error('layout_key') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex items-end gap-space-md">
                     <div class="flex flex-1 flex-col gap-space-xs">
-                        <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.status') }}</label>
-                        <x-form.select height="h-11" wire:model="status">
-                            <option value="draft">{{ __('admin.events.draft') }}</option>
-                            <option value="published">{{ __('admin.events.published') }}</option>
-                        </x-form.select>
+                        <label id="ev-f-status" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.status') }}</label>
+                        <x-form.searchable-select height="h-11" wire:model="status" aria-labelledby="ev-f-status" :searchable="false"
+                            :options="[['value' => 'draft', 'label' => __('admin.events.draft')], ['value' => 'published', 'label' => __('admin.events.published')]]" />
                     </div>
                     <label class="flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-surface-container-low px-3">
                         <x-form.checkbox wire:model="is_featured" />
@@ -184,11 +180,13 @@
                     </label>
                 </div>
             </div>
+            @can('manage-events')
             <div class="flex items-center gap-space-sm">
                 <button wire:click="save" class="inline-flex items-center gap-1 rounded-xl bg-secondary-container px-space-lg py-2.5 text-title-md font-title-md font-bold text-on-secondary hover:bg-secondary">
                     <span class="material-symbols-outlined text-[20px]">save</span>{{ __('admin.events.save') }}
                 </button>
             </div>
+            @endcan
         </div>
 
         {{-- SECTORS (existing event only) --}}
@@ -286,11 +284,15 @@
                                 @endif
                                 <span class="text-label-md font-label-md text-on-surface-variant">{{ $s->basePrice()?->format($locale) }} · {{ $s->capacity }}</span>
                                 @if ($editingSectorId !== $s->id)
+                                    @can('manage-events')
                                     <button type="button" wire:click="startEditSector({{ $s->id }})" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-2.5 py-1 text-label-md font-label-md font-bold text-primary hover:bg-surface-container-highest" title="{{ __('admin.events.edit_sector') }}" aria-label="{{ __('admin.events.edit_sector') }}">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </button>
+                                    @endcan
                                 @endif
+                                @can('manage-events')
                                 <button type="button" wire:click="deleteSector({{ $s->id }})" class="text-error hover:underline" aria-label="{{ __('admin.events.delete') }}"><span class="material-symbols-outlined text-[20px]">delete</span></button>
+                                @endcan
                             </div>
 
                             @if ($editingSectorId === $s->id)
@@ -333,6 +335,7 @@
                 </div>
 
                 {{-- add sector --}}
+                @can('manage-events')
                 <div class="grid grid-cols-2 gap-space-sm rounded-xl border border-dashed border-outline-variant p-space-md sm:grid-cols-3">
                     <input wire:model="newSector.code" placeholder="{{ __('admin.events.code') }}" class="h-10 rounded-lg bg-surface-container-low px-2 text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
                     <input wire:model="newSector.name_ar" dir="rtl" placeholder="{{ __('admin.events.sector_name_ar') }}" class="h-10 rounded-lg bg-surface-container-low px-2 text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container">
@@ -345,6 +348,7 @@
                 </div>
                 @error('newSector.code') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 @error('newSector.base_price') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
+                @endcan
                 </div>
                 </div>
             </div>

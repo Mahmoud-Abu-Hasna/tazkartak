@@ -86,11 +86,16 @@ class Search extends Component
             $results = $query->get();
         }
 
+        $categories = EventCategory::where('is_active', true)->orderBy('sort_order')->get();
+        $cities = $context->current()?->cities()->orderBy('name_en')->get() ?? collect();
+
         return view('livewire.search', [
             'term' => $term,
             'results' => $results,
-            'categories' => EventCategory::where('is_active', true)->orderBy('sort_order')->get(),
-            'cities' => $context->current()?->cities()->orderBy('name_en')->get() ?? collect(),
+            'categories' => $categories,
+            'cities' => $cities,
+            'cityOptions' => $cities->map(fn ($ci) => ['value' => $ci->id, 'label' => $ci->name])->values()->all(),
+            'categoryOptions' => $categories->map(fn ($c) => ['value' => $c->slug, 'label' => $c->name])->values()->all(),
             'popular' => $context->visibleEvents()->upcoming()->limit(5)->pluck(app()->getLocale() === 'ar' ? 'title_ar' : 'title_en'),
         ])->title(__('browse.search.title').' — '.__('layout.brand'));
     }

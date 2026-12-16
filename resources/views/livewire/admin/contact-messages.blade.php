@@ -14,11 +14,9 @@
 
         <div class="mb-space-md flex items-center gap-space-sm">
             <span class="material-symbols-outlined text-[20px] text-on-surface-variant" aria-hidden="true">filter_list</span>
-            <x-form.select height="h-11" wire:model.live="filter" :aria-label="__('admin.contact_messages.filter')">
-                <option value="open">{{ __('admin.contact_messages.filter_open') }}</option>
-                <option value="handled">{{ __('admin.contact_messages.filter_handled') }}</option>
-                <option value="">{{ __('admin.contact_messages.filter_all') }}</option>
-            </x-form.select>
+            <x-form.searchable-select height="h-11" wrapper-class="min-w-44" wire:model.live="filter" :aria-label="__('admin.contact_messages.filter')" :searchable="false"
+                :placeholder="__('admin.contact_messages.filter_all')"
+                :options="[['value' => 'open', 'label' => __('admin.contact_messages.filter_open')], ['value' => 'handled', 'label' => __('admin.contact_messages.filter_handled')], ['value' => '', 'label' => __('admin.contact_messages.filter_all')]]" />
         </div>
 
         @if ($viewing)
@@ -50,12 +48,14 @@
                         {{ __('admin.contact_messages.handled_by', ['name' => $viewing->handler?->name ?? '—', 'at' => $viewing->handled_at?->format('Y-m-d H:i')]) }}
                     </p>
                 @else
+                    @can('manage-contact-messages')
                     <div class="border-t border-surface-variant/60 pt-space-sm">
                         <button type="button" wire:click="markHandled({{ $viewing->id }})" wire:loading.attr="disabled" wire:target="markHandled({{ $viewing->id }})"
                                 class="inline-flex h-11 items-center gap-1 rounded-xl bg-primary-container px-space-lg text-label-md font-bold text-on-primary hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2 disabled:opacity-60">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>{{ __('admin.contact_messages.mark_handled') }}
                         </button>
                     </div>
+                    @endcan
                 @endif
             </section>
         @endif
@@ -107,10 +107,12 @@
                                             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">drafts</span>{{ __('admin.contact_messages.read') }}
                                         </button>
                                         @unless ($m->is_handled)
+                                            @can('manage-contact-messages')
                                             <button type="button" wire:click="markHandled({{ $m->id }})"
                                                     class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-semibold text-on-tertiary-fixed-variant hover:bg-tertiary-fixed/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">task_alt</span>{{ __('admin.contact_messages.mark_handled') }}
                                             </button>
+                                            @endcan
                                         @endunless
                                     </div>
                                 </td>

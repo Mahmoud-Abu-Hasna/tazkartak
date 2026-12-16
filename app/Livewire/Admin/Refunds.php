@@ -14,11 +14,14 @@ use Livewire\WithPagination;
 class Refunds extends Component
 {
     use WithPagination;
-    use Concerns\RequiresAdmin;
+    use Concerns\RequiresPermission;
+
+    protected string $permission = 'view-refunds';
 
     /** Mark a refund as reconciled/paid out (pending → released). Refund rows only; idempotent. */
     public function markRefunded(int $transactionId): void
     {
+        $this->authorizeManage('manage-refunds');
         $updated = DB::transaction(function () use ($transactionId): int {
             $tx = Transaction::whereKey($transactionId)
                 ->where('type', Transaction::TYPE_REFUND)
