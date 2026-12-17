@@ -24,7 +24,7 @@ class RolesPermissionsSeeder extends Seeder
         'view-geography', 'manage-geography',
         'view-places', 'manage-places',
         'view-contact-messages', 'manage-contact-messages',
-        'view-users', 'manage-staff',
+        'view-users', 'manage-staff', 'manage-users',
         'manage-roles',
         'view-reports', 'export-reports',
     ];
@@ -41,7 +41,7 @@ class RolesPermissionsSeeder extends Seeder
         $super->givePermissionTo(Permission::all());
 
         // Read-centric default: only the view-* permissions.
-        $staff = Role::findOrCreate('staff', 'web');
+        $staff = Role::findOrCreate(\App\Models\User::DEFAULT_STAFF_ROLE, 'web');
         $staff->syncPermissions(
             Permission::where('guard_name', 'web')->where('name', 'like', 'view-%')->get()
         );

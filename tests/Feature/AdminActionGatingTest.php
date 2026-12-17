@@ -274,8 +274,10 @@ class AdminActionGatingTest extends TestCase
 
     public function test_demoting_an_admin_strips_all_roles(): void
     {
+        // P2.5 subset rule: the target's privileges must be within the actor's (view-users here).
         $target = User::factory()->create(['is_admin' => true]);
-        $target->assignRole('staff');
+        $target->givePermissionTo('view-users');
+        $target->assignRole(Role::findOrCreate('users_viewer', 'web'));
 
         Livewire::actingAs($this->staffManager())->test(Users::class)
             ->call('toggleFlag', $target->id, 'is_admin')->assertOk();

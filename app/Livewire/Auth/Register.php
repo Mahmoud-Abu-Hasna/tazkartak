@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Services\CountryContext;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -34,10 +33,7 @@ class Register extends Component
 
     public function register(CountryContext $context)
     {
-        $validated = $this->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class, 'email')],
-            'phone' => ['nullable', 'string', 'max:32', Rule::unique(User::class, 'phone')],
+        $validated = $this->validate(User::identityRules() + [
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
             'agree' => ['accepted'],
         ]);

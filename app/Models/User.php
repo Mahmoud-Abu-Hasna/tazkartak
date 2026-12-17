@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\Rule;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable([
@@ -24,6 +25,12 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
+    /** Single source for the default (fallback) staff role name. */
+    public const DEFAULT_STAFF_ROLE = 'staff';
+
+    /** Role backing the Gate::before bypass; the only role exempt from the subset-authorization rules. */
+    public const SUPER_ADMIN_ROLE = 'super_admin';
+
     /**
      * @return array<string, string>
      */
@@ -35,6 +42,23 @@ class User extends Authenticatable implements MustVerifyEmail
             'is_buyer' => 'boolean',
             'is_seller' => 'boolean',
             'is_admin' => 'boolean',
+        ];
+    }
+
+    /**
+     * Shared identity validation rules (name/email/phone). Keys are plain field names; callers
+     * remap them to their own property names. `$ignoreId` excludes a row from the unique checks.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    public static function identityRules(?int $ignoreId = null): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255',
+                Rule::unique(self::class, 'email')->ignore($ignoreId)],
+            'phone' => ['nullable', 'string', 'max:32',
+                Rule::unique(self::class, 'phone')->ignore($ignoreId)],
         ];
     }
 

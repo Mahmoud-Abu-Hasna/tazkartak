@@ -225,4 +225,5 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/coupons', \App\Livewire\Admin\Coupons::class)->name('coupons');
     Route::get('/contact-messages', \App\Livewire\Admin\ContactMessages::class)->name('contact-messages');
     Route::get('/users', \App\Livewire\Admin\Users::class)->name('users');
+    Route::get('/roles', \App\Livewire\Admin\Roles::class)->name('roles');
 });

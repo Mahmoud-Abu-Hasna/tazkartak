@@ -21,6 +21,13 @@ class AdminDashboardAttentionTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+
+        // The default seed includes showcase demo data (orders, payments, ledger, enquiries);
+        // this test asserts exact counts/totals, so start from an empty transactional slate.
+        \Illuminate\Support\Facades\DB::table('transactions')->delete();
+        \Illuminate\Support\Facades\DB::table('payments')->delete();
+        \Illuminate\Support\Facades\DB::table('order_items')->delete();
+        \Illuminate\Support\Facades\DB::table('orders')->delete();
         $this->app->setLocale('en');
     }
 

@@ -50,6 +50,7 @@
                 ],
                 'nav_group_people' => [
                     ['admin.users', 'group', 'nav_users', 'view-users'],
+                    ['admin.roles', 'admin_panel_settings', 'nav_roles', 'manage-roles'],
                     ['admin.contact-messages', 'mail', 'nav_contact_messages', 'view-contact-messages'],
                 ],
             ])

@@ -18,6 +18,9 @@ class AdminContactMessagesTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+
+        // The default seed includes showcase enquiries; start from an empty inbox.
+        \Illuminate\Support\Facades\DB::table('contact_messages')->delete();
         $this->app->setLocale('en');
     }
 
