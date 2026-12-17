@@ -2,8 +2,7 @@
     $locale = app()->getLocale();
     $isRtl = $locale === 'ar';
     $chev = $isRtl ? 'chevron_left' : 'chevron_right';
-    $catIcons = ['sports' => 'sports_soccer', 'concerts' => 'music_note', 'theatre' => 'theater_comedy', 'family' => 'celebration'];
-    $icon = $catIcons[$category->slug] ?? 'confirmation_number';
+    $icon = $category->display_icon;
 @endphp
 
 <div class="flex w-full flex-col gap-space-lg py-space-md" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -55,6 +54,33 @@
             </div>
         </div>
     </section>
+
+    {{-- Subcategory drill-down chips (family of the current category) --}}
+    @if ($chipParent)
+        <nav aria-label="{{ __('browse.category.subcategories_nav', ['category' => $chipParent->name]) }}"
+             class="-mx-space-sm overflow-x-auto px-space-sm pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <ul class="flex w-max min-w-full items-center gap-2">
+                @php $allActive = $category->id === $chipParent->id; @endphp
+                <li>
+                    <a href="{{ route('category', $chipParent->slug) }}" wire:navigate
+                       @if ($allActive) aria-current="page" @endif
+                       class="inline-flex items-center whitespace-nowrap rounded-full border px-space-md py-1.5 text-label-md font-label-md font-semibold transition-colors {{ $allActive ? 'border-primary-container bg-primary-container text-on-primary' : 'border-surface-variant/50 bg-surface-container-low text-on-surface-variant hover:text-on-surface' }}">
+                        {{ __('browse.category.all') }}
+                    </a>
+                </li>
+                @foreach ($chipChildren as $child)
+                    @php $childActive = $category->id === $child->id; @endphp
+                    <li>
+                        <a href="{{ route('category', $child->slug) }}" wire:navigate
+                           @if ($childActive) aria-current="page" @endif
+                           class="inline-flex items-center whitespace-nowrap rounded-full border px-space-md py-1.5 text-label-md font-label-md font-semibold transition-colors {{ $childActive ? 'border-primary-container bg-primary-container text-on-primary' : 'border-surface-variant/50 bg-surface-container-low text-on-surface-variant hover:text-on-surface' }}">
+                            {{ $child->name }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </nav>
+    @endif
 
     {{-- Smart filter panel --}}
     <div class="rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-lg shadow-sm">

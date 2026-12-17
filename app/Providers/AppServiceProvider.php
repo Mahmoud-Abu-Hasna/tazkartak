@@ -58,7 +58,9 @@ class AppServiceProvider extends ServiceProvider
                 'ctxCities' => $country
                     ? $country->cities()->where('is_active', true)->orderBy('sort_order')->get()
                     : collect(),
-                'ctxCategories' => EventCategory::where('is_active', true)->orderBy('sort_order')->get(),
+                // Top-level only: the header/footer nav lists families, not subcategories
+                // (subcategories are reached by drilling into a category page).
+                'ctxCategories' => EventCategory::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->get(),
                 'ctxPaymentMethods' => $context->paymentMethods(),
             ]);
         });

@@ -129,9 +129,24 @@
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-space-md overflow-x-auto px-margin py-2">
                 <div class="flex items-center gap-space-md whitespace-nowrap">
                     <a href="{{ route('home') }}" wire:navigate class="py-1 text-body-md font-medium text-on-surface transition-colors hover:text-secondary-container">{{ __('layout.header.all_events') }}</a>
-                    @foreach ($ctxCategories as $category)
-                        <a href="{{ route('home') }}" wire:navigate class="py-1 text-body-md font-medium text-on-surface-variant transition-colors hover:text-secondary-container">{{ $category->name }}</a>
+                    @foreach ($ctxCategories->take(6) as $category)
+                        <a href="{{ route('category', $category->slug) }}" wire:navigate class="py-1 text-body-md font-medium text-on-surface-variant transition-colors hover:text-secondary-container">{{ $category->name }}</a>
                     @endforeach
+                    @if ($ctxCategories->count() > 6)
+                        <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+                            <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="menu" aria-label="{{ __('layout.header.more_categories_label') }}"
+                                    class="flex items-center gap-1 py-1 text-body-md font-medium text-on-surface-variant transition-colors hover:text-secondary-container" :class="open && 'text-secondary-container'">
+                                <span>{{ __('layout.header.more_categories') }}</span>
+                                <span aria-hidden="true" class="material-symbols-outlined text-[18px] transition-transform" :class="open && 'rotate-180'">expand_more</span>
+                            </button>
+                            <div x-show="open" x-cloak x-transition.origin.top role="menu" aria-label="{{ __('layout.header.more_categories_label') }}"
+                                 class="absolute start-0 top-full z-50 mt-space-sm max-h-80 w-56 overflow-y-auto rounded-2xl border border-surface-variant/60 bg-surface-container-lowest p-space-xs shadow-ambient">
+                                @foreach ($ctxCategories->slice(6) as $category)
+                                    <a href="{{ route('category', $category->slug) }}" wire:navigate role="menuitem" class="block rounded-xl px-space-md py-2.5 text-body-md font-body-md text-on-surface transition-colors hover:bg-surface-container hover:text-secondary-container">{{ $category->name }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
                 <a href="{{ route('home') }}" wire:navigate class="flex shrink-0 items-center gap-1 whitespace-nowrap py-1 text-body-md font-bold text-secondary-container transition-colors hover:text-secondary">
                     <span class="material-symbols-outlined text-[18px]">local_fire_department</span>
@@ -152,7 +167,7 @@
             @if ($ctxCategories->isNotEmpty())
                 <div class="flex flex-wrap gap-2">
                     @foreach ($ctxCategories as $category)
-                        <a href="{{ route('home') }}" wire:navigate class="rounded-full bg-surface-container px-3 py-1 text-label-md font-label-md text-on-surface-variant">{{ $category->name }}</a>
+                        <a href="{{ route('category', $category->slug) }}" wire:navigate class="rounded-full bg-surface-container px-3 py-1 text-label-md font-label-md text-on-surface-variant">{{ $category->name }}</a>
                     @endforeach
                 </div>
             @endif

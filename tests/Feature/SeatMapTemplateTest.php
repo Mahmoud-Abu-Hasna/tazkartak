@@ -23,6 +23,13 @@ class SeatMapTemplateTest extends TestCase
     {
         parent::setUp();
         $this->seed();
+
+        // The default seed includes showcase demo orders on the first event; these tests delete/replace
+        // that event's listings, which the order_items FK would block, so start from an empty transactional slate.
+        \Illuminate\Support\Facades\DB::table('transactions')->delete();
+        \Illuminate\Support\Facades\DB::table('payments')->delete();
+        \Illuminate\Support\Facades\DB::table('order_items')->delete();
+        \Illuminate\Support\Facades\DB::table('orders')->delete();
     }
 
     /** A seeded event with a clean slate: no layout keys, no custom SVG, sectors without shape. */
@@ -404,8 +411,13 @@ class SeatMapTemplateTest extends TestCase
         $event->update(['layout_key' => 'football_stadium']);
         $this->adminEditing($event)->call('applyLayout');
 
+        // The seeded category is now a parent with children, so the cascade requires a
+        // leaf subcategory to be chosen before the event can be saved.
+        $leaf = \App\Models\EventCategory::where('parent_id', $event->event_category_id)->firstOrFail();
+
         $this->adminEditing($event->fresh())
             ->set('layout_key', 'concert_stage')
+            ->set('event_category_id', $leaf->id)
             ->call('save')
             ->assertHasNoErrors();
 

@@ -44,7 +44,11 @@ class AdminEventSectorsTest extends TestCase
         $event = $this->event();
         [$slug, $country] = [$event->slug, $event->country_id];
 
+        // Seeded events sit on a parent that now has subcategories: editing requires a leaf.
+        $sub = $event->category->children()->firstOrFail();
+
         $this->editing($event)
+            ->set('event_category_id', $sub->id)
             ->set('title_en', 'Saudi Classic Renamed')
             ->set('title_ar', 'الكلاسيكو المعدل')
             ->call('save')

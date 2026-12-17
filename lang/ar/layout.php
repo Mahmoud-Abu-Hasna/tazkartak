@@ -18,6 +18,8 @@ return [
         'menu' => 'القائمة',
         'all_events' => 'كل الفعاليات',
         'exclusive_deals' => 'عروض حصرية',
+        'more_categories' => 'أخرى',
+        'more_categories_label' => 'المزيد من الفئات',
         'login' => 'تسجيل الدخول',
         'register' => 'إنشاء حساب',
         'dashboard' => 'لوحة حسابي',

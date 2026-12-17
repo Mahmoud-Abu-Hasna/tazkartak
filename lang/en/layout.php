@@ -18,6 +18,8 @@ return [
         'menu' => 'Menu',
         'all_events' => 'All events',
         'exclusive_deals' => 'Exclusive deals',
+        'more_categories' => 'Others',
+        'more_categories_label' => 'More categories',
         'login' => 'Log in',
         'register' => 'Create account',
         'dashboard' => 'My account',

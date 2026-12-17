@@ -2,8 +2,7 @@
     $locale = app()->getLocale();
     $isRtl = $locale === 'ar';
     $e = $event;
-    $catIcons = ['sports' => 'sports_soccer', 'concerts' => 'music_note', 'theatre' => 'theater_comedy', 'family' => 'celebration'];
-    $icon = $catIcons[$e->category?->slug] ?? 'confirmation_number';
+    $icon = $e->category?->display_icon ?? 'confirmation_number';
     $currency = $e->country?->currency_code;
     $chev = $isRtl ? 'chevron_left' : 'chevron_right';
     // Split sectors into two tiers around the pitch for the schematic map.

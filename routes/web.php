@@ -212,11 +212,13 @@ Route::middleware('auth')->group(function () {
 // ── Admin panel (staff only) ─────────────────────────────────────────────────
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', \App\Livewire\Admin\Dashboard::class)->name('dashboard');
+    Route::get('/reports', \App\Livewire\Admin\Reports::class)->name('reports');
     Route::get('/listings', \App\Livewire\Admin\Listings::class)->name('listings');
     Route::get('/orders', \App\Livewire\Admin\Orders::class)->name('orders');
     Route::get('/disputes', \App\Livewire\Admin\Disputes::class)->name('disputes');
     Route::get('/refunds', \App\Livewire\Admin\Refunds::class)->name('refunds');
     Route::get('/events', \App\Livewire\Admin\Events::class)->name('events');
+    Route::get('/categories', \App\Livewire\Admin\Categories::class)->name('categories');
     Route::get('/payment-methods', \App\Livewire\Admin\PaymentMethods::class)->name('payment-methods');
     Route::get('/manual-payments', \App\Livewire\Admin\ManualPayments::class)->name('manual-payments');
     Route::get('/geography', \App\Livewire\Admin\Geography::class)->name('geography');

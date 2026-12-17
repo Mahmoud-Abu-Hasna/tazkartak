@@ -62,6 +62,11 @@ class Order extends Model
         return Money::of($this->vat_minor, $this->currency);
     }
 
+    public function serviceFee(): Money
+    {
+        return Money::of($this->service_fee_minor, $this->currency);
+    }
+
     public function buyer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'buyer_id');

@@ -33,6 +33,7 @@
             @php($navGroups = [
                 'nav_group_overview' => [
                     ['admin.dashboard', 'dashboard', 'nav_dashboard', 'view-dashboard'],
+                    ['admin.reports', 'assessment', 'nav_reports', 'view-reports'],
                 ],
                 'nav_group_marketplace' => [
                     ['admin.listings', 'fact_check', 'nav_listings', 'view-listings'],
@@ -45,6 +46,7 @@
                 ],
                 'nav_group_catalog' => [
                     ['admin.events', 'confirmation_number', 'nav_events', 'view-events'],
+                    ['admin.categories', 'category', 'nav_categories', 'view-categories'],
                     ['admin.geography', 'public', 'nav_geography', 'view-geography'],
                     ['admin.places', 'location_city', 'nav_places', 'view-places'],
                 ],

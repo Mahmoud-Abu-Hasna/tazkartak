@@ -126,7 +126,12 @@
                 </div>
                 <div class="flex flex-col gap-space-xs">
                     <label id="ev-f-category" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.category') }}</label>
-                    <x-form.searchable-select height="h-11" wire:model="event_category_id" aria-labelledby="ev-f-category" :options="array_merge([['value' => '', 'label' => '—']], $categoryOptions)" placeholder="—" :error="$errors->has('event_category_id')" />
+                    <x-form.searchable-select wire:model="category_parent_id" aria-labelledby="ev-f-category" icon="category" :options="$parentCategoryOptions" :clears="['event_category_id']" :placeholder="__('admin.events.category')" :error="$errors->has('category_parent_id')" />
+                    @error('category_parent_id') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex flex-col gap-space-xs">
+                    <label id="ev-f-subcategory" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('admin.events.subcategory') }}</label>
+                    <x-form.searchable-select wire:model="event_category_id" aria-labelledby="ev-f-subcategory" icon="subdirectory_arrow_right" :options="$subcategoryOptions" parent-model="category_parent_id" :placeholder="__('admin.events.subcategory')" :error="$errors->has('event_category_id')" />
                     @error('event_category_id') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                 </div>
                 <div class="flex flex-col gap-space-xs">

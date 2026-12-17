@@ -94,6 +94,7 @@ return [
 
     'category' => [
         'all' => 'الكل',
+        'subcategories_nav' => 'الفئات الفرعية لـ :category',
         'upcoming' => 'القادمة',
         'past' => 'السابقة',
         'count' => ':count فعالية',

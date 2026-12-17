@@ -2,8 +2,7 @@
 
 @php
     $locale = app()->getLocale();
-    $icons = ['sports' => 'sports_soccer', 'concerts' => 'music_note', 'theatre' => 'theater_comedy', 'family' => 'celebration'];
-    $icon = $icons[$event->category?->slug] ?? 'confirmation_number';
+    $icon = $event->category?->display_icon ?? 'confirmation_number';
     $poster = $event->posterUrl();
     $from = $event->priceFrom();
     $past = $event->isPast();

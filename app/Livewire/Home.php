@@ -30,11 +30,14 @@ class Home extends Component
         $spotlight = $featured->get(1);
         $topSelling = $featured->slice(2, 4)->values();
 
+        // "Sports" = the sports parent OR any of its subcategories (resolved once).
+        $sportsIds = EventCategory::topLevel()->where('slug', 'sports')->first()?->branchCategoryIds() ?? [];
+
         // League versus rows: upcoming sports fixtures that have both teams.
         $league = (clone $context->visibleEvents())
             ->with($with)
             ->upcoming()
-            ->whereHas('category', fn (Builder $c) => $c->where('slug', 'sports'))
+            ->whereIn('event_category_id', $sportsIds)
             ->whereNotNull('team_a_en')->whereNotNull('team_b_en')
             ->reorder()->orderBy('starts_at')
             ->limit(4)
@@ -45,21 +48,26 @@ class Home extends Component
             ->with($with)
             ->upcoming()
             ->where('is_featured', false)
-            ->whereHas('category', fn (Builder $c) => $c->where('slug', '!=', 'sports'))
+            ->whereNotIn('event_category_id', $sportsIds)
             ->reorder()->orderBy('starts_at')
             ->limit(3)
             ->get();
 
         // Per-category upcoming counts for the quick-bar.
-        $counts = (clone $context->visibleEvents())
+        $rawCounts = (clone $context->visibleEvents())
             ->upcoming()
             ->reorder()
             ->selectRaw('event_category_id, count(*) as c')
             ->groupBy('event_category_id')
             ->pluck('c', 'event_category_id');
 
+        // Quick-bar lists top-level categories only; fold child counts into their parent.
+        $categories = EventCategory::topLevel()->where('is_active', true)->orderBy('sort_order')->with(['children' => fn ($q) => $q->where('is_active', true)])->get();
+        $counts = $categories->mapWithKeys(fn (EventCategory $c) => [
+            $c->id => collect($c->branchCategoryIds())->sum(fn ($id) => (int) ($rawCounts[$id] ?? 0)),
+        ]);
+
         $cities = $context->current()?->cities()->orderBy('name_en')->get() ?? collect();
-        $categories = EventCategory::where('is_active', true)->orderBy('sort_order')->get();
 
         $cityOptions = collect([['value' => route('city.switch'), 'label' => __('browse.home.dock_all_cities')]])
             ->concat($cities->map(fn ($city) => ['value' => route('city.switch', $city->id), 'label' => $city->name]))

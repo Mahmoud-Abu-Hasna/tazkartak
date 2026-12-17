@@ -20,13 +20,40 @@ class CatalogSeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['slug' => 'sports', 'name_ar' => 'رياضة', 'name_en' => 'Sports'],
-            ['slug' => 'concerts', 'name_ar' => 'حفلات', 'name_en' => 'Concerts'],
-            ['slug' => 'theatre', 'name_ar' => 'مسرح', 'name_en' => 'Theatre'],
-            ['slug' => 'family', 'name_ar' => 'عائلي', 'name_en' => 'Family'],
+            ['slug' => 'sports', 'name_ar' => 'رياضة', 'name_en' => 'Sports', 'icon' => 'sports_soccer'],
+            ['slug' => 'concerts', 'name_ar' => 'حفلات', 'name_en' => 'Concerts', 'icon' => 'music_note'],
+            ['slug' => 'theatre', 'name_ar' => 'مسرح', 'name_en' => 'Theatre', 'icon' => 'theater_comedy'],
+            ['slug' => 'family', 'name_ar' => 'عائلي', 'name_en' => 'Family', 'icon' => 'celebration'],
         ];
         foreach ($categories as $i => $c) {
             EventCategory::updateOrCreate(['slug' => $c['slug']], $c + ['sort_order' => $i]);
+        }
+
+        // Subcategories (2-level tree). Existing events stay on their top-level categories.
+        $subcategories = [
+            'sports' => [
+                ['slug' => 'football', 'name_ar' => 'كرة القدم', 'name_en' => 'Football', 'icon' => 'sports_soccer'],
+                ['slug' => 'basketball', 'name_ar' => 'كرة السلة', 'name_en' => 'Basketball', 'icon' => 'sports_basketball'],
+                ['slug' => 'tennis', 'name_ar' => 'التنس', 'name_en' => 'Tennis', 'icon' => 'sports_tennis'],
+            ],
+            'concerts' => [
+                ['slug' => 'arabic-concerts', 'name_ar' => 'حفلات عربية', 'name_en' => 'Arabic Concerts', 'icon' => 'mic'],
+                ['slug' => 'international-concerts', 'name_ar' => 'حفلات عالمية', 'name_en' => 'International Concerts', 'icon' => 'public'],
+            ],
+            'theatre' => [
+                ['slug' => 'drama', 'name_ar' => 'دراما', 'name_en' => 'Drama', 'icon' => 'theater_comedy'],
+                ['slug' => 'comedy', 'name_ar' => 'كوميديا', 'name_en' => 'Comedy', 'icon' => 'sentiment_very_satisfied'],
+            ],
+            'family' => [
+                ['slug' => 'kids', 'name_ar' => 'أطفال', 'name_en' => 'Kids', 'icon' => 'child_care'],
+                ['slug' => 'exhibitions', 'name_ar' => 'معارض', 'name_en' => 'Exhibitions', 'icon' => 'museum'],
+            ],
+        ];
+        foreach ($subcategories as $parentSlug => $children) {
+            $parentId = EventCategory::where('slug', $parentSlug)->value('id');
+            foreach ($children as $i => $c) {
+                EventCategory::updateOrCreate(['slug' => $c['slug']], $c + ['parent_id' => $parentId, 'sort_order' => $i]);
+            }
         }
 
         $sports = EventCategory::where('slug', 'sports')->first();

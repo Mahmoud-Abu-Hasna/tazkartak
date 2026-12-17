@@ -7,6 +7,7 @@
     'dateFromModel' => 'dateFrom',
     'dateToModel' => 'dateTo',
     'clearAction' => 'clearFilters',
+    'showVenue' => true,
 ])
 
 @php
@@ -26,10 +27,12 @@
     </div>
 
     {{-- Row 2: location cascade --}}
-    <div class="grid grid-cols-1 gap-space-sm sm:grid-cols-3">
+    <div class="grid grid-cols-1 gap-space-sm {{ $showVenue ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }}">
         <x-form.searchable-select wire:model="{{ $countryModel }}" icon="public" :options="$countries" :clears="[$cityModel, $venueModel]" :placeholder="__('admin.filters.country')" />
         <x-form.searchable-select wire:model="{{ $cityModel }}" icon="location_city" :options="$cities" parent-model="{{ $countryModel }}" :clears="[$venueModel]" :placeholder="__('admin.filters.city')" />
-        <x-form.searchable-select wire:model="{{ $venueModel }}" icon="stadium" :options="$venues" parent-model="{{ $cityModel }}" :placeholder="__('admin.filters.venue')" />
+        @if ($showVenue)
+            <x-form.searchable-select wire:model="{{ $venueModel }}" icon="stadium" :options="$venues" parent-model="{{ $cityModel }}" :placeholder="__('admin.filters.venue')" />
+        @endif
     </div>
 
     {{-- Row 3: date range + clear --}}

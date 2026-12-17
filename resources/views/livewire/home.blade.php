@@ -2,7 +2,6 @@
     $locale = app()->getLocale();
     $isRtl = $locale === 'ar';
     $next = $isRtl ? 'arrow_back' : 'arrow_forward';
-    $catIcons = ['sports' => 'sports_soccer', 'concerts' => 'music_note', 'theatre' => 'theater_comedy', 'family' => 'celebration'];
 @endphp
 
 <div class="flex w-full flex-col" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -34,7 +33,7 @@
 
                     <div class="relative z-10 mt-auto max-w-2xl pt-space-lg">
                         <div class="mb-2 flex items-center gap-2 text-secondary-fixed">
-                            <span class="material-symbols-outlined text-[20px]">{{ $catIcons[$hero->category?->slug] ?? 'confirmation_number' }}</span>
+                            <span class="material-symbols-outlined text-[20px]">{{ $hero->category?->display_icon ?? 'confirmation_number' }}</span>
                             <span class="text-title-md font-title-md font-semibold">{{ $hero->venue?->name }} • {{ $hero->venue?->city?->name }}</span>
                         </div>
                         <h1 class="mb-space-sm text-display-hero-mobile font-display-hero-mobile font-bold leading-tight tracking-tight text-on-primary sm:text-display-hero sm:font-display-hero">{{ $hero->matchTitle }}</h1>
@@ -64,7 +63,7 @@
                     <div class="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-surface-container-lowest p-space-lg shadow-md lg:col-span-4">
                         <div class="flex items-center justify-between pb-space-sm">
                             <span class="inline-flex items-center gap-1 rounded-full bg-secondary-fixed px-3 py-1 text-label-md font-label-md font-bold text-on-secondary-fixed">
-                                <span class="material-symbols-outlined text-[16px]">{{ $catIcons[$spotlight->category?->slug] ?? 'confirmation_number' }}</span>{{ $spotlight->category?->name }}
+                                <span class="material-symbols-outlined text-[16px]">{{ $spotlight->category?->display_icon ?? 'confirmation_number' }}</span>{{ $spotlight->category?->name }}
                             </span>
                             <span class="text-label-md font-label-md text-outline">{{ $spotlight->venue?->city?->name }}</span>
                         </div>
@@ -161,7 +160,7 @@
                     <a href="{{ route('category', $category->slug) }}" wire:navigate
                        class="group flex flex-col items-center rounded-2xl bg-surface-container-lowest p-space-md text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
                         <span class="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
-                            <span class="material-symbols-outlined text-[28px]">{{ $catIcons[$category->slug] ?? 'confirmation_number' }}</span>
+                            <span class="material-symbols-outlined text-[28px]">{{ $category->display_icon }}</span>
                         </span>
                         <span class="text-title-md font-title-md font-bold text-on-surface">{{ $category->name }}</span>
                         <span class="mt-0.5 text-label-sm font-label-sm text-on-surface-variant">{{ __('browse.home.cat_count', ['count' => $categoryCounts[$category->id] ?? 0]) }}</span>

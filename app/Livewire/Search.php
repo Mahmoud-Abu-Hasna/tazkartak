@@ -52,6 +52,12 @@ class Search extends Component
         $results = collect();
 
         if ($term !== '') {
+            // ?cat matches the parent slug OR its children; a subcategory slug matches just itself.
+            // An unresolvable slug yields no ids => no results (same as the old whereHas).
+            $catIds = $this->cat
+                ? (EventCategory::where('slug', $this->cat)->where('is_active', true)->first()?->branchCategoryIds() ?? [])
+                : null;
+
             $query = $context->visibleEvents()
                 ->with(['category', 'venue.city', 'country'])
                 ->withMin(['listings as min_price_minor' => fn ($q) => $q->where('status', Listing::STATUS_ACCEPTED)], 'price_minor')
@@ -74,7 +80,7 @@ class Search extends Component
                                 ->orWhere('name_en', 'like', $like)));
                 })
                 ->when($this->city, fn (Builder $q) => $q->whereHas('venue', fn (Builder $v) => $v->where('city_id', $this->city)))
-                ->when($this->cat, fn (Builder $q) => $q->whereHas('category', fn (Builder $c) => $c->where('slug', $this->cat)))
+                ->when($catIds !== null, fn (Builder $q) => $q->whereIn('event_category_id', $catIds))
                 ->when($this->available, fn (Builder $q) => $q->whereHas('listings', fn (Builder $l) => $l->where('status', Listing::STATUS_ACCEPTED)));
 
             match ($this->sort) {

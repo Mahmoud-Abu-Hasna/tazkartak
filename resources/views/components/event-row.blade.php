@@ -6,8 +6,7 @@
     $poster = $e->posterUrl();
     $priceFrom = $e->priceFrom();
     $offers = $e->offers_count ?? null;
-    $catIcons = ['sports' => 'sports_soccer', 'concerts' => 'music_note', 'theatre' => 'theater_comedy', 'family' => 'celebration'];
-    $icon = $catIcons[$e->category?->slug] ?? 'confirmation_number';
+    $icon = $e->category?->display_icon ?? 'confirmation_number';
 @endphp
 
 <div class="flex flex-col overflow-hidden rounded-2xl border border-surface-variant/40 bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-md sm:flex-row">

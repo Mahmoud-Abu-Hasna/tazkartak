@@ -94,6 +94,7 @@ return [
 
     'category' => [
         'all' => 'All',
+        'subcategories_nav' => ':category subcategories',
         'upcoming' => 'Upcoming',
         'past' => 'Past',
         'count' => ':count events',

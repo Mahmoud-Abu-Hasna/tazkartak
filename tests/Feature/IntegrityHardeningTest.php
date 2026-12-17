@@ -195,8 +195,15 @@ class IntegrityHardeningTest extends TestCase
 
     protected function editSave(Event $event, Venue $venue)
     {
+        // Seeded events sit on a parent category that now has subcategories; drive the cascade
+        // by picking a child of that parent (leaf invariant is enforced by Events::save()).
+        $parent = $event->category->parent_id ? $event->category->parent : $event->category;
+        $leaf = $parent->children()->firstOrFail();
+
         return Livewire::actingAs($this->admin())->test(AdminEvents::class)
             ->call('edit', $event->id)
+            ->set('category_parent_id', $parent->id)
+            ->set('event_category_id', $leaf->id)
             ->set('venue_id', $venue->id)
             ->call('save');
     }

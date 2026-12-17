@@ -51,7 +51,8 @@ class Events extends Component
     // Event form
     public string $title_ar = '';
     public string $title_en = '';
-    public ?int $event_category_id = null;
+    public ?int $event_category_id = null; // saved leaf (subcategory select)
+    public ?int $category_parent_id = null; // UI helper: top-level parent select
     public ?int $country_id = null; // UI helper only (cascade)
     public ?int $city_id = null;    // UI helper only (cascade)
     public ?int $venue_id = null;
@@ -75,12 +76,13 @@ class Events extends Component
 
     public function edit(int $id): void
     {
-        $e = Event::with('venue.city')->findOrFail($id);
+        $e = Event::with(['venue.city', 'category'])->findOrFail($id);
         $this->editingId = $id;
         $this->city_id = $e->venue?->city_id;
         $this->country_id = $e->venue?->city?->country_id;
         $this->title_ar = $e->title_ar;
         $this->title_en = $e->title_en;
+        $this->category_parent_id = $e->category?->parent_id ?? $e->event_category_id;
         $this->event_category_id = $e->event_category_id;
         $this->venue_id = $e->venue_id;
         $this->starts_at = $e->starts_at?->format('Y-m-d\TH:i') ?? '';
@@ -209,7 +211,7 @@ class Events extends Component
 
     protected function resetForm(): void
     {
-        $this->reset(['title_ar', 'title_en', 'event_category_id', 'country_id', 'city_id', 'venue_id', 'starts_at', 'status', 'is_featured', 'layout_key', 'editingSectorId', 'editSector', 'newSector']);
+        $this->reset(['title_ar', 'title_en', 'event_category_id', 'category_parent_id', 'country_id', 'city_id', 'venue_id', 'starts_at', 'status', 'is_featured', 'layout_key', 'editingSectorId', 'editSector', 'newSector']);
         $this->status = 'draft';
         $this->newSector = ['code' => '', 'name_ar' => '', 'name_en' => '', 'color' => '#241442', 'base_price' => null, 'capacity' => 500];
     }
@@ -220,7 +222,6 @@ class Events extends Component
         $data = $this->validate([
             'title_ar' => ['required', 'string', 'max:255'],
             'title_en' => ['required', 'string', 'max:255', 'regex:/^[\x20-\x7E]+$/'],
-            'event_category_id' => ['required', 'exists:event_categories,id'],
             'venue_id' => ['required', 'exists:venues,id'],
             'starts_at' => ['required', 'date'],
             'status' => ['required', Rule::in(['draft', 'published'])],
@@ -228,6 +229,33 @@ class Events extends Component
         ], [
             'title_en.regex' => __('admin.events.title_en_latin'),
         ]);
+
+        // Resolve the category server-side: the persisted id is always a childless (leaf) category.
+        $parent = $this->category_parent_id
+            ? EventCategory::withCount('children')->find($this->category_parent_id)
+            : null;
+
+        if (! $parent || $parent->parent_id !== null) {
+            $this->addError('category_parent_id', __('admin.events.category_required'));
+
+            return;
+        }
+
+        if ($parent->children_count > 0) {
+            $sub = $this->event_category_id
+                ? EventCategory::where('parent_id', $parent->id)->find($this->event_category_id)
+                : null;
+
+            if (! $sub) {
+                $this->addError('event_category_id', __('admin.events.subcategory_required'));
+
+                return;
+            }
+
+            $leafId = $sub->id;
+        } else {
+            $leafId = $parent->id;
+        }
 
         // Country follows the venue's city, keeping event ↔ venue ↔ country consistent.
         $venue = Venue::with('city')->findOrFail($this->venue_id);
@@ -249,7 +277,7 @@ class Events extends Component
         $payload = [
             'title_ar' => $data['title_ar'],
             'title_en' => $data['title_en'],
-            'event_category_id' => $data['event_category_id'],
+            'event_category_id' => $leafId,
             'venue_id' => $data['venue_id'],
             'country_id' => $countryId,
             'starts_at' => $data['starts_at'],
@@ -528,6 +556,10 @@ class Events extends Component
             'outstandingCancellationIds' => $outstandingCancellationIds,
             'categories' => $categories,
             'categoryOptions' => $categories->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all(),
+            'parentCategoryOptions' => $categories->whereNull('parent_id')
+                ->map(fn ($c) => ['value' => $c->id, 'label' => $c->name])->values()->all(),
+            'subcategoryOptions' => $categories->whereNotNull('parent_id')
+                ->map(fn ($c) => ['value' => $c->id, 'label' => $c->name, 'parent' => $c->parent_id])->values()->all(),
             'countries' => Country::orderBy('id')->get()
                 ->map(fn ($c) => ['value' => $c->id, 'label' => trim(($c->flag ? $c->flag.' ' : '').($c->name ?: $c->code))])->all(),
             'cities' => City::all()->sortBy('name')

@@ -128,10 +128,13 @@ class Category extends Component
     {
         $locale = app()->getLocale();
 
+        // Resolve the active branch once per render (one children query) and reuse it below.
+        $branchIds = $this->category->branchCategoryIds();
+
         $base = fn () => $context->visibleEvents()
             ->with(['category', 'venue.city', 'country'])
             ->withMin(['listings as min_price_minor' => fn ($q) => $q->where('status', Listing::STATUS_ACCEPTED)], 'price_minor')
-            ->where('event_category_id', $this->category->id)
+            ->whereIn('event_category_id', $branchIds)
             ->reorder();
 
         // Main grid.
@@ -159,7 +162,7 @@ class Category extends Component
             : $this->applyFilters($base())->past()->reorder()->orderByDesc('starts_at')->limit(6)->get();
 
         // Club options from this category's team events.
-        $clubs = Event::where('event_category_id', $this->category->id)
+        $clubs = Event::whereIn('event_category_id', $branchIds)
             ->where('country_id', $context->current()?->id)
             ->published()
             ->whereNotNull('team_a_en')
@@ -172,7 +175,17 @@ class Category extends Component
 
         $cities = $context->current()?->cities()->orderBy('name_en')->get() ?? collect();
 
+        // Subcategory drill-down chips: resolve the family's parent, then its active children (one query).
+        $chipParent = $this->category->isSubcategory()
+            ? EventCategory::where('is_active', true)->find($this->category->parent_id)
+            : $this->category;
+        $chipChildren = $chipParent
+            ? $chipParent->children()->where('is_active', true)->get()
+            : collect();
+
         return view('livewire.category', [
+            'chipParent' => $chipChildren->isNotEmpty() ? $chipParent : null,
+            'chipChildren' => $chipChildren,
             'country' => $context->current(),
             'events' => $events->get(),
             'past' => $past,

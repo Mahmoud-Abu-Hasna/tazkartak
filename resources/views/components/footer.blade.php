@@ -63,7 +63,7 @@
             <div class="flex flex-col gap-space-sm">
                 <h3 class="text-title-md font-title-md font-bold text-primary-container">{{ __('layout.footer.col_explore') }}</h3>
                 @forelse ($ctxCategories as $category)
-                    <a href="{{ route('home') }}" wire:navigate class="text-body-md font-body-md text-on-surface-variant transition-colors hover:text-secondary-container">{{ $category->name }}</a>
+                    <a href="{{ route('category', $category->slug) }}" wire:navigate class="text-body-md font-body-md text-on-surface-variant transition-colors hover:text-secondary-container">{{ $category->name }}</a>
                 @empty
                     <a href="{{ route('home') }}" wire:navigate class="text-body-md font-body-md text-on-surface-variant transition-colors hover:text-secondary-container">{{ __('layout.header.all_events') }}</a>
                 @endforelse

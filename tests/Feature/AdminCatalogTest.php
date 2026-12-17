@@ -54,13 +54,15 @@ class AdminCatalogTest extends TestCase
     public function test_admin_can_create_an_event_and_manage_its_sectors(): void
     {
         $venue = Venue::with('city')->first();
-        $category = EventCategory::first();
+        $parent = EventCategory::topLevel()->has('children')->firstOrFail();
+        $sub = $parent->children()->firstOrFail();
 
         $component = Livewire::actingAs($this->admin())->test(AdminEvents::class)
             ->call('create')
             ->set('title_ar', 'مباراة اختبارية')
             ->set('title_en', 'Test Match')
-            ->set('event_category_id', $category->id)
+            ->set('category_parent_id', $parent->id)
+            ->set('event_category_id', $sub->id)
             ->set('venue_id', $venue->id)
             ->set('starts_at', now()->addWeek()->format('Y-m-d\TH:i'))
             ->set('status', 'published')
@@ -69,6 +71,7 @@ class AdminCatalogTest extends TestCase
 
         $event = Event::where('title_en', 'Test Match')->first();
         $this->assertNotNull($event);
+        $this->assertSame($sub->id, (int) $event->event_category_id);
         $this->assertSame((int) $venue->city->country_id, (int) $event->country_id); // country follows venue
 
         $component->set('newSector.code', 'VIP')

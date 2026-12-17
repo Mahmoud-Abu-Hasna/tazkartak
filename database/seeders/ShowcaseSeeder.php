@@ -50,6 +50,13 @@ class ShowcaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Demo/showcase data must never seed into the test database: it pollutes the
+        // empty-slate assumptions of feature tests (order/transaction/contact-message
+        // counts, FK-protected listings). Tests seed only the curated catalog + users.
+        if (app()->environment('testing')) {
+            return;
+        }
+
         $this->escrow = app(EscrowService::class);
 
         $this->resetTransactionalData();
