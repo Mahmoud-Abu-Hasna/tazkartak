@@ -47,12 +47,12 @@
             <span class="material-symbols-outlined text-[22px] text-secondary-container" style="font-variation-settings:'FILL' 1;">timer</span>
             <span class="text-body-md font-body-md" x-show="left > 0">
                 {{ __('checkout.hold_prefix') }}
-                <span class="mx-1 rounded bg-surface-container-lowest px-1.5 py-0.5 font-headline-sm font-bold text-secondary-container" x-text="mm + ':' + ss"></span>
+                <span class="mx-1 rounded bg-surface-container-lowest px-1.5 py-0.5 font-headline-sm font-bold text-orange-brand-text" x-text="mm + ':' + ss"></span>
                 {{ __('checkout.hold_suffix') }}
             </span>
             <span class="text-body-md font-body-md font-bold text-error" x-show="left <= 0" x-cloak>{{ __('checkout.hold_expired') }}</span>
         </div>
-        <span class="hidden shrink-0 items-center gap-1 rounded-full bg-secondary-container/20 px-2.5 py-1 text-label-sm font-label-sm font-semibold text-secondary-container sm:inline-flex">
+        <span class="hidden shrink-0 items-center gap-1 rounded-full bg-secondary-container/20 px-2.5 py-1 text-label-sm font-label-sm font-semibold text-orange-brand-text-strong sm:inline-flex">
             <span class="material-symbols-outlined text-[14px]">lock_clock</span>{{ __('checkout.hold_badge') }}
         </span>
     </div>
@@ -73,7 +73,7 @@
                     </div>
 
                     <div class="mb-space-md flex items-start gap-space-sm rounded-xl bg-tertiary-container/25 p-space-md">
-                        <span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim" style="font-variation-settings:'FILL' 1;">bolt</span>
+                        <span class="material-symbols-outlined text-[20px] text-emerald-brand-text" style="font-variation-settings:'FILL' 1;">bolt</span>
                         <div class="flex flex-col gap-0.5">
                             <span class="text-label-md font-label-md font-bold text-on-surface">{{ __('checkout.delivery_title') }}</span>
                             <span class="text-label-md font-label-md text-on-surface-variant">{{ __('checkout.delivery_desc') }}</span>
@@ -82,20 +82,20 @@
 
                     <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
                         <div class="flex flex-col gap-space-xs sm:col-span-2">
-                            <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('auth.fields.name') }}</label>
-                            <input wire:model="name" type="text" class="h-12 rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('name') ring-2 ring-error @enderror">
+                            <label for="co-name" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('auth.fields.name') }}</label>
+                            <input wire:model="name" id="co-name" autocomplete="name" type="text" class="h-12 rounded-xl bg-surface-container-low px-3 text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('name') ring-2 ring-error @enderror">
                             @error('name') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                         </div>
                         <div class="flex flex-col gap-space-xs">
-                            <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('auth.fields.phone') }}</label>
-                            <input wire:model="phone" type="tel" dir="ltr" class="h-12 rounded-xl bg-surface-container-low px-3 text-left text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
-                            <p class="text-label-sm font-label-sm text-on-surface-variant">{{ __('checkout.phone_hint') }}</p>
+                            <label for="co-phone" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('auth.fields.phone') }}</label>
+                            <input wire:model="phone" id="co-phone" autocomplete="tel" aria-describedby="co-phone-hint" type="tel" dir="ltr" class="h-12 rounded-xl bg-surface-container-low px-3 text-left text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none">
+                            <p id="co-phone-hint" class="text-label-sm font-label-sm text-on-surface-variant">{{ __('checkout.phone_hint') }}</p>
                         </div>
                         <div class="flex flex-col gap-space-xs">
-                            <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('auth.fields.email') }}</label>
-                            <input wire:model="email" type="email" dir="ltr" class="h-12 rounded-xl bg-surface-container-low px-3 text-left text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('email') ring-2 ring-error @enderror">
+                            <label for="co-email" class="text-label-md font-label-md font-semibold text-on-surface">{{ __('auth.fields.email') }}</label>
+                            <input wire:model="email" id="co-email" autocomplete="email" aria-describedby="co-email-hint" type="email" dir="ltr" class="h-12 rounded-xl bg-surface-container-low px-3 text-left text-body-md font-body-md text-on-surface focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container focus:outline-none @error('email') ring-2 ring-error @enderror">
                             @error('email') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
-                            <p class="text-label-sm font-label-sm text-on-surface-variant">{{ __('checkout.email_hint') }}</p>
+                            <p id="co-email-hint" class="text-label-sm font-label-sm text-on-surface-variant">{{ __('checkout.email_hint') }}</p>
                         </div>
                     </div>
                 </div>
@@ -107,7 +107,7 @@
                             <span class="material-symbols-outlined text-[22px] text-primary-container">credit_card</span>
                             <h2 class="text-title-md font-title-md font-bold text-primary-container">{{ __('checkout.payment') }}</h2>
                         </div>
-                        <span class="flex items-center gap-1 rounded-full bg-surface-container-high px-3 py-1 text-label-sm font-label-sm text-on-tertiary-container">
+                        <span class="flex items-center gap-1 rounded-full bg-surface-container-high px-3 py-1 text-label-sm font-label-sm text-emerald-brand-text">
                             <span class="material-symbols-outlined text-[14px]">lock</span>{{ __('checkout.encrypted') }}
                         </span>
                     </div>
@@ -149,7 +149,7 @@
                                     <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.bank_name') }}</dt><dd class="text-end font-semibold text-on-surface">{{ $manualConfig['bank_name'] ?? '' }}</dd></div>
                                     <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.account_name') }}</dt><dd class="text-end font-semibold text-on-surface">{{ $manualConfig['account_name'] ?? '' }}</dd></div>
                                     <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.iban') }}</dt><dd class="break-all font-mono font-semibold text-on-surface" dir="ltr">{{ $manualConfig['iban'] ?? '' }}</dd></div>
-                                    <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.transfer_amount') }}</dt><dd class="text-end text-title-md font-title-md font-bold text-secondary-container">{{ $o->total()->format($locale) }}</dd></div>
+                                    <div class="flex items-center justify-between gap-space-sm py-2"><dt class="text-on-surface-variant">{{ __('checkout.transfer_amount') }}</dt><dd class="text-end text-title-md font-title-md font-bold text-orange-brand-text">{{ $o->total()->format($locale) }}</dd></div>
                                 </dl>
                             @endif
 
@@ -183,7 +183,7 @@
                                         @if (method_exists($proof, 'isPreviewable') && $proof->isPreviewable())
                                             <img src="{{ $proof->temporaryUrl() }}" alt="" class="h-14 w-14 rounded-lg object-cover">
                                         @endif
-                                        <span class="inline-flex min-w-0 items-center gap-1 text-label-sm font-label-sm font-semibold text-tertiary-fixed-dim"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span><span class="truncate" dir="ltr">{{ $proof->getClientOriginalName() }}</span></span>
+                                        <span class="inline-flex min-w-0 items-center gap-1 text-label-sm font-label-sm font-semibold text-emerald-brand-text"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span><span class="truncate" dir="ltr">{{ $proof->getClientOriginalName() }}</span></span>
                                     </div>
                                 @endif
                                 @error('proof') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
@@ -194,7 +194,7 @@
 
                 <div class="flex flex-col gap-space-xs">
                     <button type="submit" wire:loading.attr="disabled" wire:target="pay" x-bind:disabled="left <= 0"
-                            class="flex h-14 w-full items-center justify-center gap-space-sm rounded-xl bg-secondary-container text-headline-sm font-headline-sm font-bold text-on-secondary shadow-lg transition-all hover:bg-secondary active:scale-[0.99] disabled:opacity-60">
+                            class="flex h-14 w-full items-center justify-center gap-space-sm rounded-xl bg-orange-brand-cta text-headline-sm font-headline-sm font-bold text-on-secondary shadow-lg transition-all hover:bg-secondary active:scale-[0.99] disabled:opacity-60">
                         <span class="material-symbols-outlined text-[24px]">lock</span>
                         <span wire:loading.remove wire:target="pay">{{ $selected?->is_manual ? __('checkout.submit_manual') : __('checkout.pay') }} — {{ $o->total()->format($locale) }}</span>
                         <span wire:loading wire:target="pay">…</span>
@@ -211,7 +211,7 @@
                     <div class="mb-1 flex flex-wrap items-center gap-1.5">
                         <span class="inline-flex items-center gap-1 rounded-full bg-on-primary/10 px-2 py-0.5 text-label-sm font-label-sm font-semibold text-secondary-fixed">{{ $ev?->category?->name }}</span>
                         @if ($ev?->is_derby)
-                            <span class="inline-flex items-center gap-1 rounded-full bg-secondary-container px-2 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-secondary-fixed px-2 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary-fixed-variant">
                                 <span class="material-symbols-outlined text-[13px]">local_fire_department</span>{{ __('browse.category.chip_derby') }}
                             </span>
                         @endif
@@ -223,14 +223,14 @@
                 <div class="flex flex-col gap-space-sm p-space-md">
                     <span class="text-label-md font-label-md font-semibold text-on-surface-variant">{{ __('checkout.seat_details') }}</span>
                     <div class="flex items-center justify-between rounded-xl bg-surface-container-low p-space-sm">
-                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-label-sm font-bold text-white" style="background: {{ $sector?->color ?? '#241442' }}">{{ $sector?->code }}</span>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 py-1 text-label-sm font-label-sm font-bold text-on-surface"><span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ $sector?->color ?? '#241442' }}" aria-hidden="true"></span>{{ $sector?->code }}</span>
                         <span class="text-body-md font-body-md text-on-surface">{{ $sector?->name }}</span>
                     </div>
                     @if ($item?->listing?->seatInfo())
                         <p class="text-label-md font-label-md text-on-surface-variant">{{ $item->listing->seatInfo() }}</p>
                     @endif
                     <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 text-label-sm font-label-sm text-on-surface-variant">
-                        <span class="inline-flex items-center gap-1 text-tertiary-fixed-dim"><span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">verified</span>{{ __('event.seller_verified') }}</span>
+                        <span class="inline-flex items-center gap-1 text-emerald-brand-text"><span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">verified</span>{{ __('event.seller_verified') }}</span>
                         <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">bolt</span>{{ __('event.delivery_instant') }}</span>
                     </div>
 
@@ -238,12 +238,12 @@
                     <div class="flex flex-col gap-space-xs rounded-xl bg-surface-container-low p-space-sm">
                         @if ($o->coupon_code)
                             <div class="flex items-center justify-between">
-                                <span class="inline-flex items-center gap-1 text-label-md font-label-md font-bold text-tertiary-fixed-dim">
+                                <span class="inline-flex items-center gap-1 text-label-md font-label-md font-bold text-emerald-brand-text">
                                     <span class="material-symbols-outlined text-[16px]">sell</span>{{ __('checkout.coupon_applied', ['code' => $o->coupon_code]) }}
                                 </span>
                                 <button type="button" wire:click="removeCoupon" class="text-label-sm font-label-sm font-semibold text-on-surface-variant transition-colors hover:text-error">{{ __('checkout.coupon_remove') }}</button>
                             </div>
-                            <span class="text-label-sm font-label-sm text-tertiary-fixed-dim">{{ __('checkout.coupon_saved', ['amount' => $o->discount()->format($locale)]) }}</span>
+                            <span class="text-label-sm font-label-sm text-emerald-brand-text">{{ __('checkout.coupon_saved', ['amount' => $o->discount()->format($locale)]) }}</span>
                         @else
                             <label class="text-label-md font-label-md font-semibold text-on-surface">{{ __('checkout.coupon_label') }}</label>
                             <div class="flex items-center gap-2">
@@ -261,7 +261,7 @@
                     <dl class="flex flex-col gap-2 pt-space-xs text-body-md font-body-md">
                         <div class="flex items-center justify-between text-on-surface-variant"><dt>{{ __('checkout.subtotal') }} ({{ $item?->quantity }}×)</dt><dd class="font-semibold text-on-surface">{{ $o->subtotal()->format($locale) }}</dd></div>
                         @if ($o->discount_minor > 0)
-                            <div class="flex items-center justify-between text-tertiary-fixed-dim"><dt class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">sell</span>{{ __('checkout.discount') }}</dt><dd class="font-semibold">−{{ $o->discount()->format($locale) }}</dd></div>
+                            <div class="flex items-center justify-between text-emerald-brand-text"><dt class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">sell</span>{{ __('checkout.discount') }}</dt><dd class="font-semibold">−{{ $o->discount()->format($locale) }}</dd></div>
                         @endif
                         <div class="flex items-center justify-between text-on-surface-variant"><dt>{{ __('checkout.service_fee') }}</dt><dd class="font-semibold text-on-surface">{{ $fee->format($locale) }}</dd></div>
                         <div class="flex items-center justify-between text-on-surface-variant"><dt>{{ __('checkout.vat') }}</dt><dd class="font-semibold text-on-surface">{{ $o->vat()->format($locale) }}</dd></div>
@@ -272,7 +272,7 @@
                             <span class="text-title-md font-title-md font-bold text-primary">{{ __('checkout.total') }}</span>
                             <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('checkout.total_note') }}</span>
                         </div>
-                        <span class="text-headline-md font-headline-md font-bold text-secondary-container">{{ $o->total()->format($locale) }}</span>
+                        <span class="text-headline-md font-headline-md font-bold text-orange-brand-text">{{ $o->total()->format($locale) }}</span>
                     </div>
                     <div class="pt-space-sm"><x-guarantee-badge size="sm" /></div>
                 </div>
@@ -293,7 +293,7 @@
 
     {{-- Buyer protection (held escrow) --}}
     <section class="flex items-start gap-space-md rounded-2xl border border-tertiary-container/60 bg-tertiary-container/25 p-space-lg">
-        <span class="material-symbols-outlined text-[26px] text-tertiary-fixed-dim" style="font-variation-settings:'FILL' 1;">verified_user</span>
+        <span class="material-symbols-outlined text-[26px] text-emerald-brand-text" style="font-variation-settings:'FILL' 1;">verified_user</span>
         <div class="flex flex-col gap-1">
             <h2 class="text-title-md font-title-md font-bold text-primary-container">{{ __('event.escrow_title') }}</h2>
             <p class="max-w-3xl text-body-md font-body-md text-on-surface-variant">{{ __('event.escrow_desc') }}</p>

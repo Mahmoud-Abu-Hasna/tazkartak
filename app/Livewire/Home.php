@@ -91,6 +91,7 @@ class Home extends Component
             'topSelling' => $topSelling,
             'league' => $league,
             'local' => $local,
-        ])->title(__('layout.brand'));
+        ])->title(__('layout.brand'))
+            ->layoutData(['description' => __('seo.home')]);
     }
 }

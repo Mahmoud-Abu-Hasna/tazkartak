@@ -1,4 +1,4 @@
-@props(['event'])
+@props(['event', 'eager' => false])
 
 @php
     $locale = app()->getLocale();
@@ -13,7 +13,7 @@
     {{-- Poster --}}
     <div class="relative h-40 w-full shrink-0 overflow-hidden bg-primary-container sm:h-auto sm:w-56">
         @if ($poster)
-            <img src="{{ $poster }}" alt="{{ $e->matchTitle }}" loading="lazy" class="h-full w-full object-cover">
+            <x-responsive-poster :event="$e" :eager="$eager" :alt="$e->matchTitle" sizes="(max-width:640px) 100vw, 224px" class="h-full w-full object-cover" />
         @endif
         <div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-primary/10"></div>
         <span class="absolute top-2 start-2 inline-flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-0.5 text-label-sm font-label-sm font-semibold text-on-surface">
@@ -27,11 +27,11 @@
     {{-- Content --}}
     <div class="flex flex-1 flex-col gap-space-sm p-space-md">
         <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1 rounded-full bg-tertiary-container/60 px-2.5 py-0.5 text-label-sm font-label-sm font-semibold text-tertiary-fixed">
+            <span class="inline-flex items-center gap-1 rounded-full bg-tertiary-fixed px-2.5 py-0.5 text-label-sm font-label-sm font-semibold text-on-tertiary-fixed">
                 <span class="material-symbols-outlined text-[14px]" style="font-variation-settings:'FILL' 1;">verified</span>{{ __('browse.verified') }}
             </span>
             @if ($e->is_featured)
-                <span class="inline-flex items-center gap-1 rounded-full bg-secondary-container px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary">
+                <span class="inline-flex items-center gap-1 rounded-full bg-secondary-fixed px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary-fixed-variant">
                     <span class="material-symbols-outlined text-[14px]">bolt</span>{{ __('event.tag_high_demand') }}
                 </span>
             @endif
@@ -46,7 +46,7 @@
 
         <div class="mt-auto flex flex-wrap items-center gap-x-space-md gap-y-1 text-label-sm font-label-sm text-on-surface-variant">
             @if ($offers !== null && $offers > 0)
-                <span class="flex items-center gap-1 text-tertiary-fixed-dim">
+                <span class="flex items-center gap-1 text-emerald-brand-text">
                     <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">local_activity</span>{{ __('browse.search.offers', ['count' => $offers]) }}
                 </span>
             @endif
@@ -61,7 +61,7 @@
             <p class="text-headline-sm font-headline-sm font-bold text-primary-container">{{ $priceFrom?->format($locale) ?? __('browse.price_tba') }}</p>
         </div>
         <a href="{{ route('events.show', $e->slug) }}" wire:navigate
-           class="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-secondary-container text-label-md font-label-md font-bold text-on-secondary transition-colors hover:bg-secondary">
+           class="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-orange-brand-cta text-[19px] leading-6 font-label-md font-bold text-on-secondary transition-colors hover:bg-secondary">
             {{ __('browse.home.local_book') }}<span class="material-symbols-outlined text-[18px]">{{ $locale === 'ar' ? 'arrow_back' : 'arrow_forward' }}</span>
         </a>
     </div>

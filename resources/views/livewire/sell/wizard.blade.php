@@ -20,7 +20,7 @@
     @else
         {{-- Header --}}
         <div class="flex flex-col gap-space-xs">
-            <div class="inline-flex w-fit items-center gap-space-xs text-label-md font-label-md text-secondary-container">
+            <div class="inline-flex w-fit items-center gap-space-xs text-label-md font-label-md text-orange-brand-text">
                 <span class="material-symbols-outlined text-[18px]">verified_user</span><span>{{ __('sell.subtitle') }}</span>
             </div>
             <h1 class="text-headline-lg font-headline-lg font-bold tracking-tight text-primary">{{ __('sell.title') }}</h1>
@@ -31,7 +31,7 @@
             @foreach (['event', 'details', 'upload', 'review'] as $i => $key)
                 @php($n = $i + 1)
                 <div class="flex items-center gap-space-sm rounded-xl p-space-sm {{ $step === $n ? 'bg-primary-container text-on-primary shadow-sm' : 'bg-surface-container-lowest' }}">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $step > $n ? 'bg-primary-container text-on-primary' : ($step === $n ? 'bg-secondary-container text-on-secondary' : 'bg-surface-dim text-on-surface-variant') }}">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $step > $n ? 'bg-primary-container text-on-primary' : ($step === $n ? 'bg-orange-brand-cta text-on-secondary' : 'bg-surface-dim text-on-surface-variant') }}">
                         @if ($step > $n)
                             <span class="material-symbols-outlined text-[20px]" style="font-variation-settings:'FILL' 1;">check</span>
                         @else
@@ -152,7 +152,7 @@
                             @php($sector = $event->sectors->firstWhere('id', $event_sector_id))
                             <div class="rounded-xl bg-surface-container-low p-space-md"><dt class="text-label-sm font-label-sm text-outline">{{ __('sell.summary_event') }}</dt><dd class="text-title-md font-title-md font-semibold text-on-surface">{{ $event->title }}</dd></div>
                             <div class="rounded-xl bg-surface-container-low p-space-md"><dt class="text-label-sm font-label-sm text-outline">{{ __('sell.summary_sector') }}</dt><dd class="text-title-md font-title-md font-semibold text-on-surface">{{ $sector?->code }} — {{ $sector?->name }}</dd></div>
-                            <div class="rounded-xl bg-surface-container-low p-space-md"><dt class="text-label-sm font-label-sm text-outline">{{ __('sell.summary_price') }}</dt><dd class="text-title-md font-title-md font-semibold text-secondary-container">{{ number_format((float) $price, 2) }} {{ $event->country?->currency_code }}</dd></div>
+                            <div class="rounded-xl bg-surface-container-low p-space-md"><dt class="text-label-sm font-label-sm text-outline">{{ __('sell.summary_price') }}</dt><dd class="text-title-md font-title-md font-semibold text-orange-brand-text">{{ number_format((float) $price, 2) }} {{ $event->country?->currency_code }}</dd></div>
                             <div class="rounded-xl bg-surface-container-low p-space-md"><dt class="text-label-sm font-label-sm text-outline">{{ __('sell.summary_qty') }}</dt><dd class="text-title-md font-title-md font-semibold text-on-surface">{{ $quantity }}</dd></div>
                             <div class="rounded-xl bg-surface-container-low p-space-md sm:col-span-2 flex items-center justify-between">
                                 <div><dt class="text-label-sm font-label-sm text-outline">{{ __('sell.summary_listings') }}</dt><dd class="text-title-md font-title-md font-semibold text-on-surface">{{ $this->listingsCount() }}</dd></div>
@@ -166,9 +166,9 @@
                         <div class="mt-space-md flex flex-col gap-space-xs rounded-xl bg-surface-container-high p-space-md">
                             <div class="flex items-center justify-between gap-space-sm">
                                 <span class="flex items-center gap-space-xs text-title-md font-title-md font-bold text-primary-container">
-                                    <span class="material-symbols-outlined text-[22px] text-secondary-container">payments</span>{{ __('sell.payout_label') }}
+                                    <span class="material-symbols-outlined text-[22px] text-orange-brand-text">payments</span>{{ __('sell.payout_label') }}
                                 </span>
-                                <span class="text-headline-sm font-headline-sm font-bold text-secondary-container">{{ number_format((float) $price * (int) $quantity, 2) }} {{ $event->country?->currency_code }}</span>
+                                <span class="text-headline-sm font-headline-sm font-bold text-orange-brand-text">{{ number_format((float) $price * (int) $quantity, 2) }} {{ $event->country?->currency_code }}</span>
                             </div>
                             <span class="text-label-sm font-label-sm leading-relaxed text-on-surface-variant">{{ __('sell.payout_note') }}</span>
                         </div>
@@ -192,12 +192,12 @@
 
                         @if ($step < 4)
                             <button wire:click="nextStep" type="button" @if ($step === 1 && $events->isEmpty()) disabled @endif
-                                    class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md font-bold text-on-secondary transition-colors hover:bg-secondary disabled:opacity-50">
+                                    class="flex h-11 items-center gap-space-xs rounded-xl bg-orange-brand-cta px-space-lg text-title-md font-title-md font-bold text-on-secondary transition-colors hover:bg-secondary disabled:opacity-50">
                                 {{ __('sell.next') }}<span class="material-symbols-outlined text-[20px]">{{ $locale === 'ar' ? 'arrow_back' : 'arrow_forward' }}</span>
                             </button>
                         @else
                             <button wire:click="submit" wire:loading.attr="disabled" wire:target="submit,pdfs"
-                                    class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md font-bold text-on-secondary transition-colors hover:bg-secondary disabled:opacity-60">
+                                    class="flex h-11 items-center gap-space-xs rounded-xl bg-orange-brand-cta px-space-lg text-title-md font-title-md font-bold text-on-secondary transition-colors hover:bg-secondary disabled:opacity-60">
                                 <span class="material-symbols-outlined text-[20px]">publish</span>
                                 <span wire:loading.remove wire:target="submit">{{ __('sell.submit') }}</span>
                                 <span wire:loading wire:target="submit">…</span>

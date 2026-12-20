@@ -32,6 +32,7 @@ class ForgotPassword extends Component
     public function render()
     {
         return view('livewire.auth.forgot-password')
-            ->title(__('auth.forgot.title').' — '.__('layout.brand'));
+            ->title(__('auth.forgot.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.forgot')]);
     }
 }

@@ -187,7 +187,7 @@
             </div>
             @can('manage-events')
             <div class="flex items-center gap-space-sm">
-                <button wire:click="save" class="inline-flex items-center gap-1 rounded-xl bg-secondary-container px-space-lg py-2.5 text-title-md font-title-md font-bold text-on-secondary hover:bg-secondary">
+                <button wire:click="save" class="inline-flex items-center gap-1 rounded-xl bg-orange-brand-cta px-space-lg py-2.5 text-title-md font-title-md font-bold text-on-secondary hover:bg-secondary">
                     <span class="material-symbols-outlined text-[20px]">save</span>{{ __('admin.events.save') }}
                 </button>
             </div>
@@ -272,7 +272,7 @@
                     </div>
                     @if ($mapKind !== 'template' && $mapKind !== 'custom_svg')
                         <p class="flex items-start gap-1.5 text-label-sm font-label-sm text-on-surface-variant">
-                            <span class="material-symbols-outlined text-[16px] text-secondary-container" aria-hidden="true">info</span>{{ __('admin.events.map_no_shape') }}
+                            <span class="material-symbols-outlined text-[16px] text-orange-brand-text" aria-hidden="true">info</span>{{ __('admin.events.map_no_shape') }}
                         </p>
                     @endif
                 </aside>
@@ -282,7 +282,7 @@
                     @foreach ($event->sectors->sortBy('sort_order') as $s)
                         <div wire:key="sector-{{ $s->id }}" class="flex flex-col gap-space-sm rounded-xl bg-surface-container-low p-space-sm">
                             <div class="flex flex-wrap items-center gap-space-sm">
-                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-white" style="background: {{ $s->color }}">{{ $s->code }}</span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-surface"><span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ $s->color }}" aria-hidden="true"></span>{{ $s->code }}</span>
                                 <span class="min-w-0 flex-1 text-body-md font-body-md text-on-surface">{{ $s->name }}</span>
                                 @if ($layout_key && ! in_array($s->code, $slotCodes, true))
                                     <x-admin.pill tone="warn">{{ __('admin.events.sector_extra') }}</x-admin.pill>
@@ -326,7 +326,7 @@
                                     </div>
                                     @error('editSector.*') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
                                     <div class="flex items-center gap-space-sm">
-                                        <button type="button" wire:click="saveSector({{ $s->id }})" class="inline-flex h-10 items-center gap-1 rounded-lg bg-secondary-container px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary">
+                                        <button type="button" wire:click="saveSector({{ $s->id }})" class="inline-flex h-10 items-center gap-1 rounded-lg bg-orange-brand-cta px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary">
                                             <span class="material-symbols-outlined text-[18px]">save</span>{{ __('admin.events.save_sector') }}
                                         </button>
                                         <button type="button" wire:click="cancelEditSector" class="inline-flex h-10 items-center rounded-lg bg-surface-container px-space-md text-label-md font-label-md font-bold text-primary hover:bg-surface-container-high">
@@ -384,7 +384,7 @@
                             </li>
                         @endforeach
                         <li class="flex items-start gap-2 font-semibold text-on-secondary-fixed">
-                            <span class="material-symbols-outlined mt-px text-[18px] text-secondary-container" aria-hidden="true">warning</span>{{ __('admin.events.cancel_effect_manual') }}
+                            <span class="material-symbols-outlined mt-px text-[18px] text-orange-brand-text" aria-hidden="true">warning</span>{{ __('admin.events.cancel_effect_manual') }}
                         </li>
                     </ul>
                 </div>

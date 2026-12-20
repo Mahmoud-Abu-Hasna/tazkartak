@@ -35,7 +35,7 @@
                 </div>
 
                 <button type="submit" wire:loading.attr="disabled" wire:target="sendResetLink"
-                        class="flex h-13 w-full items-center justify-center gap-space-sm rounded-xl bg-secondary-container px-space-lg py-3 text-title-md font-title-md font-bold text-on-secondary shadow-[0_8px_20px_rgba(254,107,0,0.28)] transition-all hover:bg-secondary active:scale-[0.99] disabled:opacity-60">
+                        class="flex h-13 w-full items-center justify-center gap-space-sm rounded-xl bg-orange-brand-cta px-space-lg py-3 text-title-md font-title-md font-bold text-on-secondary shadow-[0_8px_20px_rgba(254,107,0,0.28)] transition-all hover:bg-secondary active:scale-[0.99] disabled:opacity-60">
                     <span wire:loading.remove wire:target="sendResetLink">{{ __('auth.forgot.submit') }}</span>
                     <span wire:loading wire:target="sendResetLink">…</span>
                 </button>

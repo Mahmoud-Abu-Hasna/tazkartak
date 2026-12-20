@@ -49,7 +49,7 @@
                     <p class="text-body-md font-body-md text-on-surface-variant">{{ __('pages.contact.form_desc') }}</p>
                 </div>
                 <div class="hidden shrink-0 items-center gap-1.5 rounded-full bg-surface-container px-3 py-1.5 text-label-md font-label-md font-bold text-on-primary-container sm:flex">
-                    <span class="material-symbols-outlined text-[16px] text-secondary-container">bolt</span>
+                    <span class="material-symbols-outlined text-[16px] text-orange-brand-text">bolt</span>
                     <span>{{ __('pages.contact.fast_badge') }}</span>
                 </div>
             </div>
@@ -68,7 +68,7 @@
                 {{-- Full name --}}
                 <div class="flex flex-col gap-1.5">
                     <label class="text-[14px] font-semibold text-on-surface" for="c-name">
-                        {{ __('pages.contact.name') }} <span class="text-secondary-container">*</span>
+                        {{ __('pages.contact.name') }} <span class="text-orange-brand-text">*</span>
                     </label>
                     <div class="relative">
                         <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-3.5 text-[20px] text-outline">badge</span>
@@ -100,7 +100,7 @@
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-[14px] font-semibold text-on-surface" for="c-email">
-                            {{ __('pages.contact.email') }} <span class="text-secondary-container">*</span>
+                            {{ __('pages.contact.email') }} <span class="text-orange-brand-text">*</span>
                         </label>
                         <div class="relative">
                             <span class="material-symbols-outlined pointer-events-none absolute start-3.5 top-3.5 text-[20px] text-outline">mail</span>
@@ -114,7 +114,7 @@
                 {{-- Subject --}}
                 <div class="flex flex-col gap-1.5">
                     <label class="text-[14px] font-semibold text-on-surface" for="c-subject">
-                        {{ __('pages.contact.subject') }} <span class="text-secondary-container">*</span>
+                        {{ __('pages.contact.subject') }} <span class="text-orange-brand-text">*</span>
                     </label>
                     <x-form.select icon="category" wire:model="subject" id="c-subject" :error="$errors->has('subject')">
                         <option value="">{{ __('pages.contact.subject_ph') }}</option>
@@ -128,7 +128,7 @@
                 {{-- Message --}}
                 <div class="flex flex-col gap-1.5">
                     <label class="text-[14px] font-semibold text-on-surface" for="c-message">
-                        {{ __('pages.contact.message') }} <span class="text-secondary-container">*</span>
+                        {{ __('pages.contact.message') }} <span class="text-orange-brand-text">*</span>
                     </label>
                     <textarea wire:model="message" id="c-message" rows="5" placeholder="{{ __('pages.contact.message_ph') }}"
                               class="resize-none rounded-xl bg-surface p-4 text-body-md font-body-md text-on-surface shadow-sm transition-all placeholder:text-outline focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/20 focus:outline-none @error('message') ring-2 ring-error @enderror"></textarea>
@@ -137,7 +137,7 @@
 
                 {{-- Submit --}}
                 <button type="submit" wire:loading.attr="disabled" wire:target="submit"
-                        class="flex h-14 w-full items-center justify-center gap-space-sm rounded-2xl bg-secondary-container text-[16px] font-bold text-on-primary shadow-md transition-all hover:bg-secondary hover:shadow-lg active:scale-[0.99] disabled:opacity-60">
+                        class="flex h-14 w-full items-center justify-center gap-space-sm rounded-2xl bg-orange-brand-cta text-[16px] font-bold text-on-primary shadow-md transition-all hover:bg-secondary hover:shadow-lg active:scale-[0.99] disabled:opacity-60">
                     <span wire:loading.remove wire:target="submit">{{ __('pages.contact.send') }}</span>
                     <span wire:loading.remove wire:target="submit" class="material-symbols-outlined text-[20px]">cloud_upload</span>
                     <span wire:loading wire:target="submit">…</span>
@@ -185,7 +185,7 @@
                             <h3 class="text-headline-sm font-headline-sm font-bold text-on-primary">{{ __('pages.contact.channels_phone') }}</h3>
                         </div>
                     </div>
-                    <span class="shrink-0 rounded-full bg-secondary-container px-2.5 py-1 text-label-sm font-label-sm font-bold text-on-primary">{{ __('pages.contact.phone_badge_free') }}</span>
+                    <span class="shrink-0 rounded-full bg-secondary-fixed px-2.5 py-1 text-label-sm font-label-sm font-bold text-on-secondary-fixed-variant">{{ __('pages.contact.phone_badge_free') }}</span>
                 </div>
                 <div class="my-space-sm flex items-center justify-between rounded-xl bg-on-primary/5 p-3">
                     <span class="text-headline-sm font-headline-sm font-bold tracking-widest text-primary-fixed" dir="ltr">{{ __('layout.footer.support_phone') }}</span>

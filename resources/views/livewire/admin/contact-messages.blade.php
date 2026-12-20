@@ -32,13 +32,13 @@
                         <p class="mt-1 text-label-md text-on-surface-variant" dir="ltr"><span class="sr-only">{{ __('admin.contact_messages.reference') }}: </span>{{ $viewing->reference }} · {{ $viewing->created_at?->format('Y-m-d H:i') }}</p>
                     </div>
                     <button type="button" wire:click="close"
-                            class="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2 text-label-md font-semibold text-secondary-container hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                            class="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2 text-label-md font-semibold text-orange-brand-text hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>{{ __('admin.contact_messages.close') }}
                     </button>
                 </div>
                 <dl class="grid grid-cols-1 gap-space-sm rounded-xl bg-surface-container-low p-space-sm text-body-md sm:grid-cols-3">
                     <div class="min-w-0"><dt class="text-label-sm text-on-surface-variant">{{ __('admin.contact_messages.from') }}</dt><dd class="truncate font-semibold text-on-surface">{{ $viewing->name }}</dd></div>
-                    <div class="min-w-0"><dt class="text-label-sm text-on-surface-variant">{{ __('admin.contact_messages.email') }}</dt><dd class="truncate text-start" dir="ltr"><a href="mailto:{{ $viewing->email }}" class="text-secondary-container hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">{{ $viewing->email }}</a></dd></div>
+                    <div class="min-w-0"><dt class="text-label-sm text-on-surface-variant">{{ __('admin.contact_messages.email') }}</dt><dd class="truncate text-start" dir="ltr"><a href="mailto:{{ $viewing->email }}" class="text-orange-brand-text hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">{{ $viewing->email }}</a></dd></div>
                     <div class="min-w-0"><dt class="text-label-sm text-on-surface-variant">{{ __('admin.contact_messages.phone') }}</dt><dd class="truncate text-start" dir="ltr">{{ $viewing->phone ?: '—' }}</dd></div>
                 </dl>
                 <p class="max-w-prose whitespace-pre-line break-words text-body-md leading-relaxed text-on-surface">{{ $viewing->message }}</p>
@@ -103,7 +103,7 @@
                                 <td class="px-space-md py-3 text-end">
                                     <div class="flex items-center justify-end gap-1">
                                         <button type="button" wire:click="view({{ $m->id }})"
-                                                class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-semibold text-secondary-container hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                                                class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-semibold text-orange-brand-text hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">drafts</span>{{ __('admin.contact_messages.read') }}
                                         </button>
                                         @unless ($m->is_handled)

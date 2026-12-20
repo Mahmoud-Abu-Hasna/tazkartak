@@ -194,6 +194,7 @@ class Category extends Component
             'cities' => $cities,
             'cityOptions' => $cities->map(fn ($ci) => ['value' => $ci->id, 'label' => $ci->name])->values()->all(),
             'total' => (clone $base())->upcoming()->count(),
-        ])->title($this->category->name.' — '.__('layout.brand'));
+        ])->title($this->category->name.' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.category', ['name' => $this->category->name])]);
     }
 }

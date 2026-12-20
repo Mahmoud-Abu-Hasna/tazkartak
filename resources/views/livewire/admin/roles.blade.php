@@ -125,7 +125,7 @@
                                     <td class="whitespace-nowrap px-space-md py-3 text-end">
                                         @if ($role->name !== 'super_admin' || $isSuper)
                                             <button type="button" wire:click="edit({{ $role->id }})"
-                                                    class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-secondary-container hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                                                    class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-orange-brand-text hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{{ $role->name === 'super_admin' ? 'visibility' : 'edit' }}</span>{{ __('admin.roles.edit') }}
                                             </button>
                                         @else

@@ -83,6 +83,24 @@ class Show extends Component
                 ->get()
                 ->groupBy(fn ($l) => $l->sector?->code)
                 ->map->count(),
-        ])->title($this->event->matchTitle.' — '.__('layout.brand'));
+        ])->title($this->event->matchTitle.' — '.__('layout.brand'))
+            ->layoutData(['description' => $this->seoDescription()]);
+    }
+
+    protected function seoDescription(): string
+    {
+        $venue = $this->event->venue;
+        $city = $venue?->city?->name;
+
+        if (! $venue || ! $city || ! $this->event->starts_at) {
+            return __('seo.event_short', ['name' => $this->event->matchTitle]);
+        }
+
+        return __('seo.event', [
+            'name' => $this->event->matchTitle,
+            'venue' => $venue->name,
+            'city' => $city,
+            'date' => $this->event->starts_at->locale(app()->getLocale())->translatedFormat('j F Y'),
+        ]);
     }
 }

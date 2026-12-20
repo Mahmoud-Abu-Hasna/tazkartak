@@ -125,7 +125,7 @@
                 @unless ($showForm)
                     @can('manage-coupons')
                     <button type="button" wire:click="create"
-                            class="mt-space-xs inline-flex h-11 items-center gap-1 rounded-xl bg-secondary-container px-space-lg text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                            class="mt-space-xs inline-flex h-11 items-center gap-1 rounded-xl bg-orange-brand-cta px-space-lg text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>{{ __('admin.coupons.new') }}
                     </button>
                     @endcan
@@ -176,7 +176,7 @@
                                 <td class="px-space-md py-3 text-end">
                                     @can('manage-coupons')
                                     <button type="button" wire:click="edit({{ $coupon->id }})"
-                                            class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-secondary-container hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                                            class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-orange-brand-text hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>{{ __('admin.coupons.edit') }}
                                     </button>
                                     @endcan

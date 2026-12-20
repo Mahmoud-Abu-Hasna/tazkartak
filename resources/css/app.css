@@ -5,6 +5,48 @@
 @source '../views';
 @source '../../app/Livewire';
 
+/* ── Material Symbols icon font (self-hosted; replaces the external
+   fonts.googleapis stylesheet that showed ligature words with display=swap).
+   @font-face is unlayered so it always applies; the base class lives in
+   @layer base so per-icon `text-[Npx]` utilities still override its size. ── */
+@font-face {
+    font-family: 'Material Symbols Outlined';
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+@layer base {
+    .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Guarantee the ligature code-words ("search", "calendar_today", …) never
+       flash as text before the icon font is ready. An inline <head> script adds
+       .ms-loading on <html> synchronously and removes it on document.fonts ready
+       (or a safety timeout). Width is clamped to ~1 glyph to avoid reflow when the
+       real glyph appears. Degrades safely: no JS → no .ms-loading → icons as before. */
+    html.ms-loading .material-symbols-outlined {
+        visibility: hidden;
+        width: 1em;
+        overflow: hidden;
+    }
+}
+
 /* ── Majestic Pulse design tokens ─────────────────────────────────────────── */
 @theme {
     /* Fonts: Arabic-first, Latin for en */
@@ -16,6 +58,13 @@
     --color-indigo-brand: #241442; /* primary — deep indigo/navy */
     --color-orange-brand: #ff6b00; /* secondary — conversion/offers */
     --color-emerald-brand: #00875a; /* tertiary — trust/verification */
+
+    /* WCAG-AA accessible companions. The brand hexes above stay locked; these are
+       derived variants for text-on-light and for the white-text CTA background. */
+    --color-orange-brand-text: #ad4300; /* orange as text on light surfaces (>=4.5:1, incl. orange tint) */
+    --color-orange-brand-cta: #e05a00; /* orange CTA fill under white text (>=3:1, large/bold) */
+    --color-emerald-brand-text: #006e49; /* emerald as text on light surfaces (>=4.5:1) */
+    --color-orange-brand-text-strong: #9c3c00; /* orange text on orange tints (4.89:1 on #f5d2ca, 6.87 on #fff) */
 
     /* Tints/shades for surfaces built from the primary */
     --color-indigo-brand-50: #f4f2f8;

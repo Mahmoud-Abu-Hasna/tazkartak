@@ -112,6 +112,81 @@ class Event extends Model
         return \Illuminate\Support\Facades\Storage::url($this->poster_path);
     }
 
+    /** Decoded bundled-poster manifest, memoised per process (reset via flushPosterManifestCache()). */
+    private static ?array $posterManifest = null;
+
+    public static function flushPosterManifestCache(): void
+    {
+        self::$posterManifest = null;
+    }
+
+    private static function bundledPosterManifest(): array
+    {
+        if (self::$posterManifest === null) {
+            $file = public_path('images/events/manifest.json');
+            $data = is_file($file) ? json_decode((string) @file_get_contents($file), true) : null;
+            self::$posterManifest = is_array($data) ? $data : [];
+        }
+
+        return self::$posterManifest;
+    }
+
+    /**
+     * Responsive poster data for <x-responsive-poster>, or null when there is no poster.
+     * Shape: ['src'=>string,'width'=>?int,'height'=>?int,'webp'=>[w=>url],'jpg'=>[w=>url],'lqip'=>?string].
+     * Degrades to src-only (empty webp/jpg, null lqip) for absolute URLs or when no variants exist.
+     * Never throws on a missing manifest/variant.
+     */
+    public function posterResponsive(): ?array
+    {
+        $src = $this->posterUrl();
+        if ($src === null) {
+            return null;
+        }
+
+        $result = ['src' => $src, 'width' => null, 'height' => null, 'webp' => [], 'jpg' => [], 'lqip' => null];
+        $path = (string) $this->poster_path;
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $result;
+        }
+
+        try {
+            if (str_starts_with($path, 'images/')) {
+                $entry = self::bundledPosterManifest()[pathinfo($path, PATHINFO_FILENAME)] ?? null;
+                $url = fn (string $p) => asset($p);
+            } else {
+                $disk = \Illuminate\Support\Facades\Storage::disk('public');
+                $manifestPath = pathinfo($path, PATHINFO_DIRNAME) === '.' ? '' : pathinfo($path, PATHINFO_DIRNAME).'/';
+                $manifestPath .= pathinfo($path, PATHINFO_FILENAME).'.manifest.json';
+                $entry = $disk->exists($manifestPath) ? json_decode((string) $disk->get($manifestPath), true) : null;
+                $url = fn (string $p) => \Illuminate\Support\Facades\Storage::url($p);
+            }
+        } catch (\Throwable) {
+            return $result;
+        }
+
+        if (! is_array($entry)) {
+            return $result;
+        }
+
+        foreach (['webp', 'jpg'] as $fmt) {
+            foreach ((array) ($entry[$fmt] ?? []) as $w => $p) {
+                $result[$fmt][(int) $w] = $url((string) $p);
+            }
+        }
+        $result['width'] = isset($entry['width']) ? (int) $entry['width'] : null;
+        $result['height'] = isset($entry['height']) ? (int) $entry['height'] : null;
+        $result['lqip'] = is_string($entry['lqip'] ?? null) ? $entry['lqip'] : null;
+
+        return $result;
+    }
+
+    public function posterLqip(): ?string
+    {
+        return $this->posterResponsive()['lqip'] ?? null;
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(EventCategory::class, 'event_category_id');

@@ -112,6 +112,24 @@ class ManualPaymentTest extends TestCase
         $this->assertSame(Listing::STATUS_ACCEPTED, $listing->fresh()->status);
     }
 
+    public function test_png_proof_is_stored_optimized_on_private_disk(): void
+    {
+        $listing = $this->listing();
+        $order = $this->submitBank($this->buyer(), $listing);
+        $payment = $order->payments()->firstOrFail();
+
+        $expected = app(\App\Services\Images\ImageOptimizer::class)->supportsWebp() ? 'webp' : 'jpg';
+        $this->assertStringStartsWith('order-'.$order->id.'/', $payment->proof_path);
+        $this->assertSame($expected, pathinfo($payment->proof_path, PATHINFO_EXTENSION));
+        Storage::disk('payment_proofs')->assertExists($payment->proof_path);
+        $this->assertCount(1, Storage::disk('payment_proofs')->allFiles());
+        $this->assertNotSame('public', config('filesystems.disks.payment_proofs.visibility'));
+        $this->assertSame(
+            $expected === 'webp' ? 'RIFF' : "\xFF\xD8",
+            substr(Storage::disk('payment_proofs')->get($payment->proof_path), 0, $expected === 'webp' ? 4 : 2)
+        );
+    }
+
     public function test_bank_transfer_requires_proof(): void
     {
         $listing = $this->listing();

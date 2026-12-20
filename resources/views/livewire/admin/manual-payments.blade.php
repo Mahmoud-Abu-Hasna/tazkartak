@@ -32,7 +32,7 @@
                     </div>
                     <div class="flex flex-col sm:items-end">
                         <span class="text-label-sm font-label-sm text-on-surface-variant">{{ __('admin.manual_payments.amount') }}</span>
-                        <span class="text-title-md font-title-md font-bold text-secondary-container">{{ $payment->amount()->format($locale) }}</span>
+                        <span class="text-title-md font-title-md font-bold text-orange-brand-text">{{ $payment->amount()->format($locale) }}</span>
                     </div>
                 </div>
 

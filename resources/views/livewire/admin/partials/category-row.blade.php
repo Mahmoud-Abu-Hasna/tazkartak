@@ -18,7 +18,7 @@
                     class="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container disabled:opacity-60">
                 <x-admin.pill :tone="$cat->is_active ? 'success' : 'neutral'" :icon="$cat->is_active ? 'toggle_on' : 'toggle_off'">{{ $cat->is_active ? __('admin.categories.active') : __('admin.categories.inactive') }}</x-admin.pill>
             </button>
-            <button type="button" wire:click="edit({{ $cat->id }})" class="{{ $btnCls }} text-secondary-container hover:bg-secondary-fixed/40">
+            <button type="button" wire:click="edit({{ $cat->id }})" class="{{ $btnCls }} text-orange-brand-text hover:bg-secondary-fixed/40">
                 <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>{{ __('admin.categories.edit') }}
             </button>
             <button type="button" wire:click="delete({{ $cat->id }})" wire:confirm="{{ __('admin.categories.delete_confirm') }}" class="{{ $btnCls }} text-error hover:bg-error-container/40">

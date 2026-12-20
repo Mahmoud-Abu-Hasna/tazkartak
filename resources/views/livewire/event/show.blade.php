@@ -27,6 +27,13 @@
 
     {{-- Hero banner --}}
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-container to-primary p-space-lg text-on-primary shadow-xl sm:p-space-xl">
+        @if ($e->posterUrl())
+            {{-- Poster backdrop (LCP image): eager + high priority; the gradient keeps text contrast. --}}
+            <div class="pointer-events-none absolute inset-0">
+                <x-responsive-poster :event="$e" :eager="true" :alt="$e->matchTitle" sizes="(max-width:1024px) 100vw, 1200px" class="h-full w-full object-cover opacity-40" />
+                <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/70 to-primary/40"></div>
+            </div>
+        @endif
         <div class="pointer-events-none absolute -top-24 -start-24 h-72 w-72 rounded-full bg-secondary-container/25 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-28 -end-20 h-72 w-72 rounded-full bg-tertiary-fixed/15 blur-3xl"></div>
 
@@ -95,15 +102,15 @@
             <p class="text-body-md font-body-md text-on-surface-variant">{{ __('event.trust_guarantee_d') }}</p>
         </div>
         <div class="flex flex-col gap-space-xs rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-md">
-            <h3 class="flex items-center gap-1.5 text-title-md font-title-md font-bold text-primary-container">
-                <span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim" style="font-variation-settings:'FILL' 1;">verified_user</span>{{ __('event.trust_refund_t') }}
-            </h3>
+            <h2 class="flex items-center gap-1.5 text-title-md font-title-md font-bold text-primary-container">
+                <span class="material-symbols-outlined text-[20px] text-emerald-brand-text" style="font-variation-settings:'FILL' 1;">verified_user</span>{{ __('event.trust_refund_t') }}
+            </h2>
             <p class="text-body-md font-body-md text-on-surface-variant">{{ __('event.trust_refund_d') }}</p>
         </div>
         <div class="flex flex-col gap-space-xs rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-md">
-            <h3 class="flex items-center gap-1.5 text-title-md font-title-md font-bold text-primary-container">
-                <span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim" style="font-variation-settings:'FILL' 1;">encrypted</span>{{ __('event.trust_bank_t') }}
-            </h3>
+            <h2 class="flex items-center gap-1.5 text-title-md font-title-md font-bold text-primary-container">
+                <span class="material-symbols-outlined text-[20px] text-emerald-brand-text" style="font-variation-settings:'FILL' 1;">encrypted</span>{{ __('event.trust_bank_t') }}
+            </h2>
             <p class="text-body-md font-body-md text-on-surface-variant">{{ __('event.trust_bank_d') }}</p>
         </div>
     </section>
@@ -151,13 +158,13 @@
                 <div class="mb-space-xs flex items-center justify-between">
                     <h2 class="text-title-md font-title-md font-bold text-primary-container">{{ __('event.map_title') }}</h2>
                     @if ($sector)
-                        <button wire:click="selectSector(null)" class="flex items-center gap-1 text-label-md font-label-md font-semibold text-secondary-container hover:underline">
+                        <button wire:click="selectSector(null)" class="flex items-center gap-1 text-label-md font-label-md font-semibold text-orange-brand-text hover:underline">
                             <span class="material-symbols-outlined text-[16px]">close</span>{{ __('event.clear_sector') }}
                         </button>
                     @endif
                 </div>
                 <p class="mb-space-md flex items-center gap-1.5 text-label-sm font-label-sm text-on-surface-variant">
-                    <span class="material-symbols-outlined text-[16px] text-secondary-container">touch_app</span>{{ __('event.map_hint') }}
+                    <span class="material-symbols-outlined text-[16px] text-orange-brand-text">touch_app</span>{{ __('event.map_hint') }}
                 </p>
 
                 {{-- Dark stadium panel wrapper to match the design --}}
@@ -271,7 +278,7 @@
                     {{-- Badge row --}}
                     <div class="flex flex-wrap items-center gap-2">
                         @if ($isBest)
-                            <span class="inline-flex items-center gap-1 rounded-full bg-secondary-container px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-secondary-fixed px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary-fixed-variant">
                                 <span class="material-symbols-outlined text-[14px]">local_fire_department</span>{{ __('event.badge_best') }}
                             </span>
                         @endif
@@ -290,7 +297,7 @@
                     <div class="flex items-start justify-between gap-space-sm">
                         <div class="flex flex-col gap-0.5">
                             <div class="flex items-center gap-2">
-                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-label-sm font-label-sm font-bold text-white" style="background: {{ $sectorByCode[$listing->sector?->code]?->color ?? '#241442' }}">{{ $listing->sector?->code }}</span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2 py-0.5 text-label-sm font-label-sm font-bold text-on-surface"><span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ $sectorByCode[$listing->sector?->code]?->color ?? '#241442' }}" aria-hidden="true"></span>{{ $listing->sector?->code }}</span>
                                 <span class="text-title-md font-title-md font-semibold text-on-surface">{{ $listing->sector?->name }}</span>
                             </div>
                             @if ($listing->seatInfo())
@@ -304,7 +311,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 text-label-sm font-label-sm text-on-surface-variant">
-                        <span class="inline-flex items-center gap-1 text-tertiary-fixed-dim">
+                        <span class="inline-flex items-center gap-1 text-emerald-brand-text">
                             <span class="material-symbols-outlined text-[16px]" style="font-variation-settings:'FILL' 1;">verified</span>{{ __('event.seller_verified') }}
                         </span>
                         <span class="inline-flex items-center gap-1">
@@ -326,7 +333,7 @@
                             <span class="text-title-md font-title-md font-bold text-on-surface">{{ \App\Support\Money::of($total, $listing->currency)->format($locale) }}</span>
                         </div>
                         <a href="{{ auth()->check() ? route('checkout.show', $listing->id) : route('login') }}" wire:navigate
-                           class="flex h-11 items-center justify-center gap-space-xs rounded-xl bg-secondary-container px-space-md text-title-md font-title-md font-bold text-on-secondary transition-colors hover:bg-secondary">
+                           class="flex h-11 items-center justify-center gap-space-xs rounded-xl bg-orange-brand-cta px-space-md text-[19px] leading-6 font-title-md font-bold text-on-secondary transition-colors hover:bg-secondary">
                             {{ __('event.choose') }}<span class="material-symbols-outlined text-[20px]">{{ $isRtl ? 'arrow_back' : 'arrow_forward' }}</span>
                         </a>
                     </div>

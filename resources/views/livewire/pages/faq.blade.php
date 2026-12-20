@@ -108,7 +108,7 @@
                 </div>
             </div>
             <div class="flex w-full shrink-0 flex-col gap-space-sm sm:flex-row md:w-auto">
-                <a href="{{ route('contact') }}" wire:navigate class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-secondary-container px-6 text-[15px] font-bold text-on-primary transition-all hover:bg-secondary active:scale-95 md:flex-initial">
+                <a href="{{ route('contact') }}" wire:navigate class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-orange-brand-cta px-6 text-[15px] font-bold text-on-primary transition-all hover:bg-secondary active:scale-95 md:flex-initial">
                     <span class="material-symbols-outlined text-[20px]">contact_support</span>{{ __('pages.faq.help_cta') }}
                 </a>
                 <a href="{{ route('contact') }}" wire:navigate class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-on-primary/15 px-6 text-[15px] font-bold text-on-primary transition-all hover:bg-on-primary/25 active:scale-95 md:flex-initial">

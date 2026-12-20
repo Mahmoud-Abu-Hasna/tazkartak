@@ -9,11 +9,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? config('app.name') }}</title>
-    {{-- Material Symbols — icon set used by the Stitch-generated screens. --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+    <meta name="description" content="{{ $description ?? __('seo.default') }}">
+    {{-- Material Symbols — self-hosted + preloaded; @font-face in resources/css/app.css. --}}
+    <link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+        document.documentElement.classList.add('ms-loading');
+        (function () {
+            function reveal() { document.documentElement.classList.remove('ms-loading'); }
+            if (document.fonts && document.fonts.load) {
+                document.fonts.load("24px 'Material Symbols Outlined'").then(reveal).catch(reveal);
+                setTimeout(reveal, 4000);
+            } else { reveal(); }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-surface font-sans text-on-surface antialiased">

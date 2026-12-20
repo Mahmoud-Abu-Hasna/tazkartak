@@ -41,6 +41,7 @@ class VerifyEmail extends Component
     public function render()
     {
         return view('livewire.auth.verify-email')
-            ->title(__('auth.verify.title').' — '.__('layout.brand'));
+            ->title(__('auth.verify.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.login')]);
     }
 }

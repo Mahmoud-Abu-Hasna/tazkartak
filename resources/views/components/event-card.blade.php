@@ -1,4 +1,4 @@
-@props(['event'])
+@props(['event', 'eager' => false])
 
 @php
     $locale = app()->getLocale();
@@ -12,7 +12,7 @@
     <div>
         <div class="relative aspect-[16/10] w-full overflow-hidden bg-surface-container">
             @if ($poster)
-                <img src="{{ $poster }}" alt="{{ $event->title }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 {{ $past ? 'grayscale' : '' }}">
+                <x-responsive-poster :event="$event" :eager="$eager" :alt="$event->title" sizes="(max-width:640px) 90vw, (max-width:1024px) 45vw, 360px" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 {{ $past ? 'grayscale' : '' }}" />
             @else
                 <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary-container to-primary {{ $past ? 'grayscale' : '' }}">
                     <span class="material-symbols-outlined text-[48px] text-secondary-container/80">{{ $icon }}</span>
@@ -41,7 +41,7 @@
         </div>
 
         <div class="p-space-md">
-            <div class="mb-1 flex items-center gap-1.5 text-label-sm font-label-sm font-semibold text-secondary-container">
+            <div class="mb-1 flex items-center gap-1.5 text-label-sm font-label-sm font-semibold text-orange-brand-text">
                 <span class="material-symbols-outlined text-[14px]">{{ $icon }}</span>
                 <span>{{ $event->category?->name }}</span>
             </div>

@@ -42,7 +42,7 @@
             <div class="flex flex-col gap-space-md">
                 <div class="flex items-center gap-space-sm">
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-container shadow-sm">
-                        <span class="material-symbols-outlined text-[24px] text-secondary-container">confirmation_number</span>
+                        <span class="material-symbols-outlined text-[24px] text-orange-brand-text">confirmation_number</span>
                     </div>
                     <span class="text-headline-sm font-headline-sm font-bold text-primary-container">{{ __('layout.brand') }}</span>
                 </div>
@@ -53,7 +53,7 @@
                         <span>{{ __('layout.footer.badge_cr') }}</span>
                     </div>
                     <div class="flex items-center gap-space-xs rounded-lg bg-surface-container-low p-2 text-label-sm font-label-sm text-on-surface-variant">
-                        <span class="material-symbols-outlined text-[16px] text-secondary-container">shield</span>
+                        <span class="material-symbols-outlined text-[16px] text-orange-brand-text">shield</span>
                         <span>{{ __('layout.footer.badge_license') }}</span>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                 <h3 class="text-title-md font-title-md font-bold text-primary-container">{{ __('layout.footer.col_support') }}</h3>
                 <p class="text-body-md font-body-md leading-relaxed text-on-surface-variant">{{ __('layout.footer.support_desc') }}</p>
                 <a href="tel:{{ preg_replace('/\s+/', '', __('layout.footer.support_phone')) }}" class="flex items-center gap-space-xs text-title-md font-title-md font-semibold text-primary-container transition-colors hover:text-secondary-container">
-                    <span class="material-symbols-outlined text-[20px] text-secondary-container">support_agent</span>
+                    <span class="material-symbols-outlined text-[20px] text-orange-brand-text">support_agent</span>
                     <span dir="ltr">{{ __('layout.footer.support_phone') }}</span>
                 </a>
                 <a href="mailto:{{ __('layout.footer.support_email') }}" class="flex items-center gap-space-xs text-body-md font-body-md font-medium text-primary-container transition-colors hover:text-secondary-container">

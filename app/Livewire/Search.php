@@ -103,6 +103,7 @@ class Search extends Component
             'cityOptions' => $cities->map(fn ($ci) => ['value' => $ci->id, 'label' => $ci->name])->values()->all(),
             'categoryOptions' => $categories->map(fn ($c) => ['value' => $c->slug, 'label' => $c->name])->values()->all(),
             'popular' => $context->visibleEvents()->upcoming()->limit(5)->pluck(app()->getLocale() === 'ar' ? 'title_ar' : 'title_en'),
-        ])->title(__('browse.search.title').' — '.__('layout.brand'));
+        ])->title(__('browse.search.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.search')]);
     }
 }

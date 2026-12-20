@@ -100,7 +100,7 @@
                             </div>
                         </figure>
                         <div class="flex items-center gap-space-sm">
-                            <button type="button" wire:click="saveVenue" class="inline-flex h-10 items-center gap-1 rounded-lg bg-secondary-container px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary">
+                            <button type="button" wire:click="saveVenue" class="inline-flex h-10 items-center gap-1 rounded-lg bg-orange-brand-cta px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary">
                                 <span class="material-symbols-outlined text-[18px]">save</span>{{ __('admin.places.save_venue') }}
                             </button>
                             <button type="button" wire:click="cancelVenueEdit" class="inline-flex h-10 items-center rounded-lg bg-surface-container px-space-md text-label-md font-label-md font-bold text-primary hover:bg-surface-container-high">

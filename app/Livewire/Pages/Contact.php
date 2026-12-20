@@ -71,6 +71,7 @@ class Contact extends Component
         return view('livewire.pages.contact', [
             'subjects' => __('pages.contact.subjects'),
             'country' => $country->current(),
-        ])->title(__('pages.contact.title').' — '.__('layout.brand'));
+        ])->title(__('pages.contact.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.contact')]);
     }
 }

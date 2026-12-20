@@ -390,6 +390,7 @@ class Index extends Component
             'cities' => $this->country_id
                 ? City::where('country_id', $this->country_id)->where('is_active', true)->orderBy('sort_order')->get()
                 : collect(),
-        ])->title(__('dashboard.title').' — '.__('layout.brand'));
+        ])->title(__('dashboard.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.dashboard')]);
     }
 }

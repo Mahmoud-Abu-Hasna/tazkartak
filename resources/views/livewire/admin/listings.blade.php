@@ -49,7 +49,7 @@
                                 </td>
                                 <td class="px-space-md py-3 text-on-surface-variant">{{ $listing->seller?->name }}</td>
                                 <td class="px-space-md py-3">
-                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-white" style="background: {{ $listing->sector?->color ?? '#241442' }}">{{ $listing->sector?->code }}</span>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-surface"><span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ $listing->sector?->color ?? '#241442' }}" aria-hidden="true"></span>{{ $listing->sector?->code }}</span>
                                     @if ($listing->is_adjacent && $listing->quantity > 1)
                                         <span class="ms-1 text-label-sm font-label-sm text-on-tertiary-fixed-variant">· {{ __('admin.listings.adjacent') }}</span>
                                     @endif

@@ -193,7 +193,7 @@
                                     </x-admin.pill>
                                     @unless ($isMe)
                                         @if ($canModerate)
-                                        <button wire:click="toggleStatus({{ $user->id }})" class="text-label-md font-label-md font-semibold text-secondary-container hover:underline">
+                                        <button wire:click="toggleStatus({{ $user->id }})" class="text-label-md font-label-md font-semibold text-orange-brand-text hover:underline">
                                             {{ $user->status === 'active' ? __('admin.users.block') : __('admin.users.unblock') }}
                                         </button>
                                         @endif
@@ -203,10 +203,10 @@
                             <td class="whitespace-nowrap px-space-md py-3 text-end">
                                 @can('manage-staff')
                                     @if ($user->is_admin && ($actorIsSuper || ! $user->hasRole(\App\Models\User::SUPER_ADMIN_ROLE)))
-                                        <button type="button" wire:click="edit({{ $user->id }})" class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-secondary-container hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                                        <button type="button" wire:click="edit({{ $user->id }})" class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-orange-brand-text hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>{{ __('admin.users.edit_staff') }}
                                         </button>
-                                        <button type="button" wire:click="startResetPassword({{ $user->id }})" class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-secondary-container hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
+                                        <button type="button" wire:click="startResetPassword({{ $user->id }})" class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label-md font-label-md font-semibold text-orange-brand-text hover:bg-secondary-fixed/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container">
                                             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock_reset</span>{{ __('admin.users.reset_password') }}
                                         </button>
                                     @endif

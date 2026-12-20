@@ -254,7 +254,7 @@
                             <dt class="text-body-md text-on-surface-variant">{{ __('admin.dashboard.'.$label) }}</dt>
                             <dd class="text-title-md font-title-md font-bold text-on-surface">
                                 @if ($route && $count > 0)
-                                    <a href="{{ route($route) }}" wire:navigate class="inline-flex items-center gap-space-xs text-secondary-container hover:underline focus-visible:outline-2 focus-visible:outline-primary-container">
+                                    <a href="{{ route($route) }}" wire:navigate class="inline-flex items-center gap-space-xs text-orange-brand-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-container">
                                         {{ $count }}
                                         <span class="material-symbols-outlined text-[18px] rtl:-scale-x-100" aria-hidden="true">arrow_forward</span>
                                     </a>

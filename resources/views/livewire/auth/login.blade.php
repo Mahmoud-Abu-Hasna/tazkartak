@@ -44,7 +44,7 @@
                 <div class="flex flex-col gap-space-xs">
                     <div class="flex items-center justify-between">
                         <label class="text-label-md font-label-md font-semibold text-on-surface" for="password">{{ __('auth.fields.password') }}</label>
-                        <a href="{{ route('password.request') }}" wire:navigate class="text-label-md font-label-md font-semibold text-secondary-container transition-colors hover:text-secondary">{{ __('auth.login.forgot') }}</a>
+                        <a href="{{ route('password.request') }}" wire:navigate class="text-label-md font-label-md font-semibold text-orange-brand-text transition-colors hover:text-secondary">{{ __('auth.login.forgot') }}</a>
                     </div>
                     <div class="relative flex items-center">
                         <input wire:model="password" id="password" :type="show ? 'text' : 'password'" autocomplete="current-password"
@@ -71,7 +71,7 @@
                 </div>
 
                 <button type="submit" wire:loading.attr="disabled" wire:target="authenticate"
-                        class="mt-space-xs flex h-13 w-full cursor-pointer items-center justify-center gap-space-sm rounded-xl bg-secondary-container px-space-lg py-3 text-title-md font-title-md font-bold text-on-secondary shadow-[0_8px_20px_rgba(254,107,0,0.28)] transition-all hover:bg-secondary hover:shadow-[0_12px_28px_rgba(254,107,0,0.38)] active:scale-[0.99] disabled:opacity-60">
+                        class="mt-space-xs flex h-13 w-full cursor-pointer items-center justify-center gap-space-sm rounded-xl bg-orange-brand-cta px-space-lg py-3 text-title-md font-title-md font-bold text-on-secondary shadow-[0_8px_20px_rgba(254,107,0,0.28)] transition-all hover:bg-secondary hover:shadow-[0_12px_28px_rgba(254,107,0,0.38)] active:scale-[0.99] disabled:opacity-60">
                     <span wire:loading.remove wire:target="authenticate">{{ __('auth.login.submit') }}</span>
                     <span wire:loading wire:target="authenticate">…</span>
                     <span class="material-symbols-outlined text-[20px] rtl:-scale-x-100" wire:loading.remove wire:target="authenticate">arrow_forward</span>

@@ -32,7 +32,7 @@
                     <input wire:model="newCity.name_en" dir="ltr" class="h-10 rounded-lg bg-surface-container-low px-3 text-start text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary-container @error('newCity.name_en') ring-2 ring-error @enderror">
                 </label>
                 <button type="button" wire:click="addCity" wire:loading.attr="disabled" wire:target="addCity"
-                        class="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-secondary-container px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary disabled:opacity-60">
+                        class="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-orange-brand-cta px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary disabled:opacity-60">
                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>{{ __('admin.geography.add_city') }}
                 </button>
             </div>

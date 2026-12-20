@@ -133,7 +133,7 @@
                     <div class="flex items-center justify-between">
                         <span class="text-label-md font-label-md font-medium text-on-surface-variant">{{ __('auth.register.strength') }}</span>
                         <span class="text-label-md font-label-md font-bold"
-                              :class="{ 'text-outline': score===0, 'text-error': score===1, 'text-secondary-container': score===2, 'text-on-tertiary-fixed-variant': score===3, 'text-on-tertiary-container': score>=4 }"
+                              :class="{ 'text-on-surface-variant': score===0, 'text-error': score===1, 'text-orange-brand-text': score===2, 'text-on-tertiary-fixed-variant': score===3, 'text-emerald-brand-text': score>=4 }"
                               x-text="score===0 ? '{{ __('auth.register.strength_none') }}' : (score===1 ? '{{ __('auth.register.strength_weak') }}' : (score===2 ? '{{ __('auth.register.strength_medium') }}' : (score===3 ? '{{ __('auth.register.strength_good') }}' : '{{ __('auth.register.strength_excellent') }}')))">{{ __('auth.register.strength_none') }}</span>
                     </div>
                     <div class="grid h-1.5 w-full grid-cols-4 gap-1.5 overflow-hidden rounded-full bg-surface-variant">
@@ -143,13 +143,13 @@
                         </template>
                     </div>
                     <div class="flex flex-wrap items-center gap-x-space-md gap-y-1 pt-1 text-label-sm font-label-sm">
-                        <span class="flex items-center gap-1" :class="len ? 'text-on-tertiary-fixed-variant font-semibold' : 'text-outline'">
+                        <span class="flex items-center gap-1" :class="len ? 'text-on-tertiary-fixed-variant font-semibold' : 'text-on-surface-variant'">
                             <span class="material-symbols-outlined text-[14px]" x-text="len ? 'check_circle' : 'radio_button_unchecked'">radio_button_unchecked</span>{{ __('auth.register.rule_len') }}
                         </span>
-                        <span class="flex items-center gap-1" :class="mix ? 'text-on-tertiary-fixed-variant font-semibold' : 'text-outline'">
+                        <span class="flex items-center gap-1" :class="mix ? 'text-on-tertiary-fixed-variant font-semibold' : 'text-on-surface-variant'">
                             <span class="material-symbols-outlined text-[14px]" x-text="mix ? 'check_circle' : 'radio_button_unchecked'">radio_button_unchecked</span>{{ __('auth.register.rule_mix') }}
                         </span>
-                        <span class="flex items-center gap-1" :class="special ? 'text-on-tertiary-fixed-variant font-semibold' : 'text-outline'">
+                        <span class="flex items-center gap-1" :class="special ? 'text-on-tertiary-fixed-variant font-semibold' : 'text-on-surface-variant'">
                             <span class="material-symbols-outlined text-[14px]" x-text="special ? 'check_circle' : 'radio_button_unchecked'">radio_button_unchecked</span>{{ __('auth.register.rule_special') }}
                         </span>
                     </div>
@@ -161,10 +161,10 @@
                         <x-form.checkbox wire:model="agree" wrapperClass="mt-1" />
                         <span class="text-body-md font-body-md leading-normal text-on-surface">
                             {{ __('auth.register.terms_prefix') }}
-                            <a href="#" class="font-semibold text-secondary-container hover:underline">{{ __('auth.register.terms_link') }}</a>،
-                            <a href="#" class="font-semibold text-secondary-container hover:underline">{{ __('auth.register.privacy_link') }}</a>
+                            <a href="#" class="font-semibold text-orange-brand-text hover:underline">{{ __('auth.register.terms_link') }}</a>،
+                            <a href="#" class="font-semibold text-orange-brand-text hover:underline">{{ __('auth.register.privacy_link') }}</a>
                             {{ __('auth.register.terms_join') }}
-                            <a href="#" class="font-semibold text-secondary-container hover:underline">{{ __('auth.register.guarantee_link') }}</a>.
+                            <a href="#" class="font-semibold text-orange-brand-text hover:underline">{{ __('auth.register.guarantee_link') }}</a>.
                         </span>
                     </label>
                     @error('agree') <p class="text-label-sm font-label-sm text-error">{{ $message }}</p> @enderror
@@ -184,7 +184,7 @@
                 </div>
 
                 <button type="submit" wire:loading.attr="disabled" wire:target="register"
-                        class="mt-space-xs flex h-14 w-full items-center justify-center gap-space-sm rounded-xl bg-secondary-container text-title-md font-title-md font-bold text-on-secondary shadow-md transition-all hover:bg-secondary active:scale-[0.98] disabled:opacity-60">
+                        class="mt-space-xs flex h-14 w-full items-center justify-center gap-space-sm rounded-xl bg-orange-brand-cta text-title-md font-title-md font-bold text-on-secondary shadow-md transition-all hover:bg-secondary active:scale-[0.98] disabled:opacity-60">
                     <span wire:loading.remove wire:target="register">{{ __('auth.register.submit') }}</span>
                     <span wire:loading wire:target="register">…</span>
                     <span class="material-symbols-outlined text-[22px] rtl:-scale-x-100" wire:loading.remove wire:target="register">arrow_forward</span>
@@ -193,7 +193,7 @@
 
             <div class="flex items-center justify-center gap-space-xs rounded-xl bg-surface-container-low/50 py-space-sm text-center">
                 <span class="text-body-md font-body-md text-on-surface-variant">{{ __('auth.register.have_account') }}</span>
-                <a href="{{ route('login') }}" wire:navigate class="inline-flex items-center gap-0.5 text-title-md font-title-md font-bold text-secondary-container hover:underline">
+                <a href="{{ route('login') }}" wire:navigate class="inline-flex items-center gap-0.5 text-title-md font-title-md font-bold text-orange-brand-text hover:underline">
                     <span>{{ __('auth.register.login_link') }}</span>
                     <span class="material-symbols-outlined text-[18px] rtl:-scale-x-100">chevron_right</span>
                 </a>

@@ -18,7 +18,7 @@
 
             <div class="mt-space-lg flex flex-col gap-space-sm">
                 <button wire:click="sendVerification" wire:loading.attr="disabled" wire:target="sendVerification"
-                        class="flex h-12 w-full items-center justify-center gap-space-sm rounded-xl bg-secondary-container text-title-md font-title-md font-bold text-on-secondary shadow-sm transition-all hover:bg-secondary active:scale-[0.99] disabled:opacity-60">
+                        class="flex h-12 w-full items-center justify-center gap-space-sm rounded-xl bg-orange-brand-cta text-title-md font-title-md font-bold text-on-secondary shadow-sm transition-all hover:bg-secondary active:scale-[0.99] disabled:opacity-60">
                     <span class="material-symbols-outlined text-[20px]">send</span>
                     {{ __('auth.verify.resend') }}
                 </button>

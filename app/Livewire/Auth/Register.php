@@ -63,6 +63,7 @@ class Register extends Component
     public function render()
     {
         return view('livewire.auth.register')
-            ->title(__('auth.register.title').' — '.__('layout.brand'));
+            ->title(__('auth.register.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.register')]);
     }
 }

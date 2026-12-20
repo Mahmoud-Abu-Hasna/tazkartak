@@ -77,6 +77,7 @@ class Login extends Component
     public function render()
     {
         return view('livewire.auth.login')
-            ->title(__('auth.login.title').' — '.__('layout.brand'));
+            ->title(__('auth.login.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.login')]);
     }
 }

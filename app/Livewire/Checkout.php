@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\User;
 use App\Services\Checkout\OrderService;
+use App\Services\Images\ImageOptimizer;
 use App\Services\Payments\PaymentGateway;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -200,7 +201,22 @@ class Checkout extends Component
                 'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             ]);
 
-        $path = $this->proof ? $this->proof->store('order-'.$this->order->id, 'payment_proofs') : null;
+        $path = null;
+        if ($this->proof) {
+            $dir = 'order-'.$this->order->id;
+            try {
+                // WebP when the server supports it, else the lightest JPG. Financial evidence: q>=85, no
+                // responsive widths, only absurdly large uploads are capped. (A future admin poster upload
+                // would call this same service with 'widths' => ImageOptimizer::DEFAULT_WIDTHS.)
+                $path = app(ImageOptimizer::class)->storeOptimized($this->proof, 'payment_proofs', $dir, [
+                    'quality' => 90,
+                    'max_width' => 2400,
+                ])['path'];
+            } catch (\RuntimeException $e) {
+                // Unreadable by GD: keep the original bytes rather than losing the evidence.
+                $path = $this->proof->store($dir, 'payment_proofs');
+            }
+        }
 
         try {
             DB::transaction(function () use ($method, $isBank, $path) {
@@ -348,6 +364,7 @@ class Checkout extends Component
             'selected' => $selected,
             'manualConfig' => $manualConfig,
             'whatsappUrl' => $selected?->code === 'whatsapp' ? $this->whatsappUrl($manualConfig) : null,
-        ])->title(__('checkout.title').' — '.__('layout.brand'));
+        ])->title(__('checkout.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.checkout')]);
     }
 }

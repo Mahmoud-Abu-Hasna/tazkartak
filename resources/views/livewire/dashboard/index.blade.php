@@ -45,7 +45,7 @@
                 @if (session('verify_status'))
                     <span class="text-label-md font-label-md font-bold text-on-tertiary-fixed-variant">{{ session('verify_status') }}</span>
                 @else
-                    <button wire:click="resendVerification" class="rounded-xl bg-secondary-container px-space-md py-2 text-label-md font-label-md font-bold text-on-secondary transition-colors hover:bg-secondary">
+                    <button wire:click="resendVerification" class="rounded-xl bg-orange-brand-cta px-space-md py-2 text-label-md font-label-md font-bold text-on-secondary transition-colors hover:bg-secondary">
                         {{ __('dashboard.verify_banner.resend') }}
                     </button>
                 @endif
@@ -82,7 +82,7 @@
             </div>
         </div>
         @if ($user->is_seller)
-            <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs self-start rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary shadow-sm transition-transform hover:bg-secondary active:scale-95 lg:self-auto">
+            <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs self-start rounded-xl bg-orange-brand-cta px-space-lg text-title-md font-title-md text-on-secondary shadow-sm transition-transform hover:bg-secondary active:scale-95 lg:self-auto">
                 <span class="material-symbols-outlined text-[20px]">add</span>
                 <span>{{ __('dashboard.listings.new') }}</span>
             </a>
@@ -122,7 +122,7 @@
                 <span class="material-symbols-outlined text-[20px]">{{ $icon }}</span>
                 <span>{{ __("dashboard.tabs.$key") }}</span>
                 @if ($count)
-                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-secondary-container text-label-sm font-label-sm text-on-secondary">{{ $count }}</span>
+                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-secondary-fixed text-label-sm font-label-sm text-on-secondary-fixed-variant">{{ $count }}</span>
                 @endif
             </button>
         @endforeach
@@ -165,7 +165,7 @@
                     @foreach ($order->items as $it)
                         <div class="flex flex-wrap items-center gap-space-sm rounded-xl bg-surface-container-low p-space-sm">
                             @if ($it->listing?->sector)
-                                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-label-sm font-label-sm font-bold text-white" style="background: {{ $it->listing->sector->color }}">{{ $it->listing->sector->code }}</span>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-2.5 py-1 text-label-sm font-label-sm font-bold text-on-surface"><span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ $it->listing->sector->color }}" aria-hidden="true"></span>{{ $it->listing->sector->code }}</span>
                             @endif
                             <span class="text-body-md font-body-md font-semibold text-on-surface">{{ $it->listing?->event?->matchTitle }}</span>
                             <span class="text-label-sm font-label-sm text-on-surface-variant">{{ $it->listing?->event?->venue?->name }} · {{ $it->listing?->event?->starts_at?->locale($locale)->isoFormat('D MMM YYYY') }}</span>
@@ -293,7 +293,7 @@
                         </div>
                         <div class="text-end">
                             <span class="block text-label-sm font-label-sm text-outline">{{ __('dashboard.orders.total') }}</span>
-                            <span class="text-headline-sm font-headline-sm text-secondary-container">{{ $listing->price()->format($locale) }}</span>
+                            <span class="text-headline-sm font-headline-sm text-orange-brand-text">{{ $listing->price()->format($locale) }}</span>
                         </div>
                     </div>
                     @if (in_array($listing->id, $withdrawableIds, true))
@@ -320,7 +320,7 @@
                         <span class="material-symbols-outlined text-[32px]">sell</span>
                     </div>
                     <p class="max-w-md text-body-md font-body-md text-on-surface-variant">{{ __('dashboard.listings.empty') }}</p>
-                    <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary transition-colors hover:bg-secondary">
+                    <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs rounded-xl bg-orange-brand-cta px-space-lg text-title-md font-title-md text-on-secondary transition-colors hover:bg-secondary">
                         <span class="material-symbols-outlined text-[20px]">add_circle</span>{{ __('dashboard.listings.new') }}
                     </a>
                 </div>
@@ -388,7 +388,7 @@
                         <span class="material-symbols-outlined text-[32px]" aria-hidden="true">payments</span>
                     </div>
                     <p class="max-w-md text-body-md font-body-md text-on-surface-variant">{{ __('dashboard.earnings.empty') }}</p>
-                    <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md text-on-secondary transition-colors hover:bg-secondary">
+                    <a href="{{ route('sell') }}" wire:navigate class="flex h-11 items-center gap-space-xs rounded-xl bg-orange-brand-cta px-space-lg text-title-md font-title-md text-on-secondary transition-colors hover:bg-secondary">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>{{ __('dashboard.listings.new') }}
                     </a>
                 </div>

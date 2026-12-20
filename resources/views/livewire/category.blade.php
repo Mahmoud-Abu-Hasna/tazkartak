@@ -145,9 +145,9 @@
         <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($events as $event)
                 @if ($event->team_a_en && $event->team_b_en)
-                    <x-match-card :event="$event" :past="$date === 'past'" />
+                    <x-match-card :event="$event" :past="$date === 'past'" :eager="$loop->first" />
                 @else
-                    <x-event-card :event="$event" />
+                    <x-event-card :event="$event" :eager="$loop->first" />
                 @endif
             @endforeach
         </div>
@@ -192,7 +192,7 @@
         @foreach ([['verified_user', 'trust1'], ['payments', 'trust2'], ['support_agent', 'trust3']] as [$ti, $tk])
             <div class="flex flex-col gap-space-xs rounded-2xl border border-surface-variant/40 bg-surface-container-lowest p-space-md">
                 <h3 class="flex items-center gap-1.5 text-title-md font-title-md font-bold text-primary-container">
-                    <span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim" style="font-variation-settings:'FILL' 1;">{{ $ti }}</span>{{ __("browse.home.{$tk}_t") }}
+                    <span class="material-symbols-outlined text-[20px] text-emerald-brand-text" style="font-variation-settings:'FILL' 1;">{{ $ti }}</span>{{ __("browse.home.{$tk}_t") }}
                 </h3>
                 <p class="text-body-md font-body-md text-on-surface-variant">{{ __("browse.home.{$tk}_d") }}</p>
             </div>

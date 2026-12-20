@@ -17,7 +17,9 @@
                 <a href="{{ route('events.show', $hero->slug) }}" wire:navigate
                    class="group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl bg-primary p-space-lg shadow-xl sm:p-space-xl lg:col-span-8">
                     @if ($hero->posterUrl())
-                        <img src="{{ $hero->posterUrl() }}" alt="{{ $hero->title }}" class="absolute inset-0 h-full w-full scale-105 object-cover opacity-40 mix-blend-luminosity transition-transform duration-700 group-hover:scale-100">
+                        <x-responsive-poster :event="$hero" :alt="$hero->title" eager
+                            sizes="(max-width:1024px) 100vw, 800px"
+                            class="absolute inset-0 h-full w-full scale-105 object-cover opacity-40 mix-blend-luminosity transition-transform duration-700 group-hover:scale-100" />
                     @endif
                     <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/80 to-transparent"></div>
 
@@ -41,7 +43,7 @@
                             <p class="mb-space-md line-clamp-2 max-w-xl text-body-lg font-body-lg leading-relaxed text-primary-fixed">{{ $hero->description }}</p>
                         @endif
                         <div class="flex flex-wrap items-center gap-space-md">
-                            <span class="inline-flex h-12 items-center gap-2.5 rounded-xl bg-secondary-container px-7 text-body-lg font-title-md font-bold text-on-secondary shadow-lg transition-all group-hover:bg-secondary">
+                            <span class="inline-flex h-12 items-center gap-2.5 rounded-xl bg-orange-brand-cta px-7 text-[19px] leading-6 font-title-md font-bold text-on-secondary shadow-lg transition-all group-hover:bg-secondary">
                                 <span class="material-symbols-outlined text-[22px]">confirmation_number</span>{{ __('browse.home.hero_book') }}
                             </span>
                             <span class="inline-flex items-center gap-3 rounded-xl bg-primary-container/70 px-4 py-2.5 text-on-primary backdrop-blur-md">
@@ -70,7 +72,9 @@
 
                         <div class="relative my-space-xs h-44 overflow-hidden rounded-2xl bg-primary-container">
                             @if ($spotlight->posterUrl())
-                                <img src="{{ $spotlight->posterUrl() }}" alt="{{ $spotlight->title }}" class="absolute inset-0 h-full w-full object-cover">
+                                <x-responsive-poster :event="$spotlight" :alt="$spotlight->title"
+                                    sizes="(max-width:1024px) 100vw, 400px"
+                                    class="absolute inset-0 h-full w-full object-cover" />
                             @endif
                             <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent"></div>
                             <div class="absolute inset-x-3 bottom-3 flex items-center justify-between text-on-primary">
@@ -83,7 +87,7 @@
                                 @else
                                     <span class="line-clamp-1 text-title-md font-title-md font-bold">{{ $spotlight->title }}</span>
                                 @endif
-                                <span class="rounded bg-secondary-container px-2 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary">{{ $spotlight->starts_at?->locale($locale)->isoFormat('ddd') }}</span>
+                                <span class="rounded bg-secondary-fixed px-2 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary-fixed-variant">{{ $spotlight->starts_at?->locale($locale)->isoFormat('ddd') }}</span>
                             </div>
                         </div>
 
@@ -96,7 +100,7 @@
                                     <span class="block text-label-sm font-label-sm text-on-surface-variant">{{ __('browse.from') }}</span>
                                     <span class="text-headline-sm font-headline-sm font-bold text-primary">{{ $spotlight->priceFrom()?->format($locale) ?? __('browse.price_tba') }}</span>
                                 </div>
-                                <span class="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-2.5 py-1 text-label-md font-label-md font-bold text-on-tertiary-container">
+                                <span class="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-2.5 py-1 text-label-md font-label-md font-bold text-emerald-brand-text">
                                     <span class="material-symbols-outlined text-[16px]">bolt</span>{{ __('browse.home.spotlight_instant') }}
                                 </span>
                             </div>
@@ -116,7 +120,7 @@
                     </span>
                     <h1 class="text-display-hero-mobile font-display-hero-mobile font-bold leading-tight sm:text-display-hero sm:font-display-hero">{{ __('browse.home.hero_title') }}</h1>
                     <p class="max-w-xl text-body-lg font-body-lg text-surface-variant">{{ __('browse.home.hero_subtitle') }}</p>
-                    <a href="{{ route('search') }}" wire:navigate class="mt-space-xs flex h-12 w-fit items-center gap-space-xs rounded-xl bg-secondary-container px-space-lg text-title-md font-title-md font-bold text-on-secondary shadow-md transition-all hover:bg-secondary">
+                    <a href="{{ route('search') }}" wire:navigate class="mt-space-xs flex h-12 w-fit items-center gap-space-xs rounded-xl bg-orange-brand-cta px-space-lg text-[19px] leading-6 font-title-md font-bold text-on-secondary shadow-md transition-all hover:bg-secondary">
                         <span class="material-symbols-outlined text-[20px]">explore</span>{{ __('browse.home.browse_cta') }}
                     </a>
                 </div>
@@ -177,7 +181,7 @@
                 <div>
                     <div class="mb-1 flex items-center gap-2">
                         <span class="h-2.5 w-2.5 rounded-full bg-secondary-container"></span>
-                        <span class="text-label-md font-label-md font-bold text-secondary-container">{{ __('browse.home.top_eyebrow') }}</span>
+                        <span class="text-label-md font-label-md font-bold text-orange-brand-text">{{ __('browse.home.top_eyebrow') }}</span>
                     </div>
                     <h2 class="text-headline-lg-mobile font-headline-lg-mobile font-bold text-primary sm:text-headline-lg sm:font-headline-lg">{{ __('browse.home.top_title') }}</h2>
                 </div>
@@ -206,7 +210,7 @@
                         <p class="text-body-md font-body-md text-on-surface-variant">{{ __('browse.home.league_subtitle') }}</p>
                     </div>
                 </div>
-                <span class="inline-flex w-fit items-center gap-1 rounded-lg bg-surface-container-lowest px-3 py-1.5 text-label-md font-label-md font-bold text-on-tertiary-container shadow-sm">
+                <span class="inline-flex w-fit items-center gap-1 rounded-lg bg-surface-container-lowest px-3 py-1.5 text-label-md font-label-md font-bold text-emerald-brand-text shadow-sm">
                     <span class="material-symbols-outlined text-[18px]">verified_user</span>{{ __('browse.home.league_guarantee') }}
                 </span>
             </div>
@@ -219,7 +223,7 @@
                                 <span class="flex h-11 w-11 items-center justify-center rounded-full bg-surface-container text-label-md font-label-md font-bold text-primary shadow-inner">{{ \Illuminate\Support\Str::of($match->team_a_en)->after('Al ')->substr(0, 3)->upper() }}</span>
                             </div>
                             <div class="flex flex-col items-center rounded-xl bg-surface-container-low px-3 py-1">
-                                <span class="text-headline-sm font-headline-sm font-bold text-secondary-container">{{ __('browse.home.vs') }}</span>
+                                <span class="text-headline-sm font-headline-sm font-bold text-orange-brand-text">{{ __('browse.home.vs') }}</span>
                                 <span class="text-label-sm font-label-sm font-semibold text-on-surface-variant">{{ __('browse.home.league_round') }}</span>
                             </div>
                             <div class="flex flex-1 items-center justify-start gap-3">
@@ -256,7 +260,7 @@
             <div class="mb-space-lg flex flex-col justify-between gap-space-md md:flex-row md:items-end">
                 <div>
                     <div class="mb-1 flex items-center gap-2 text-label-md font-label-md text-on-surface-variant">
-                        <span class="material-symbols-outlined text-[18px] text-secondary-container">near_me</span>
+                        <span class="material-symbols-outlined text-[18px] text-orange-brand-text">near_me</span>
                         @if ($cityId && $cities->firstWhere('id', $cityId))
                             {{ __('browse.home.local_eyebrow', ['city' => $cities->firstWhere('id', $cityId)->name]) }}
                         @else
@@ -271,16 +275,18 @@
                     <div class="flex flex-col overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm transition-all hover:shadow-lg">
                         <div class="relative h-52 bg-primary-container">
                             @if ($event->posterUrl())
-                                <img src="{{ $event->posterUrl() }}" alt="{{ $event->title }}" class="absolute inset-0 h-full w-full object-cover">
+                                <x-responsive-poster :event="$event" :alt="$event->title"
+                                    sizes="(max-width:768px) 100vw, 360px"
+                                    class="absolute inset-0 h-full w-full object-cover" />
                             @endif
                             <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent"></div>
                             <span class="absolute top-3 {{ $isRtl ? 'right-3' : 'left-3' }} inline-flex items-center gap-1 rounded-lg bg-surface-container-lowest/90 px-2.5 py-1 text-label-md font-label-md font-bold text-primary backdrop-blur-md">
-                                <span class="material-symbols-outlined text-[16px] text-secondary-container">calendar_today</span>{{ $event->starts_at?->locale($locale)->isoFormat('D MMM') }}
+                                <span class="material-symbols-outlined text-[16px] text-orange-brand-text">calendar_today</span>{{ $event->starts_at?->locale($locale)->isoFormat('D MMM') }}
                             </span>
                             <span class="absolute bottom-3 {{ $isRtl ? 'right-3' : 'left-3' }} rounded bg-primary-container/80 px-2 py-0.5 text-label-md font-label-md text-on-primary">{{ $event->venue?->name }} • {{ $event->venue?->city?->name }}</span>
                         </div>
                         <div class="flex flex-1 flex-col p-space-md">
-                            <span class="mb-1 text-label-sm font-label-sm font-bold text-secondary-container">{{ $event->category?->name }}</span>
+                            <span class="mb-1 text-label-sm font-label-sm font-bold text-orange-brand-text">{{ $event->category?->name }}</span>
                             <h3 class="mb-2 line-clamp-1 text-title-md font-title-md font-bold text-on-surface">{{ $event->title }}</h3>
                             @if ($event->description)
                                 <p class="mb-4 line-clamp-2 text-body-md font-body-md text-on-surface-variant">{{ $event->description }}</p>
@@ -302,16 +308,16 @@
     {{-- ══ How it works + guarantee ══════════════════════════════════════ --}}
     <section class="-mx-margin-mobile bg-surface-container-low px-margin-mobile py-space-xl md:-mx-margin md:px-margin">
         <div class="mx-auto mb-space-xl max-w-2xl text-center">
-            <span class="rounded-full bg-secondary-fixed px-3 py-1 text-label-md font-label-md font-bold text-secondary-container">{{ __('browse.home.how_badge') }}</span>
+            <span class="rounded-full bg-secondary-fixed px-3 py-1 text-label-md font-label-md font-bold text-orange-brand-text">{{ __('browse.home.how_badge') }}</span>
             <h2 class="mt-2 text-headline-lg-mobile font-headline-lg-mobile font-bold text-primary sm:text-headline-lg sm:font-headline-lg">{{ __('browse.home.how_title') }}</h2>
             <p class="mt-1 text-body-lg font-body-lg text-on-surface-variant">{{ __('browse.home.how_subtitle') }}</p>
         </div>
         <div class="grid grid-cols-1 gap-space-lg md:grid-cols-2 lg:grid-cols-4">
             @php($steps = [
-                ['n' => '1', 'icon' => 'verified', 'bg' => 'bg-primary text-on-primary', 'tag' => 'text-on-tertiary-container'],
-                ['n' => '2', 'icon' => 'map', 'bg' => 'bg-secondary-container text-on-secondary', 'tag' => 'text-secondary-container'],
-                ['n' => '3', 'icon' => 'lock', 'bg' => 'bg-primary text-on-primary', 'tag' => 'text-on-tertiary-container'],
-                ['n' => '4', 'icon' => 'confirmation_number', 'bg' => 'bg-primary text-on-primary', 'tag' => 'text-on-tertiary-container'],
+                ['n' => '1', 'icon' => 'verified', 'bg' => 'bg-primary text-on-primary', 'tag' => 'text-emerald-brand-text'],
+                ['n' => '2', 'icon' => 'map', 'bg' => 'bg-orange-brand-cta text-on-secondary', 'tag' => 'text-orange-brand-text'],
+                ['n' => '3', 'icon' => 'lock', 'bg' => 'bg-primary text-on-primary', 'tag' => 'text-emerald-brand-text'],
+                ['n' => '4', 'icon' => 'confirmation_number', 'bg' => 'bg-primary text-on-primary', 'tag' => 'text-emerald-brand-text'],
             ])
             @foreach ($steps as $s)
                 <div class="flex flex-col justify-between rounded-2xl bg-surface-container-lowest p-space-lg shadow-sm">

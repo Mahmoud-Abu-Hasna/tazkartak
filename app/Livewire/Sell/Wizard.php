@@ -145,6 +145,7 @@ class Wizard extends Component
         return view('livewire.sell.wizard', [
             'events' => Event::published()->upcoming()->with('country')->orderBy('starts_at')->get(),
             'event' => $this->selectedEvent(),
-        ])->title(__('sell.title').' — '.__('layout.brand'));
+        ])->title(__('sell.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.sell')]);
     }
 }

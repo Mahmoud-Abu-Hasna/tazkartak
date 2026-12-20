@@ -21,7 +21,7 @@
         @if ($popular->isNotEmpty())
             <div class="mt-space-md flex flex-wrap items-center gap-2 border-t border-surface-variant/30 pt-space-sm">
                 <span class="flex items-center gap-1.5 text-label-md font-label-md font-bold text-on-surface-variant">
-                    <span class="material-symbols-outlined text-[18px] text-secondary-container">trending_up</span>{{ __('browse.search.popular') }}:
+                    <span class="material-symbols-outlined text-[18px] text-orange-brand-text">trending_up</span>{{ __('browse.search.popular') }}:
                 </span>
                 @foreach ($popular as $p)
                     <button type="button" wire:click="$set('q', @js($p))" class="rounded-full bg-surface-container px-3 py-1.5 text-label-md font-label-md text-on-surface transition-all hover:bg-primary-container hover:text-on-primary">{{ $p }}</button>
@@ -100,7 +100,7 @@
         @if ($results->isNotEmpty())
             <div class="flex flex-col gap-space-md">
                 @foreach ($results as $event)
-                    <x-event-row :event="$event" />
+                    <x-event-row :event="$event" :eager="$loop->first" />
                 @endforeach
             </div>
         @else
@@ -110,7 +110,7 @@
                     <div class="flex h-20 w-20 items-center justify-center rounded-full bg-primary-container/10 text-primary-container">
                         <span class="material-symbols-outlined text-[44px]">search_off</span>
                     </div>
-                    <div class="absolute -bottom-1 {{ $isRtl ? '-left-1' : '-right-1' }} flex h-8 w-8 items-center justify-center rounded-full bg-secondary-container text-on-secondary shadow-md">
+                    <div class="absolute -bottom-1 {{ $isRtl ? '-left-1' : '-right-1' }} flex h-8 w-8 items-center justify-center rounded-full bg-orange-brand-cta text-on-secondary shadow-md">
                         <span class="material-symbols-outlined text-[18px]">priority_high</span>
                     </div>
                 </div>

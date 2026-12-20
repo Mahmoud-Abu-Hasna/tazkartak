@@ -5,9 +5,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? __('admin.title') }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+    <meta name="description" content="{{ $description ?? __('seo.admin') }}">
+    <meta name="robots" content="noindex,nofollow">
+    {{-- Material Symbols — self-hosted + preloaded; @font-face in resources/css/app.css. --}}
+    <link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+        document.documentElement.classList.add('ms-loading');
+        (function () {
+            function reveal() { document.documentElement.classList.remove('ms-loading'); }
+            if (document.fonts && document.fonts.load) {
+                document.fonts.load("24px 'Material Symbols Outlined'").then(reveal).catch(reveal);
+                setTimeout(reveal, 4000);
+            } else { reveal(); }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-surface-container-low font-sans text-on-surface antialiased">
@@ -61,7 +72,7 @@
                     @php($visible = array_filter($groupItems, fn ($i) => Route::has($i[0]) && auth()->user()->can($i[3] ?? '')))
                     @continue(empty($visible))
                     <div>
-                        <p class="mb-space-xs px-space-md text-label-sm font-label-sm font-bold uppercase tracking-wider text-on-surface-variant/70">{{ __('admin.'.$groupKey) }}</p>
+                        <p class="mb-space-xs px-space-md text-label-sm font-label-sm font-bold uppercase tracking-wider text-on-surface-variant">{{ __('admin.'.$groupKey) }}</p>
                         <ul class="flex flex-col gap-1">
                             @foreach ($visible as $navItem)
                                 @php([$route, $icon, $key] = $navItem)
@@ -109,9 +120,10 @@
                 <a href="{{ route('locale.switch', $locale === 'ar' ? 'en' : 'ar') }}" class="rounded-xl px-3 py-2 text-label-md font-label-md font-bold text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface">{{ $locale === 'ar' ? 'EN' : 'ع' }}</a>
 
                 <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
-                    <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="menu" aria-label="{{ __('admin.account_menu') }}"
+                    <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="menu"
                             class="flex items-center gap-space-sm rounded-xl bg-surface-container py-1 ps-1 pe-3 transition-colors hover:bg-surface-container-high">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container text-label-md font-label-md font-bold uppercase text-on-primary">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+                        <span class="sr-only">{{ __('admin.account_menu') }}</span>
+                        <span aria-hidden="true" class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-container text-label-md font-label-md font-bold uppercase text-on-primary">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
                         <span class="hidden max-w-[10rem] truncate text-label-md font-label-md font-semibold text-on-surface sm:inline">{{ auth()->user()->name }}</span>
                         <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant transition-transform" :class="open && 'rotate-180'">expand_more</span>
                     </button>

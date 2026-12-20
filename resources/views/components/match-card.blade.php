@@ -1,4 +1,4 @@
-@props(['event', 'past' => false])
+@props(['event', 'past' => false, 'eager' => false])
 
 @php
     use Illuminate\Support\Str;
@@ -14,7 +14,7 @@
     {{-- Poster + overlay --}}
     <div class="relative h-36 w-full overflow-hidden bg-primary-container">
         @if ($poster)
-            <img src="{{ $poster }}" alt="{{ $e->matchTitle }}" loading="lazy" class="h-full w-full object-cover">
+            <x-responsive-poster :event="$e" :eager="$eager" :alt="$e->matchTitle" sizes="(max-width:640px) 90vw, (max-width:1024px) 45vw, 360px" class="h-full w-full object-cover" />
         @endif
         <div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/30 to-transparent"></div>
         <span class="absolute top-2 start-2 inline-flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-0.5 text-label-sm font-label-sm font-semibold text-on-surface">
@@ -25,7 +25,7 @@
                 {{ __('browse.category.ended') }}
             </span>
         @elseif ($e->is_derby)
-            <span class="absolute top-2 end-2 inline-flex items-center gap-1 rounded-full bg-secondary-container px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary">
+            <span class="absolute top-2 end-2 inline-flex items-center gap-1 rounded-full bg-secondary-fixed px-2.5 py-0.5 text-label-sm font-label-sm font-bold text-on-secondary-fixed-variant">
                 <span class="material-symbols-outlined text-[14px]">local_fire_department</span>{{ __('browse.category.chip_derby') }}
             </span>
         @endif
@@ -69,7 +69,7 @@
                     <span class="text-title-md font-title-md font-bold text-primary-container">{{ $priceFrom?->format($locale) ?? __('browse.price_tba') }}</span>
                 </div>
                 <a href="{{ route('events.show', $e->slug) }}" wire:navigate
-                   class="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-secondary-container px-space-md text-label-md font-label-md font-bold text-on-secondary transition-colors hover:bg-secondary">
+                   class="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-brand-cta px-space-md text-[19px] leading-6 font-label-md font-bold text-on-secondary transition-colors hover:bg-secondary">
                     {{ __('browse.home.local_book') }}<span class="material-symbols-outlined text-[18px]">{{ $locale === 'ar' ? 'arrow_back' : 'arrow_forward' }}</span>
                 </a>
             </div>

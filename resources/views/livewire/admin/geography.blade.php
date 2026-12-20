@@ -24,7 +24,7 @@
         <x-slot:actions>
             @can('manage-geography')
             <button type="button" wire:click="createCountry"
-                    class="inline-flex h-11 items-center gap-1 rounded-xl bg-secondary-container px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2">
+                    class="inline-flex h-11 items-center gap-1 rounded-xl bg-orange-brand-cta px-space-md text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-container focus-visible:ring-offset-2">
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>{{ __('admin.geography.add_country') }}
             </button>
             @endcan

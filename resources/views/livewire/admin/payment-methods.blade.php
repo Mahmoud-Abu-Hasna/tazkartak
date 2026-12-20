@@ -116,7 +116,7 @@
                         </div>
                         @can('manage-payment-methods')
                         <button type="button" wire:click="saveConfig({{ $country->id }}, {{ $m->id }})" wire:loading.attr="disabled" wire:target="saveConfig({{ $country->id }}, {{ $m->id }})"
-                                class="inline-flex h-11 items-center gap-1 self-start rounded-xl bg-secondary-container px-space-lg text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary disabled:opacity-60">
+                                class="inline-flex h-11 items-center gap-1 self-start rounded-xl bg-orange-brand-cta px-space-lg text-label-md font-label-md font-bold text-on-secondary hover:bg-secondary disabled:opacity-60">
                             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>{{ __('admin.payment_methods.save_config') }}
                         </button>
                         @endcan

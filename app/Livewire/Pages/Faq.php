@@ -13,6 +13,7 @@ class Faq extends Component
         return view('livewire.pages.faq', [
             'items' => __('pages.faq.items'),
             'cats' => __('pages.faq.cats'),
-        ])->title(__('pages.faq.title').' — '.__('layout.brand'));
+        ])->title(__('pages.faq.title').' — '.__('layout.brand'))
+            ->layoutData(['description' => __('seo.faq')]);
     }
 }

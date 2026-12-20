@@ -77,7 +77,7 @@
         <div class="rounded-3xl bg-surface-container-low p-space-lg shadow-sm md:p-space-xl">
             <div class="flex flex-col items-start justify-between gap-space-lg lg:flex-row lg:items-center">
                 <div class="flex items-start gap-space-md">
-                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-secondary-container text-on-primary shadow-sm">
+                    <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-orange-brand-cta text-on-primary shadow-sm">
                         <span class="material-symbols-outlined text-[36px]">shield</span>
                     </div>
                     <div class="flex flex-col gap-2">
@@ -174,7 +174,7 @@
                 <a href="{{ route('home') }}" wire:navigate class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-surface-container-lowest px-space-xl text-[15px] font-bold text-primary shadow-md transition-transform hover:bg-surface-container-high active:scale-95 sm:w-auto">
                     <span class="material-symbols-outlined text-[20px]">explore</span>{{ __('pages.about.cta_explore') }}
                 </a>
-                <a href="{{ route('sell') }}" wire:navigate class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-secondary-container px-space-xl text-[15px] font-bold text-on-primary shadow-md transition-transform hover:bg-secondary active:scale-95 sm:w-auto">
+                <a href="{{ route('sell') }}" wire:navigate class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-brand-cta px-space-xl text-[15px] font-bold text-on-primary shadow-md transition-transform hover:bg-secondary active:scale-95 sm:w-auto">
                     <span class="material-symbols-outlined text-[20px]">sell</span>{{ __('pages.about.cta_sell') }}
                 </a>
             </div>

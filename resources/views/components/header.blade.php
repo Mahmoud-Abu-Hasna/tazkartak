@@ -6,7 +6,7 @@
         <div class="flex shrink-0 items-center gap-space-md">
             <a href="{{ route('home') }}" wire:navigate class="group flex items-center gap-space-sm">
                 <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-container shadow-sm transition-transform group-hover:scale-105">
-                    <span class="material-symbols-outlined text-[24px] text-secondary-container">confirmation_number</span>
+                    <span class="material-symbols-outlined text-[24px] text-orange-brand-text">confirmation_number</span>
                 </div>
                 <div class="flex flex-col {{ $locale === 'ar' ? 'text-right' : 'text-left' }}">
                     <span class="text-title-md font-title-md font-bold leading-none text-primary-container">{{ __('layout.brand') }}</span>
@@ -69,7 +69,7 @@
         {{-- Actions --}}
         <div class="flex shrink-0 items-center gap-space-sm">
             <a href="{{ route('sell') }}" wire:navigate
-               class="flex h-11 items-center gap-space-xs rounded-xl bg-secondary-container px-space-md text-title-md font-title-md font-bold text-on-secondary shadow-sm transition-all hover:bg-secondary active:scale-95 sm:px-space-lg">
+               class="flex h-11 items-center gap-space-xs rounded-xl bg-orange-brand-cta px-space-md text-title-md font-title-md font-bold text-on-secondary shadow-sm transition-all hover:bg-secondary active:scale-95 sm:px-space-lg">
                 <span class="material-symbols-outlined text-[20px]">add</span>
                 <span class="hidden sm:inline">{{ __('layout.header.sell_ticket') }}</span>
             </a>
@@ -135,7 +135,7 @@
                     @if ($ctxCategories->count() > 6)
                         <div class="relative" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
                             <button type="button" @click="open = !open" :aria-expanded="open" aria-haspopup="menu" aria-label="{{ __('layout.header.more_categories_label') }}"
-                                    class="flex items-center gap-1 py-1 text-body-md font-medium text-on-surface-variant transition-colors hover:text-secondary-container" :class="open && 'text-secondary-container'">
+                                    class="flex items-center gap-1 py-1 text-body-md font-medium text-on-surface-variant transition-colors hover:text-secondary-container" :class="open && 'text-orange-brand-text'">
                                 <span>{{ __('layout.header.more_categories') }}</span>
                                 <span aria-hidden="true" class="material-symbols-outlined text-[18px] transition-transform" :class="open && 'rotate-180'">expand_more</span>
                             </button>
@@ -148,7 +148,7 @@
                         </div>
                     @endif
                 </div>
-                <a href="{{ route('home') }}" wire:navigate class="flex shrink-0 items-center gap-1 whitespace-nowrap py-1 text-body-md font-bold text-secondary-container transition-colors hover:text-secondary">
+                <a href="{{ route('home') }}" wire:navigate class="flex shrink-0 items-center gap-1 whitespace-nowrap py-1 text-body-md font-bold text-orange-brand-text transition-colors hover:text-secondary">
                     <span class="material-symbols-outlined text-[18px]">local_fire_department</span>
                     <span>{{ __('layout.header.exclusive_deals') }}</span>
                 </a>
