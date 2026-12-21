@@ -26,9 +26,39 @@ class Home extends Component
             ->limit(6)
             ->get();
 
-        $hero = $featured->get(0);
-        $spotlight = $featured->get(1);
-        $topSelling = $featured->slice(2, 4)->values();
+        // Backfill pool: soonest upcoming (country/city-scoped) events, used to top up
+        // any section that runs short so the home never shows empty slots when the
+        // active country or city has sparse data. Deduped across sections via $used.
+        $pool = (clone $context->visibleEvents())
+            ->with($with)
+            ->upcoming()
+            ->reorder()->orderBy('starts_at')
+            ->limit(16)
+            ->get();
+
+        $used = collect();
+        $fill = function ($current, int $target) use ($pool, &$used) {
+            $current = collect($current)->values();
+            $used = $used->merge($current->pluck('id'));
+
+            if ($current->count() < $target) {
+                $extra = $pool->reject(fn ($e) => $used->contains($e->id))
+                    ->take($target - $current->count())->values();
+                $used = $used->merge($extra->pluck('id'));
+                $current = $current->concat($extra)->values();
+            }
+
+            return $current;
+        };
+
+        // Hero + its spotlight companion; fall back to the pool so the hero's side
+        // slot is never left blank when there are fewer than two featured events.
+        $heroPair = $fill($featured->take(2), 2);
+        $hero = $heroPair->get(0);
+        $spotlight = $heroPair->get(1);
+
+        // Top-selling grid: featured remainder, backfilled to four from the pool.
+        $topSelling = $fill($featured->slice(2, 4), 4);
 
         // "Sports" = the sports parent OR any of its subcategories (resolved once).
         $sportsIds = EventCategory::topLevel()->where('slug', 'sports')->first()?->branchCategoryIds() ?? [];
@@ -43,7 +73,8 @@ class Home extends Component
             ->limit(4)
             ->get();
 
-        // "Near you": soonest upcoming non-featured, non-sports experiences.
+        // "Near you": soonest upcoming non-featured, non-sports experiences,
+        // backfilled to three from the pool (minus events already shown above).
         $local = (clone $context->visibleEvents())
             ->with($with)
             ->upcoming()
@@ -52,6 +83,7 @@ class Home extends Component
             ->reorder()->orderBy('starts_at')
             ->limit(3)
             ->get();
+        $local = $fill($local, 3);
 
         // Per-category upcoming counts for the quick-bar.
         $rawCounts = (clone $context->visibleEvents())

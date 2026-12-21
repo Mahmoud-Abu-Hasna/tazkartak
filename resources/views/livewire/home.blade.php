@@ -13,13 +13,21 @@
 
         @if ($hero)
             <div class="relative grid grid-cols-1 items-stretch gap-space-lg lg:grid-cols-12">
-                {{-- Showcase (8) --}}
+                {{-- Showcase (spans the full row when there is no spotlight companion) --}}
                 <a href="{{ route('events.show', $hero->slug) }}" wire:navigate
-                   class="group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl bg-primary p-space-lg shadow-xl sm:p-space-xl lg:col-span-8">
+                   class="group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl bg-primary p-space-lg shadow-xl sm:p-space-xl {{ $spotlight ? 'lg:col-span-8' : 'lg:col-span-12' }}">
                     @if ($hero->posterUrl())
                         <x-responsive-poster :event="$hero" :alt="$hero->title" eager
                             sizes="(max-width:1024px) 100vw, 800px"
                             class="absolute inset-0 h-full w-full scale-105 object-cover opacity-40 mix-blend-luminosity transition-transform duration-700 group-hover:scale-100" />
+                    @else
+                        {{-- No poster for this event: a branded default image so the showcase
+                             never looks empty (mirrors the event-card graceful fallback). --}}
+                        <picture>
+                            <source srcset="{{ asset('images/events/default-poster.webp') }}" type="image/webp">
+                            <img src="{{ asset('images/events/default-poster.jpg') }}" alt="" aria-hidden="true"
+                                 class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        </picture>
                     @endif
                     <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/80 to-transparent"></div>
 
