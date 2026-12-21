@@ -24,7 +24,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-surface font-sans text-on-surface antialiased">
+<body class="min-h-screen bg-surface font-sans text-on-surface antialiased pb-24 lg:pb-0">
     <x-header />
 
     <main class="mx-auto w-full max-w-7xl px-margin-mobile py-space-lg md:px-margin">
@@ -32,5 +32,8 @@
     </main>
 
     <x-footer />
+
+    {{-- Mobile/tablet bottom navigation (hidden on lg+). --}}
+    <x-bottom-nav />
 </body>
 </html>

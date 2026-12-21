@@ -46,7 +46,7 @@ class AppServiceProvider extends ServiceProvider
         \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\EnsureUserIsAdmin::class]);
 
         // Feed the unified header/footer their country-driven, bilingual data.
-        View::composer(['components.header', 'components.footer'], function ($view) {
+        View::composer(['components.header', 'components.footer', 'components.bottom-nav', 'components.region-select'], function ($view) {
             $context = app(CountryContext::class);
             $country = $context->current();
 

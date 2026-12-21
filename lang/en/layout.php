@@ -28,6 +28,16 @@ return [
         'admin' => 'Admin panel',
     ],
 
+    'bottom_nav' => [
+        'home' => 'Home',
+        'search' => 'Search',
+        'sell' => 'Sell',
+        'categories' => 'Categories',
+        'account' => 'Account',
+        'close' => 'Close',
+        'categories_title' => 'Browse categories',
+    ],
+
     'footer' => [
         'brand_desc' => "The Gulf's first licensed platform for reselling and booking match & event tickets, with a 100% guarantee and top-tier security.",
         'promo_title' => '“Tazkartak” in your pocket wherever you go',
