@@ -10,6 +10,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? config('app.name') }}</title>
     <meta name="description" content="{{ $description ?? __('seo.default') }}">
+
+    {{-- PWA: installable "download as app" (manifest + icons + theme). --}}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#241442">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
+
     {{-- Material Symbols — self-hosted + preloaded; @font-face in resources/css/app.css. --}}
     <link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
     <script>

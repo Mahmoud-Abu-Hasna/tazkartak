@@ -1,8 +1,8 @@
 @php($locale = app()->getLocale())
 {{-- Unified footer — present on every screen (handoff-brief rule), adapted from the Stitch design. --}}
 <footer class="w-full bg-surface-container-lowest pt-space-xl">
-    {{-- App-download promo card --}}
-    <div class="mx-auto max-w-7xl px-margin-mobile pb-space-lg md:px-margin">
+    {{-- App-download promo card (hidden once the app is already installed). --}}
+    <div x-data x-show="!$store.pwa.installed" x-cloak class="mx-auto max-w-7xl px-margin-mobile pb-space-lg md:px-margin">
         <div class="relative overflow-hidden rounded-2xl bg-primary-container p-space-lg text-on-primary shadow-xl sm:p-space-xl">
             <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-secondary-container/20 blur-3xl"></div>
             <div class="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-surface-variant/10 blur-3xl"></div>
@@ -15,17 +15,18 @@
                     <h2 class="text-headline-md font-headline-md font-bold text-on-primary">{{ __('layout.footer.promo_title') }}</h2>
                     <p class="max-w-xl text-body-md font-body-md leading-relaxed text-surface-variant">{{ __('layout.footer.promo_desc') }}</p>
                     <div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
-                        <a href="#" class="flex h-12 items-center gap-space-xs rounded-xl bg-surface-container-lowest px-space-md text-title-md font-title-md font-bold text-primary-container shadow-md transition-all hover:bg-surface-variant active:scale-95">
+                        <button type="button" @click="$store.pwa.install()" class="flex h-12 items-center gap-space-xs rounded-xl bg-surface-container-lowest px-space-md text-title-md font-title-md font-bold text-primary-container shadow-md transition-all hover:bg-surface-variant active:scale-95">
                             <span class="material-symbols-outlined text-[22px]">phone_iphone</span><span>{{ __('layout.footer.app_store') }}</span>
-                        </a>
-                        <a href="#" class="flex h-12 items-center gap-space-xs rounded-xl border border-surface-variant/30 bg-on-primary/10 px-space-md text-title-md font-title-md font-bold text-on-primary transition-all hover:bg-on-primary/20 active:scale-95">
+                        </button>
+                        <button type="button" @click="$store.pwa.install()" class="flex h-12 items-center gap-space-xs rounded-xl border border-surface-variant/30 bg-on-primary/10 px-space-md text-title-md font-title-md font-bold text-on-primary transition-all hover:bg-on-primary/20 active:scale-95">
                             <span class="material-symbols-outlined text-[22px]">android</span><span>{{ __('layout.footer.google_play') }}</span>
-                        </a>
+                        </button>
                     </div>
                 </div>
                 <div class="flex items-center justify-center lg:col-span-4 lg:justify-end">
                     <div class="flex flex-col items-center gap-space-xs rounded-xl bg-surface-container-lowest p-space-sm text-primary-container shadow-md">
-                        <div class="flex h-28 w-28 items-center justify-center rounded-lg bg-surface-container-low p-1.5">
+                        <div id="app-install-qr" class="flex h-28 w-28 items-center justify-center overflow-hidden rounded-lg bg-surface-container-low p-1.5">
+                            {{-- Replaced at runtime by a real QR of this site's URL (resources/js/pwa.js). --}}
                             <span class="material-symbols-outlined text-[90px] text-primary-container">qr_code_2</span>
                         </div>
                         <span class="text-center text-label-sm font-label-sm font-bold text-on-surface-variant">{{ __('layout.footer.scan_qr') }}</span>
@@ -109,6 +110,39 @@
                     @endforelse
                 </div>
             </div>
+        </div>
+    </div>
+
+    {{-- iOS / Safari "Add to Home Screen" instructions (shown when no native install prompt). --}}
+    <div
+        x-data
+        x-show="$store.pwa.showIosHelp"
+        x-cloak
+        @keydown.escape.window="$store.pwa.closeIosHelp()"
+        class="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-space-md sm:items-center"
+        x-transition.opacity
+    >
+        <div @click.outside="$store.pwa.closeIosHelp()" class="w-full max-w-md rounded-2xl bg-surface-container-lowest p-space-lg shadow-xl">
+            <div class="flex items-start justify-between gap-space-sm">
+                <h2 class="text-title-lg font-title-lg font-bold text-primary-container">{{ __('layout.footer.ios_help_title') }}</h2>
+                <button type="button" @click="$store.pwa.closeIosHelp()" class="flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container" aria-label="{{ __('layout.header.close') }}">
+                    <span class="material-symbols-outlined text-[22px]">close</span>
+                </button>
+            </div>
+            <p class="mt-space-xs text-body-md font-body-md text-on-surface-variant">{{ __('layout.footer.ios_help_intro') }}</p>
+            <ol class="mt-space-md flex flex-col gap-space-sm">
+                @foreach (['ios_help_step1' => 'ios_share', 'ios_help_step2' => 'add_box', 'ios_help_step3' => 'check_circle'] as $stepKey => $icon)
+                    <li class="flex items-center gap-space-sm rounded-xl bg-surface-container-low p-space-sm">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary">
+                            <span class="material-symbols-outlined text-[20px]">{{ $icon }}</span>
+                        </span>
+                        <span class="text-body-md font-body-md text-on-surface">{{ __("layout.footer.$stepKey") }}</span>
+                    </li>
+                @endforeach
+            </ol>
+            <button type="button" @click="$store.pwa.closeIosHelp()" class="mt-space-lg h-11 w-full rounded-xl bg-primary-container text-title-md font-title-md font-bold text-on-primary transition-all hover:opacity-90 active:scale-95">
+                {{ __('layout.footer.install_close') }}
+            </button>
         </div>
     </div>
 </footer>

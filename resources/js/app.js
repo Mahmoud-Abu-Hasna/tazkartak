@@ -1,3 +1,5 @@
+import './pwa';
+
 // Top "line loader" for in-app transitions.
 //
 // Livewire's built-in wire:navigate progress bar only shows for page

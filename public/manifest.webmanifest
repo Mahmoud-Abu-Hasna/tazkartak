@@ -1,0 +1,35 @@
+{
+    "name": "Tazkartak — تذكرتك",
+    "short_name": "Tazkartak",
+    "description": "Gulf ticket-resale marketplace with a 100% guarantee.",
+    "lang": "ar",
+    "dir": "rtl",
+    "id": "/",
+    "start_url": "/?source=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#ffffff",
+    "theme_color": "#241442",
+    "categories": ["shopping", "entertainment", "sports"],
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
