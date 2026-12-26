@@ -26,7 +26,7 @@
     <div class="flex items-start justify-between gap-space-sm">
         <div class="min-w-0">
             <p class="text-label-md font-label-md text-on-surface-variant">{{ $label }}</p>
-            <p class="mt-space-xs truncate text-headline-lg font-headline-lg font-bold text-on-surface">{{ $value }}</p>
+            <p class="mt-space-xs truncate text-headline-md font-headline-md font-bold text-on-surface">{{ $value }}</p>
         </div>
         <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $accent }}">
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">{{ $icon }}</span>
