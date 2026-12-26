@@ -98,21 +98,45 @@ final class Money implements Stringable
         return $this->minor / (10 ** $this->exponent());
     }
 
-    /** Localized currency string, e.g. "٣٥٠٫٠٠ ر.س." (ar) or "SAR 350.00" (en). */
+    /** Localized currency string, e.g. "ر.س. 350" (ar, symbol left) or "350 SAR" (en, symbol right). */
     public function format(?string $locale = null): string
     {
         $locale ??= app()->getLocale();
 
         if (class_exists(NumberFormatter::class)) {
-            // Force Western (Latin) digits even under `ar` — ICU's Arabic locale
-            // otherwise defaults to Eastern Arabic-Indic numerals (٠١٢٣). The
-            // Arabic currency symbol and RTL marks are preserved.
-            $fmt = new NumberFormatter($locale.'@currency='.$this->currency.';numbers=latn', NumberFormatter::CURRENCY);
+            // Currency symbol (e.g. "ر.س.", "SAR") in the requested locale.
+            $cur = new NumberFormatter($locale.'@currency='.$this->currency.';numbers=latn', NumberFormatter::CURRENCY);
+            $symbol = $cur->getSymbol(NumberFormatter::CURRENCY_SYMBOL);
 
-            return $fmt->formatCurrency($this->toMajor(), $this->currency);
+            // Amount only, Western (Latin) digits even under `ar` (ICU would
+            // otherwise use Arabic-Indic ٠١٢٣), with insignificant fractional
+            // zeros dropped ("350" not "350.00") up to the currency's exponent.
+            $num = new NumberFormatter($locale.'@numbers=latn', NumberFormatter::DECIMAL);
+            $num->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 0);
+            $num->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $this->exponent());
+            $amount = $num->format($this->toMajor());
+        } else {
+            // Fallback (no intl): ISO code as symbol, exponent digits, zeros trimmed.
+            $symbol = $this->currency;
+            $amount = number_format($this->toMajor(), $this->exponent());
+            if (str_contains($amount, '.')) {
+                $amount = rtrim(rtrim($amount, '0'), '.');
+            }
         }
 
-        return number_format($this->toMajor(), $this->exponent()).' '.$this->currency;
+        // We place the symbol ourselves, so strip any bidi control marks ICU
+        // bakes into the Arabic symbol (it appends an RLM).
+        $symbol = trim($symbol, "\u{200E}\u{200F}\u{061C}\u{00A0} ");
+
+        // Placement: Arabic → symbol on the LEFT (symbol first); English/other
+        // LTR → symbol on the RIGHT (amount first). Wrap in a Left-to-Right
+        // Isolate (U+2066 … U+2069) so the visual order is deterministic whether
+        // the surrounding text runs RTL or LTR.
+        $token = str_starts_with($locale, 'ar')
+            ? $symbol."\u{00A0}".$amount
+            : $amount."\u{00A0}".$symbol;
+
+        return "\u{2066}".$token."\u{2069}";
     }
 
     public function __toString(): string

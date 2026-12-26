@@ -57,8 +57,15 @@ class MultiCountryTest extends TestCase
         $this->assertSame(3, Money::of(27500, 'KWD')->exponent());
         $this->assertSame(2, Money::of(27500, 'SAR')->exponent());
 
-        $this->assertStringContainsString('27.500', Money::of(27500, 'KWD')->format('en'));
-        $this->assertStringContainsString('275.00', Money::of(27500, 'SAR')->format('en'));
+        // Meaningful fractions render to the currency's own precision (KWD 3, SAR 2).
+        $this->assertStringContainsString('27.505', Money::of(27505, 'KWD')->format('en'));
+        $this->assertStringContainsString('275.25', Money::of(27525, 'SAR')->format('en'));
+
+        // Insignificant trailing zeros are dropped ("275" not "275.00", "27.5" not "27.500").
+        $this->assertStringContainsString('275', Money::of(27500, 'SAR')->format('en'));
+        $this->assertStringNotContainsString('275.00', Money::of(27500, 'SAR')->format('en'));
+        $this->assertStringContainsString('27.5', Money::of(27500, 'KWD')->format('en'));
+        $this->assertStringNotContainsString('27.500', Money::of(27500, 'KWD')->format('en'));
     }
 
     public function test_vat_differs_per_country(): void
