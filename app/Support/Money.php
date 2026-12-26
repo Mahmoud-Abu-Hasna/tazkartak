@@ -124,19 +124,24 @@ final class Money implements Stringable
             }
         }
 
-        // We place the symbol ourselves, so strip any bidi control marks ICU
-        // bakes into the Arabic symbol (it appends an RLM).
-        $symbol = trim($symbol, "\u{200E}\u{200F}\u{061C}\u{00A0} ");
+        // We place the symbol ourselves, so strip the bidi control marks ICU
+        // bakes into the Arabic symbol (it appends an RLM). This MUST be
+        // multibyte-safe: a byte-based trim() would shear the lead byte off
+        // "ر" (0xD8…), corrupting the symbol into "�".
+        $symbol = preg_replace('/[\x{200E}\x{200F}\x{061C}]/u', '', $symbol);
+        $symbol = trim($symbol);
 
-        // Placement: Arabic → symbol on the LEFT (symbol first); English/other
-        // LTR → symbol on the RIGHT (amount first). Wrap in a Left-to-Right
-        // Isolate (U+2066 … U+2069) so the visual order is deterministic whether
-        // the surrounding text runs RTL or LTR.
-        $token = str_starts_with($locale, 'ar')
-            ? $symbol."\u{00A0}".$amount
-            : $amount."\u{00A0}".$symbol;
+        // Always order the run as "amount symbol", then set the run's own
+        // direction to match the locale via a directional isolate:
+        //   - Arabic  → RTL isolate (U+2067): reads right-to-left, so the amount
+        //     sits on the right and the currency on the LEFT.
+        //   - English → LTR isolate (U+2066): amount on the left, currency RIGHT.
+        // The isolate also keeps the result deterministic inside either an RTL or
+        // an LTR container, instead of flipping with its surroundings.
+        $token = $amount."\u{00A0}".$symbol;
+        $isolate = str_starts_with($locale, 'ar') ? "\u{2067}" : "\u{2066}";
 
-        return "\u{2066}".$token."\u{2069}";
+        return $isolate.$token."\u{2069}";
     }
 
     public function __toString(): string
