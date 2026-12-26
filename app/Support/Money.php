@@ -104,7 +104,10 @@ final class Money implements Stringable
         $locale ??= app()->getLocale();
 
         if (class_exists(NumberFormatter::class)) {
-            $fmt = new NumberFormatter($locale.'@currency='.$this->currency, NumberFormatter::CURRENCY);
+            // Force Western (Latin) digits even under `ar` — ICU's Arabic locale
+            // otherwise defaults to Eastern Arabic-Indic numerals (٠١٢٣). The
+            // Arabic currency symbol and RTL marks are preserved.
+            $fmt = new NumberFormatter($locale.'@currency='.$this->currency.';numbers=latn', NumberFormatter::CURRENCY);
 
             return $fmt->formatCurrency($this->toMajor(), $this->currency);
         }
