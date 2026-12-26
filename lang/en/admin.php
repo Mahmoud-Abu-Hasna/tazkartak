@@ -45,7 +45,7 @@ return [
         'col_currency' => 'Currency',
         'totals_currency' => ':currency totals',
         'orders_count' => 'Orders',
-        'showing' => 'Showing first :shown of :total',
+        'showing' => 'Showing :from–:to of :total',
         'all_types' => 'All types',
         'file_sales' => 'sales-report',
         'file_escrow' => 'escrow-report',

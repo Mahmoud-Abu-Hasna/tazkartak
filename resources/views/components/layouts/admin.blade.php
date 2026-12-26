@@ -7,6 +7,10 @@
     <title>{{ $title ?? __('admin.title') }}</title>
     <meta name="description" content="{{ $description ?? __('seo.admin') }}">
     <meta name="robots" content="noindex,nofollow">
+    {{-- Favicon — same brand mark as the public site. --}}
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
     {{-- Material Symbols — self-hosted + preloaded; @font-face in resources/css/app.css. --}}
     <link rel="preload" href="/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
     <script>

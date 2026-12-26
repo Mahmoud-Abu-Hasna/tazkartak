@@ -185,9 +185,12 @@
             </div>
 
             @if ($preview[$tab]->isNotEmpty())
-                @if ($rowCount > $previewLimit)
-                    <p class="text-label-md font-label-md text-on-surface-variant">{{ __('admin.reports.showing', ['shown' => $previewLimit, 'total' => $rowCount]) }}</p>
-                @endif
+                <div class="flex flex-wrap items-center justify-between gap-space-sm">
+                    <p class="text-label-md font-label-md text-on-surface-variant">{{ __('admin.reports.showing', ['from' => $preview[$tab]->firstItem(), 'to' => $preview[$tab]->lastItem(), 'total' => $preview[$tab]->total()]) }}</p>
+                    @if ($preview[$tab]->hasPages())
+                        <div>{{ $preview[$tab]->links() }}</div>
+                    @endif
+                </div>
 
                 {{-- Per-currency totals: currencies are never combined. --}}
                 <div class="grid gap-space-md md:grid-cols-2" data-testid="report-totals">

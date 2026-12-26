@@ -45,7 +45,7 @@ return [
         'col_currency' => 'العملة',
         'totals_currency' => 'إجماليات :currency',
         'orders_count' => 'عدد الطلبات',
-        'showing' => 'عرض أول :shown من :total',
+        'showing' => 'عرض :from–:to من :total',
         'all_types' => 'كل الأنواع',
         'file_sales' => 'تقرير-المبيعات',
         'file_escrow' => 'تقرير-الضمان',

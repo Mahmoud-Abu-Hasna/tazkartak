@@ -40,7 +40,7 @@ class Reports extends Component
     /** Optional transaction type filter (`escrow` tab). */
     public string $typeFilter = '';
 
-    public const PREVIEW_LIMIT = 50;
+    public const PER_PAGE = 25;
 
     protected function filterProps(): array
     {
@@ -53,6 +53,7 @@ class Reports extends Component
             $this->tab = $tab;
             $this->statusFilter = '';
             $this->typeFilter = '';
+            $this->resetPage(); // a stale page number must not carry into another tab
         }
     }
 
@@ -137,25 +138,22 @@ class Reports extends Component
         $data = [];
 
         if ($this->tab === 'sales') {
-            $rows = ReportQuery::sales($f)->with(['buyer', 'country'])->latest('orders.created_at')->latest('orders.id');
-            $data['rowCount'] = (clone $rows)->reorder()->count();
-            $data['rows'] = $rows->limit(self::PREVIEW_LIMIT)->get();
+            $data['rows'] = ReportQuery::sales($f)->with(['buyer', 'country'])
+                ->latest('orders.created_at')->latest('orders.id')->paginate(self::PER_PAGE);
             $data['salesTotals'] = ReportQuery::salesTotals($f);
         } elseif ($this->tab === 'escrow') {
-            $rows = ReportQuery::escrow($f)->with(['order', 'user'])->latest('transactions.created_at')->latest('transactions.id');
-            $data['rowCount'] = (clone $rows)->reorder()->count();
-            $data['rows'] = $rows->limit(self::PREVIEW_LIMIT)->get();
+            $data['rows'] = ReportQuery::escrow($f)->with(['order', 'user'])
+                ->latest('transactions.created_at')->latest('transactions.id')->paginate(self::PER_PAGE);
             $data['escrowTotals'] = ReportQuery::escrowTotals($f);
         } elseif ($this->tab === 'listings') {
-            $rows = ReportQuery::listings($f)->with(['event', 'sector', 'seller', 'reviewer'])->latest('listings.created_at')->latest('listings.id');
-            $data['rowCount'] = (clone $rows)->reorder()->count();
-            $data['rows'] = $rows->limit(self::PREVIEW_LIMIT)->get();
+            $data['rows'] = ReportQuery::listings($f)->with(['event', 'sector', 'seller', 'reviewer'])
+                ->latest('listings.created_at')->latest('listings.id')->paginate(self::PER_PAGE);
             $data['listingsTotals'] = ReportQuery::listingsTotals($f);
         } else {
-            $rows = ReportQuery::withListingCounts(ReportQuery::users($f))->with('roles')->latest('users.created_at')->latest('users.id');
-            $data['rowCount'] = (clone $rows)->reorder()->count();
-            $data['rows'] = $rows->limit(self::PREVIEW_LIMIT)->get();
-            $data['volumes'] = ReportQuery::sellerVolumes($data['rows']->pluck('id')->all());
+            $data['rows'] = ReportQuery::withListingCounts(ReportQuery::users($f))->with('roles')
+                ->latest('users.created_at')->latest('users.id')->paginate(self::PER_PAGE);
+            // Volumes are only needed for the users shown on this page.
+            $data['volumes'] = ReportQuery::sellerVolumes($data['rows']->getCollection()->pluck('id')->all());
             $data['usersTotals'] = ReportQuery::usersTotals($f);
         }
 
@@ -163,7 +161,6 @@ class Reports extends Component
             'tab' => $this->tab,
             'tabs' => self::TABS,
             'canExport' => $this->canExport(),
-            'previewLimit' => self::PREVIEW_LIMIT,
             'orderStatuses' => ReportQuery::ORDER_STATUSES,
             'txStatuses' => ReportQuery::TX_STATUSES,
             'txTypes' => ReportQuery::TX_TYPES,
